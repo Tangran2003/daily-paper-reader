@@ -27,6 +27,9 @@ subscriptions:
   keyword_recall_mode: or
   intent_profiles:
   - id: qldpc
+    intent_queries:
+    - query: Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds. Quantum low-density parity-check codes including bivariate bicycle, hypergraph product and lifted product codes for quantum error correction.
+      enabled: true
     tag: qLDPC
     enabled: true
     keywords:
@@ -55,6 +58,9 @@ subscriptions:
     paper_sources:
     - arxiv
   - id: logical
+    intent_queries:
+    - query: Fault-tolerant logical gates on quantum error-correcting codes, especially qLDPC codes, transversal gates, code automorphisms, code switching and magic state injection. Fault-tolerant logical operations, joint Pauli measurements, lattice surgery and code deformation on encoded qubits, prioritizing quantum LDPC codes.
+      enabled: true
     tag: Logical operations
     enabled: true
     keywords:
@@ -83,6 +89,9 @@ subscriptions:
     paper_sources:
     - arxiv
   - id: decoding
+    intent_queries:
+    - query: Syndrome decoding for quantum error correction, especially qLDPC decoders using belief propagation, ordered statistics or localized statistics. Exclude classical-only coding. Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.
+      enabled: true
     tag: QEC decoding
     enabled: true
     keywords:
