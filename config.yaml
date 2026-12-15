@@ -1,5 +1,5 @@
 github:
-  owner: ''
+  owner: Tangran2003
   repo: daily-paper-reader
 arxiv_paper_setting:
   mode: standard
@@ -25,3 +25,34 @@ subscriptions:
     stage: A
     diff_threshold_pct: 15
   keyword_recall_mode: or
+  intent_profiles:
+    - id: qldpc
+      tag: qLDPC
+      enabled: true
+      keywords:
+        - keyword: qLDPC
+          query: Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.
+          enabled: true
+        - keyword: quantum LDPC
+          query: Quantum low-density parity-check codes including bivariate bicycle, hypergraph product and lifted product codes for quantum error correction.
+          enabled: true
+    - id: logical
+      tag: Logical operations
+      enabled: true
+      keywords:
+        - keyword: logical gates
+          query: Fault-tolerant logical gates on quantum error-correcting codes, especially qLDPC codes, transversal gates, code automorphisms, code switching and magic state injection.
+          enabled: true
+        - keyword: lattice surgery
+          query: Fault-tolerant logical operations, joint Pauli measurements, lattice surgery and code deformation on encoded qubits, prioritizing quantum LDPC codes.
+          enabled: true
+    - id: decoding
+      tag: QEC decoding
+      enabled: true
+      keywords:
+        - keyword: quantum decoding
+          query: Syndrome decoding for quantum error correction, especially qLDPC decoders using belief propagation, ordered statistics or localized statistics. Exclude classical-only coding.
+          enabled: true
+        - keyword: quantum error correction decoder
+          query: Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.
+          enabled: true
