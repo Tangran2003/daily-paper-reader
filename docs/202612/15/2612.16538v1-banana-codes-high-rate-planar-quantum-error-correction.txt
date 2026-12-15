@@ -1,0 +1,1457 @@
+Title: Banana codes: High-Rate Planar Quantum Error Correction
+
+URL Source: https://arxiv.org/pdf/2612.16538v1
+
+Published Time: Fri, 11 Dec 2026 02:46:26 GMT
+
+Number of Pages: 25
+
+Markdown Content:
+Banana codes: High-Rate Planar Quantum Error Correction 
+
+Yosi Atia, 1, ∗ Dorit Aharonov, 1, 2 Zvika Brakerski, 1, 3 Maor Shutman, 1 Oded Kenneth, 1, 4 Netanel Lindner, 1, 4 and Omri Golan 1
+
+> 1
+
+Qedma Quantum Computing, Tel Aviv, Israel 
+
+> 2
+
+The Benin School of Computer Science and Engineering, Hebrew University, Jerusalem, Israel 
+
+> 3
+
+Faculty of Mathematics and Computer Science, Weizmann Institute of Science, Israel 
+
+> 4
+
+Department of Physics, Technion, Haifa, Israel 
+
+We introduce Banana codes , a family of non-CSS [[5 ℓ, 2ℓ, 3]] ( ℓ ≥ 3) quantum error-correcting codes, exhibiting favorable qubit overhead and connectivity requirements for near-term implementa-tions. The codes admit a highly local block-like structure, where a pair of logical qubits is supported around each of ℓ five-qubit banana-shaped unit cells of a heavy-hexagonal lattice. Accordingly, the codes have a local distance 3: any number of sufficiently separated errors can be corrected with a local decoder, and the marginal probability for a logical error on any specified logical qubit is independent of the code size ℓ. With weight-5 stabilizers, the 40% encoding rate of Banana codes nearly saturates an asymptotic upper bound of ≈ 42 .9%, and significantly exceeds the 1 /3 upper bound on weight-5, distance-3 CSS codes. Globally, the codes are defined on tori (or 1-dimensional strips or M¨ obius strips), which can be cut to obtain a planar code with asymptotically unchanged rate. We construct two fault-tolerant syndrome extraction circuits that respect the high rate and locality of the codes. The first circuit has a net rate 2 /11, including syndrome and flag qubits, and a (bulk) planar connectivity graph with maximal degree four, suited for existing super-conducting qubit platforms. The second circuit uses mutual-flagging to achieve a higher net rate 1 /4, at the cost of a thickness-2 connectivity graph with maximal degree six. This circuit is suited for trapped ion and neutral atom platforms, as well as upcoming super-conducting qubit devices with top and bot-tom couplers. Both circuits are benchmarked in memory simulations at physical error rate p = 10 −3
+
+and different idle error rates, showing logical error rates per logical qubit per round close to those of the distance-3 surface code, while maintaining 3 .1× and 4 .3× improvements in net rate. 
+
+I. INTRODUCTION 
+
+Quantum error correction is essential for suppress-ing physical noise to levels compatible with large-scale quantum computation. As quantum computing hard-ware quickly evolves, there is an acute need for suit-able error correction schemes, encompassing code design, syndrome-extraction circuits, logical gates, and decoders. In particular, different quantum computing architectures may favor error correction schemes with specific prop-erties that go beyond qubit numbers and distance. In-deed, there is paramount importance to implementation-level considerations such as code rate, net rate (ratio of logical to physical qubits, including ancillas), physical qubit connectivity, circuit depth, and decoder latency. These properties are often competing: an error correc-tion scheme suited to a specific hardware platform and logical circuit may be poorly suited to other settings. Fault-tolerant quantum computing is therefore unlikely to rely on a single universally optimal error correction scheme, but rather on a collection of schemes occupy-ing different points in the tradeoff space between logical error rate, net rate, connectivity, and other operational parameters. This work introduces a family of codes with distance 3, i.e. ones that correct an arbitrary single qubit error. This is a parameter regime that has been studied ex- 
+
+> ∗Corresponding author: yosi.atia@qedma.com
+
+tensively due to its simplicity and low requirements, in-cluding small code blocks, modest qubit overheads and shallow syndrome-extraction circuits. But even in this seemingly narrow regime, many different codes with var-ious properties have been suggested. The [[5 , 1, 3]] perfect code protects one logical qubit using the minimum possible number of code qubits [1], whereas the [[7 , 1, 3]] Steane code [2] uses additional qubits in exchange for a Calderbank–Shor–Steane (CSS) structure [2, 3] that facilitates fault-tolerant state prepa-ration, syndrome extraction, and logical operations [4, 5]. Higher encoding rates are possible within finite distance-3 blocks: for example, the [[15 , 7, 3]] quantum Hamming code [4] protects seven logical qubits, and fault-tolerant serial syndrome extractions have been constructed using only two additional qubits [6]. At the opposite architec-tural extreme, a distance-3 rotated surface-code patch encodes one logical qubit in nine code qubits and is commonly implemented with eight additional syndrome qubits, sacrificing encoding rate in exchange for geometri-cally local, low-degree syndrome extraction [7, 8]. More recently, higher-rate codes with distance 3 and beyond have been developed for planar square-grid architectures, including directional tile codes [9] and vine codes [10], which aim to combine improved encoding rate with syn-drome extraction based on local nearest-neighbor inter-actions. These examples illustrate that even at a fixed distance, practical code selection involves competing re-quirements including encoding and net rates, connectiv-ity, check-measurement overhead, and the availability of arXiv:2612.16538v1 [quant-ph] 10 Dec 2026 2
+
+0,00,10,21,01,11,22,02,12,2(a) 
+
+# e0,0
+
+# d0,0c0,0b0,0
+
+# a0,0
+
+# e0,1
+
+# d0,1c0,1b0,1
+
+1
+
+2
+
+# e1,0
+
+# d1,0c1,0b1,0
+
+# a1,0
+
+# e1,1
+
+# d1,1c1,1b1,1
+
+# a1,1
+
+# e1,2
+
+# d1,2c1,2b1,2
+
+2
+
+# e2,0
+
+# d2,0c2,0b2,0
+
+# a2,0
+
+# e2,1
+
+# d2,1c2,1b2,1
+
+# a2,1
+
+# e2,2
+
+# d2,2c2,2b2,2
+
+# a2,2
+
+(b)                   
+
+> Figure 1. Qubit layout for the ℓ= 9 banana code on the 3 ×3torus, with code parameters [[45 ,18 ,3]]. (a) Code qubits po-sitioned on a heavy-hex lattice with periodic boundary condi-tions. (b) Physical qubits a-ein the (1 ,1) banana. Qubits of types band dsit on the vertices of the hexagonal lattice, and are associated with logical qubits, while qubits of types a, c, e
+> sit on the edges of the hexagonal lattice, and are associated with stabilizer generators, see Fig. 3.
+
+fault-tolerant logical operations. 
+
+Our Contribution. In this work, we introduce Ba-nana codes : a family of high-rate non-CSS stabilizer codes with parameters [[5 ℓ, 2ℓ, 3]] ( ℓ ≥ 3), and stabilizer generators of weight 5. In a toric realization, physical qubits are placed on a heavy-hex lattice with periodic boundary conditions, composed of ℓ banana-shaped unit cells with five qubits each, see Fig. 1. We also construct a planar version of the code by cutting the torus and modifying selected stabilizers, preserving the asymptotic encoding rate 2 /5, as well as Banana codes on 1D strips and M¨ obius strips. The above code parameters precisely match those of ℓ independent blocks of a non-existent “[[5 , 2, 3]]” code, which is excluded based on the quantum Singleton bound [11]. Moreover, similar to such a block encoding, Banana codes have a ‘local distance’ of 3: any number of single-qubit errors can be corrected, provided their pair-wise separation exceeds a small distance independent of ℓ.Banana codes can therefore be viewed as circumventing bounds on small codes by collectively encoding multiple “[[5 , 2, 3]]” blocks, each corresponding to a single banana. Note that a large Banana code with ℓ ≫ 1 has iden-                                     
+
+> Planar circuit Thickness-2 circuit Graph thickness (bulk) 12Average qubit degree 36 /11 ≈3.27 33 /8≈4.13 Maximum qubit degree 462q-gate layers per round 87Net rate 2/11 1/4Relative to Surface-17: Net rate 3.1×4.3×
+> pLat p= 10 −3pidle =p/ 10 0.8×0.8×
+> pidle =p/ 21.5×1.3×
+> Table I. Specifications and performance of two syndrome-extraction circuits for Banana codes. Bulk graph thickness counts the minimum number of planar layers of couplings, ignoring boundary conditions. The last three rows compare to the 17-qubit syndrome-extraction circuit of the distance-3 surface code [17]. The logical error rate pLper logical qubit and stabilizer-measurement round is computed for all circuits using the Tesseract decoder [18], at an error rate p= 10 −3for physical operations, and two values for the physical idle error rate pidle . Simulation details can be found in Sec. IV.
+
+tical code parameters to t blocks of Banana codes with 
+
+ℓ′ = ℓ/t ; the former is useful as it reduces the bound-ary overhead of the planar construction, so the planar encoding rate approaches 2 /5 as the code size grows. Our code construction is performed within the coher-ent parity-check (CPC) framework [12], where stabilizer codes are defined via encoding circuits rather than sta-bilizer generators. The low depth and short-range inter-actions of the CPC-encoder we construct lead to a code with highly local stabilizers and logical operators, where two logical qubits are supported on a small neighborhood of each 5-qubit banana. Distinct constructions leading to codes with a similar local structure were reported in Refs. [13–15]. Following Ref. [16], we find that despite their planarity and block-like locality, Banana codes admit a poten-tially optimal combination of a high encoding rate with low-weight stabilizer generators (leading to low logical error rates, as discussed below). Indeed, as shown in Fig. 2, any distance-3 stabilizer code with rate > 5/17 ≈
+
+29 .4% must have a maximum stabilizer-generator weight 
+
+wmax ≥ 5; Banana codes attain this optimal wmax with a much higher rate 2 /5 = 40%, close to an asymptotic up-per bound 3 /7 ≈ 42 .9% for wmax = 5 [16]. The non-CSS structure of Banana codes is essential for this weight-rate combination: distance-3 CSS codes with rate > 1/3 al-ready require wmax ≥ 6. The weight-rate combination of Banana codes is especially notable relative to known codes with a similar local block-like structure (parame-terized by ℓ in Fig. 2) [13–15], and even more so rela-tive to known codes admitting similar low-degree planar syndrome extraction circuits (gold markers in Fig. 2), in-cluding recently proposed vine codes and directional tile codes [9, 10]. 34 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 4 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 4 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 4 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 4 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 4 5 6 7 8 9
+
+Maximum stabilizer-generator weight wmax (optimized) 
+
+10% 20% 30% 40% 50% 60%     
+
+> Encoding rate  k/n
+> CSS-excluded
+> Excluded
+> [[5,1,3]] & Convolutional [[5 ℓ+ 2, ℓ, 3]] & complete-graph [[10,2,3]] Shor [[9,1,3]] Steane [[7,1,3]] Surface [[9,1,3]] Hamming [[15,7,3]] Grassl [[10,4,3]] Gottesman [[8,3,3]] Lift-connected surface [[5 ℓ,ℓ, 3]] Convolutional [[3 ℓ,ℓ, 3]] Convolutional [[4 ℓ, 2 ℓ, 3]] [[8,2,3]] [[9,3,3]] & complete-graph [[15,5,3]] Grassl [[11,5,3]] Bring [[30,8,3]] Rhombic [[14,3,3]] Directional tile [[24,4,3]] Directional tile [[52,10,3]] Vine [[57,9,3]] XYZ [[17,6,3]] complete-graph [[21,9,3]] complete-graph [[28,14,3]] complete-graph [[36,20,3]] complete-graph [[45,27,3]]
+
+Encoding rate versus maximum stabilizer-generator weight 
+
+> Planar syndrome extraction
+
+Banana [[5ℓ, 2ℓ, 3]] 
+
+Figure 2. Encoding rate k/n versus maximum stabilizer-generator weight wmax , optimized over generating sets, for representative distance-3 stabilizer codes. Darker red shading denotes parameters excluded for all stabilizer codes; lighter red shading denotes an additional region excluded for CSS codes [16]. Gold markers indicate codes with a known maximal-degree-4 planar syndrome-extraction circuit; codes with a local block-like structure are parameterized by ℓ. The Banana family, highlighted by a star, admits both proper-ties while achieving a near-optimal rate-weight combination asymptotically. Details regarding indicated codes, weight op-timization, excluded regions, and syndrome extraction cir-cuits appear in Appendix A. 
+
+We develop two flag-based fault-tolerant syndrome-extraction circuits for Banana codes. These are defined on tori, and extend to planar Banana codes by the cut-ting procedure described above. First, based on the flag-bridge approach [19], we introduce a planar extraction circuit , with a (locally) planar interaction graph of av-erage degree ≈ 3.27 and maximal degree 4. This cir-cuit is compatible with current superconducting qubit technology, and yields a net rate of 2 /11 ≈ 18% logical qubits per physical qubit. To further increase net rate to 1 /4, we follow the mutual-flagging approach [5] and define a thickness-2 extraction circuit , where the edges of the interaction graph split into two non-overlapping (locally) planar subsets, coupling qubits within a banana or in neighboring bananas. The latter circuit is suited to trapped-ion and neutral-atom platforms, as well as upcoming superconducting-qubit hardware with top and bottom layers of couplers [20]. Both the planar and thickness-2 circuits involve paral-lelized stabilizer-measurement extraction schedules, and we evaluate their logical error rates under circuit-level noise with different levels of idle-qubit errors. As shown in Tab. I, these circuits produce a logical memory that approximately matches and even improves on the log-ical error rate of the distance-3 Surface code memory, while reducing the required numbers of physical qubits by about 3 − 4×. Though the code is non-CSS, it sup-ports a one-shot projective logical readout, enabled by lo-cal error detection. These properties make Banana codes appealing for early fault-tolerant quantum computation. 
+
+Paper Organization. The rest of the paper is or-ganized as follows. Section II defines Banana codes on the torus, plane and (M¨ obius) strip via the CPC frame-work, obtaining their stabilizers and logical operators, and establishes local error correction guarantees. Sec-tion III presents two fault-tolerant implementations, de-tailing their qubit connectivity, syndrome-extraction cir-cuits, state preparation, and logical readout. Section IV describes our simulation methodology and evaluates log-ical error rates, including a characterization of the low weight and locality of correlated logical errors. 
+
+II. BANANA CODES 
+
+We construct Banana codes using the CPC frame-work [12, 21, 22]. Readers interested only in the resulting code may skip directly to Section II B, where we give its stabilizers and logical operators. 
+
+A. CPC codes 
+
+The coherent parity-check (CPC) framework provides a circuit-based construction of stabilizer codes in which the starting point is an encoding circuit rather than a prescribed set of commuting stabilizer generators. The 
+
+n code qubits are partitioned into k data qubits , which initially contain the desired logical state, and n − k check qubits . The latter are part of the encoded block and should not be confused with the syndrome ancillas and 
+
+flag ancillas used for fault-tolerant syndrome extraction in Sec. III. The CPC-encoder, Uenc ∈ U (2 n), is con-structed from two parts. First, the encoder implements coherent Pauli-string parity checks on the data qubits: each check corre-lates the two eigenspaces of a Pauli operator with the computational-basis states of a check qubit, without per-forming a measurement. These parity checks need not commute, and their ordering matters. The second part of the encoder consists of cross-checks , which couple check qubits to one another. Together, these interactions are designed so that errors on the encoded state produce distinguishable check-qubit states after applying the in-verse encoder (or ‘quantum decoder’). In particular, the cross-checks modify error propagation to enable detection and discrimination of errors on the check qubits them-selves [12, 21]. Initializing a code state is done by setting the data qubits to the desired logical state |ψ⟩, and setting the check qubits to |0⟩⊗n−k:
+
+|ψenc ⟩ = Uenc |ψ⟩ ⊗ | 0⟩⊗n−k . (1) From this definition, the stabilizer generators of the code 
+
+{Si}i can be found by conjugating the Pauli Z operators 4
+
+Sc1,1 XZZZX
+
+Se0,1
+
+XXZXX
+
+Sa1,0
+
+XY ZYX
+
+e0,0
+
+d0,0c0,0b0,0
+
+a0,0
+
+e0,1
+
+d0,1c0,1b0,1
+
+a0,1
+
+e0,2
+
+d0,22
+
+e1,0
+
+d1,0c1,0b1,0
+
+a1,0
+
+e1,1
+
+d1,1c1,1b1,1
+
+a1,1
+
+e1,2
+
+d1,2c1,2b1,2
+
+a1,2
+
+e2,0
+
+d2,0c2,0b2,0
+
+a2,0
+
+e2,1
+
+d2,1c2,1b2,1
+
+a2,1
+
+> (a) Stabilizers
+
+Xb1,0
+
+Y b1,0
+
+Zb1,0
+
+Xd0,1
+
+Y d0,1
+
+Zd0,1
+
+XXXYZXXX XXXXZYXXXXe0,0
+
+d0,0c0,0b0,0
+
+a0,0
+
+e0,1
+
+d0,1c0,1b0,1
+
+a0,1
+
+e0,2
+
+d0,22
+
+e1,0
+
+d1,0c1,0b1,0
+
+a1,0
+
+e1,1
+
+d1,1c1,1b1,1
+
+a1,1
+
+e1,2
+
+d1,2c1,2b1,2
+
+a1,2
+
+e2,0
+
+d2,0c2,0b2,0
+
+a2,0
+
+e2,1
+
+d2,1c2,1b2,1
+
+a2,1
+
+e2,2
+
+d2,2c2,2b2,2
+
+a2,2
+
+> (b) Logicals
+
+Figure 3. Illustration of the stabilizers and logical Pauli oper-ators on a code patch. (a) The green, red and blue intervals show the support of stabilizers Sa, S c, and Se respectively. 
+
+(b) Two distinct types of logical qubits are supported around every banana, associated with the data qubits b and d. Pauli 
+
+X, Y, Z on logical qubits associated with data qubits b1,0, d 0,1
+
+are marked in red green, and blue, respectively. 
+
+on the check qubits with Uenc :
+
+Si = Uenc Z(check)  
+
+> i
+
+U †
+
+> enc
+
+, Si |ψenc ⟩ = |ψenc ⟩ . (2) The logical operators are found by conjugating X and Z
+
+operators on the data qubits: 
+
+Zj = Uenc Z(data)  
+
+> j
+
+U †
+
+> enc
+
+, Xj = Uenc X(data)  
+
+> j
+
+U †
+
+> enc
+
+. (3) 
+
+B. Banana code on a torus 
+
+In the torus form of the banana code, the code qubits are placed on a heavy-hex lattice with periodic bound-ary conditions in both lattice directions 1. A heavy-hex lattice can be described as a square array of ℓ = w × h
+
+5-qubit unit cells, which we refer to as ‘bananas’ due   
+
+> 1The Banana code is unrelated to the heavy-hex code [23] in which both code qubits and syndrome ancillas are placed on the heavy-hex lattice. We discuss the placement of syndrome ancillas for banana codes in Section III.
+
+to their shape (see Fig. 1). Each cell ( i, j ) contains a chain of five qubit species denoted aij , b ij , ..., e ij . Neigh-boring cells are connected to one another via the edges 
+
+ai,j ↔ di−1,j , b i,j ↔ ei,j +1 . Finally, periodic bound-ary conditions are enforced by identifying ( i, j ) ∼ (i
+
+mod h, j mod w). In the CPC construction of the code, qubits b, d are data qubits, while qubits a, c, e are check qubits, lead-ing to a code rate of 2 /5. Qubits a, c, e coherently mea-sure the Pauli operators Y Y, ZZ, XX , respectively, on their neighboring b, d data qubits. Under this measure-ment, X, Y , and Z errors on a data qubit lead to bit-flips on neighboring pairs of decoded check qubits ( c, a ), (c, e ), and ( a, e ), respectively. Each single-qubit data error thus produces a unique weight-two bit-flip pat-tern, while cross-checks ensure unique bit-flip patterns for check-qubit errors. The CPC-encoder consists of the following ordered stages (see Appendix B for an explicit circuit diagram). Within each stage, the listed gate layers are applied in the order shown; each layer involves gates applied in parallel over all bananas: 1. Apply a layer of Hadamard gates to all check qubits 
+
+ai,j , ci,j , and ei,j .2. Apply the layer CX (ei,j , b i,j −1), followed by 
+
+CX (ei,j , d i,j ). 3. Apply the layer CZ (ci,j , d i,j ), followed by 
+
+CZ (ci,j , b i,j ). 4. Apply the layer CY (ai,j , d i−1,j ), followed by 
+
+CY (ai,j , b i,j ). 5. Apply the cross-check layers CZ (ci,j , e i,j ), 
+
+CZ (ci,j , a i+1 ,j ), and CZ (ei,j , a i,j −1). 6. Apply a layer of Hadamard gates to all check qubits 
+
+ai,j , ci,j , and ei,j .Here, CP (u, v ) denotes a controlled-P gate with control 
+
+u and target v. The above encoder contains nine layers of two-qubit gates. These can be compressed for the pur-pose of fault-tolerant state preparation, however we use an alternative method, see Sec. III D. In accordance with the general CPC construction, the stabilizer generators are found by conjugating Pauli Z
+
+operators on check qubits with the CPC-encoder, 
+
+Sai,j = Zai,j Xci−1,j Xei,j +1 Ybi,j Ydi−1,j ,Sci,j = Zci,j Xei,j Xai,j Zbi,j Zdi,j ,Sei,j = Zei,j Xai+1 ,j Xci,j −1 Xbi,j −1 Xdi,j .
+
+(4) These are ‘dressed’ versions of Z operators on check qubits a, c, e : apart from Zai,j , the stabilizer Sai,j in-volves Y operators on its neighboring b, d data qubits, as well as X operators on neighboring c, e check qubits due to cross checks, see Fig. 3a. The stabilizers Sci,j , S ei,j 
+
+have a similar structure. 5A canonical generating set for logical Pauli operators is obtained by conjugating the single-qubit physical opera-tors Xbi,j , Z bi,j , X di,j , Z di,j with the CPC-encoder. Each logical operator can therefore be identified with a data qubit bi,j or di,j , and is localized to this qubit and its nearest neighbors (see Fig. 3b): 
+
+Xbi,j = Xbi,j Xai,j Xci,j 
+
+Zbi,j = Zbi,j Xai,j Xei,j +1 
+
+Xdi,j = Xdi,j Xci,j Xai+1 ,j 
+
+Zdi,j = Zdi,j Xei,j Xai+1 ,j .
+
+(5) These weight-three logical operators give d ≤ 3. 
+
+Proposition 1. For a torus with ℓ = w × h unit cells, and w, h ≥ 2, the code distance is 3. Thus, the code parameters are [[ n, k, d ]] = [[5 ℓ, 2ℓ, 3]] , (ℓ ≥ 4) .
+
+A graphical proof is given in Appendix C. The con-straints w, h ≥ 2 arise from syndrome ambiguities: when the code is too small, distinct errors produce identical syndromes. 
+
+C. Local error correction 
+
+Although the code distance remains 3 as the number ℓ
+
+of bananas grows, errors of arbitrary weight can still be corrected as long as they are sufficiently ‘separated’, due to the local structure of the code. To fix a distance measure, we consider the embedding of the heavy-hex graph shown in Fig. 1, with nearest-neighbor qubit spacing one, and use the (shortest peri-odic) Euclidean distance on the flat torus to measure the distance between qubits. As an example, the Euclidean distance between qubits a and e in the same banana is 3, as opposed to the corresponding heavy-hex graph dis-tance of 4. A Pauli error is then said to be r-separated if every pair of distinct qubits in its support are at a dis-tance ≥ r from one another, see Fig. 4 for examples. We denote by Er the set of r-separated errors, including the identity and all single-qubit Paulis. 
+
+Definition 2 (r-separated weight and local distance) .
+
+For a Pauli operator P (modulo global phase), define its 
+
+r-separated weight by wt r (P ) = min {︁ m ≥ 0 : P = E1 · · · Em, Ej ∈ E r}︁ . (6) For a stabilizer group S, define the r-separated local dis-tance 
+
+dr = min    
+
+> P∈N (S)\S
+
+wt r (P ), (7) where N (S) is the normalizer of S.2 
+
+> 2Eq. (7) can be viewed as a special case of the definition of distance
+
+(a) Separation 
+
+5 > √
+
+21 5/16 errors per banana 
+
+eaceb
+
+(b) Separation √
+
+21 > 41/2 error per banana 
+
+ee cceecc
+
+Figure 4. Correctable separated-error patterns on a 4 × 4toric Banana code (periodic boundary conditions are im-plicit). Circled sites may carry arbitrary single-qubit Pauli errors; letters identify qubit species. (a) Five errors with minimum separation r = 5, giving 5 /16 errors per banana. Proposition 3 guarantees recovery by local syndrome compo-nents and uniqueness among all minimum-weight errors with the same syndrome. (b) Eight errors with minimum sepa-ration √21 > 4, giving 1 /2 error per banana. A stronger local decoder can recover such error patterns, but uniqueness among all minimum-weight errors for a given syndrome is not guaranteed. 
+
+With the convention that E∞ contains only the iden-tity and single-qubit Paulis, we have that wt ∞ = wt and 
+
+d∞ = d coincide with the ordinary Pauli weight and code distance. While the ordinary distance d counts the num-ber of single-qubit errors needed to generate a non-trivial logical operator, the local distance dr counts the required number of r-separated errors. 
+
+Proposition 3 (Local correction for Banana codes) . For the toric Banana code with w, h ≥ 2, every error E ∈ E r ,with r > √21 ≈ 4.58 , can be recovered from the local        
+
+> for general error models given in Ref. [24], with J1= Span( Er)as their space of elementary errors. However, our definition is motivated by the local structure of Banana codes, rather than a noise model in which r-separated errors are elementary. Propo-sition 3 accounts for this distinction, relating Erto standard minimum-weight decoding.
+
+6
+
+connected components of its syndrome sE . Moreover, E
+
+is the unique minimum-weight Pauli error with (global) syndrome sE . In particular, for separation r > √21 , the local distance is dr = 3 .
+
+The proof is given in Appendix D. To form the above connected components of sE , we connect two violated syndrome bits when the corresponding stabilizer genera-tors share a physical qubit. For separation r > √21 (as in Fig. 4(a)), we find that each connected component is the syndrome of a unique single-qubit error, which can be identified via a small lookup table. Appendix D obtains additional weaker guarantees for smaller separations. In particular, we find that dr = 3 is maintained as long as r > 4 (as in Fig. 4(b)), but not at smaller separations. Accordingly, we can define a more involved local decoder that returns a unique > 4-separated error for a given syndrome whenever it exists, reporting failure otherwise. The recovered error is still guaranteed to have minimum weight for its syndrome, but additional logically inequivalent minimum-weight so-lutions can occur. We stress that Proposition 3 and its extensions relate two distinct notions of weight: wt r , which appears due to the local structure of Banana codes, and the standard weight wt, which is relevant in the context of tensor-product (and more generally, local stochastic) noise mod-els, where error probabilities decay exponentially with weight. Indeed, the operational significance of local er-ror correction is that, under such noise models with error-rate p, local decoding gives 
+
+p(q)L ≤ Cp 2, (8) where p(q)L is the marginal probability of a logical error on a specified logical qubit q, with C independent of the code size ℓ. This includes correlated errors involving q and all other logical qubits, which quickly decay as a function of the number of participating logical qubits. Note that 
+
+p(q)L is not simply the global logical error probability di-vided by the number of logical qubits. The bound in Eq. (8) is obtained in Appendix D 4, and relies on the locality of both stabilizers and logical operators. Ap-pendix E generalizes this discussion from code-capacity errors to circuit faults and applies it to the (locally) pla-nar syndrome-extraction circuit of Sec. III. In Sec. IV we further study the structure of logical errors in Banana syndrome-extraction circuits.  
+
+> D. Banana code on a plane
+
+The periodic boundary conditions of the toric form ob-struct a direct implementation on hardware with planar connectivity. We therefore introduce a simple construc-tion for a planar form of the code, obtained by essentially cutting the torus to a rectangle, at the cost of discard-ing logical qubits near the cut. Since the logical opera-tors of the banana code are highly localized, the number of discarded logical qubits scales like the boundary, i.e., 
+
+O(h + w). Let S = {Sai,j , S ci,j , S ei,j }i,j be the set of stabilizer generators of the toric form. We cut the torus along two non-contractible paths to obtain a planar rectangle. Let Suncut ⊆ S be the set of stabilizer generators that do not cross either cut, and let Sfrag be the set of Pauli operators obtained by splitting the remaining generators along the cuts. The new planar code is defined by a stabilizer group generated by S′ ⊆ Sfrag ∪ Suncut , subject to commutativity and −I / ∈ ⟨ S′⟩.This construction may reduce the protection of some of the original logical degrees of freedom, and some of their logical Pauli operators may no longer commute with the new stabilizers. We therefore retain only those logical qubits whose operators remain valid and protected un-der the new syndrome measurements. The remaining encoded degrees of freedom are treated as gauge qubits, so that the retained logical qubits form a protected sub-system code of distance three. To identify the retained logical operators, let D be the set of all Pauli operators of weight at most two that com-mute with every element of S′. Such operators are un-detectable by the syndrome measurements. An original logical qubit q is retained if both Xq and Zq commute with every element of S′ and every operator in D. Equiv-alently, they remain valid logical operators of the new code, and no undetectable operator of weight at most two acts nontrivially on the retained logical qubit. Appendix F describes a specific cut applied to codes of w × w bananas on a torus. A simple extrapolation suggests that the planar code rate drops from 2 /5 to 
+
+kn = 2w2 − 6w + 4 5w2 . (9) For example, w = 10 yields 500 code qubits and 144 retained protected logical qubits, giving a rate of 0 .288, down from 0 .4.  
+
+> E. Banana code on a strip or M¨ obius strip
+
+We introduce a strip form variant of the banana code, where qubits are embedded on a ℓ = 1 × w heavy-square lattice with ℓ = w unit cells, illustrated in Fig. 5. In strip form, w ≥ 3 is enough to yield a distance-3 code. The construction challenge is that stabilizers Sq0,j in the torus form (Eq. (4)) have support on qubits in bananas (±1, j ′), which do not exist in a 1 × w lattice. To connect the loose ends, we identify the following a, c, d qubits, fixing their first index to 0, 
+
+d−1,j ∼ d0,j −1 mod w
+
+a1,j ∼ a0,j +1 mod w
+
+c−1,j ∼ c0,j −1 mod w.
+
+(10) Topologically, this identification produces a M¨ obius strip when w is odd (see Fig. 5), while for even w it produces an untwisted strip. 7Applying Eq. (10) to the torus stabilizers defined in Eq. (4) yields the following strip stabilizers, illustrated in Fig. 5: 
+
+Sa0,j = Za0,j Xc0,j −1 Xe0,j +1 Yb0,j Yd0,j −1
+
+Sc0,j = Zc0,j Xe0,j Xa0,j Zb0,j Zd0,j 
+
+Se0,j = Ze0,j Xa0,j +1 Xc0,j −1 Xb0,j −1 Xd0,j 
+
+(11)   
+
+> e0,0
+> d0,0c0,0b0,0
+> a0,0
+> e0,2
+> d0,2c0,2b0,2
+> a0,2
+> e0,1
+> d0,1c0,1b0,1
+> a0,1
+> e0,0
+> d0,0c0,0b0,0
+> a0,0
+> e0,1
+> d0,1c0,1b0,1
+> a0,1
+> e0,2
+> d0,2c0,2b0,2
+> a0,2
+
+Figure 5. Qubit layouts for the ℓ = 3 Banana code on the M¨ obius strip, with parameters [[15 , 6, 3]]. Left: Explicit M¨ obius strip layout, where green, red and blue indicate the support of stabilizers Sa, S c, and Se, respectively. Right: 
+
+The strip layout is obtained by twisting the boundary condi-tions of a 1 × 3 torus, and then rearranging qubit positions by twisting individual bananas. 
+
+Similarly, logical Pauli operators on bi,j , d i,j defined in Eq. (5) are modified by Eq. (10), and keep the property that they depend on bi,j , d i,j and their nearest neighbors in the lattice. 
+
+III. FAULT-TOLERANT IMPLEMENTATION 
+
+In this section we provide fault-tolerant syndrome-extraction circuits suited for two different regimes. The planar extraction circuit prioritizes planar nearest-neighbor connectivity, at the cost of a lower net rate. The 
+
+thickness-2 extraction circuit prioritizes net rate at the cost of additional connectivity. We present both syndrome-extraction circuits for Ba-nana codes on tori. As described in Sec. II D, the planar code is obtained by cutting the torus while preserving the bulk stabilizers and retaining boundary fragments of cut stabilizers. Hence, any toric connectivity graph suffi-cient for extracting the bulk stabilizers induces a planar connectivity graph after the cut. The remaining bound-ary stabilizer fragments are supported near the boundary and do not introduce non-planar connections. We additionally describe a destructive logical readout procedure with local single-error detection: any single output error causing a logical X error is detected and invalidates a subset of Z measurements. 
+
+(a) 
+
+|0⟩|0⟩ H H
+
+a1,1
+
+b1,1
+
+c1,1
+
+d1,1
+
+e1,1
+
+mc 1,1
+
+mc ′
+
+1,1
+
+(b) 
+
+mc 0,0
+
+me 0,0
+
+me ′
+
+> 0,0
+
+ma 0,0
+
+ma ′
+
+> 0,0
+
+e0,0
+
+d0,0c0,0b0,0
+
+a0,0
+
+mc 0,1
+
+mc ′
+
+> 0,1
+
+ma 0,1
+
+ma ′
+
+> 0,1
+
+e0,1
+
+d0,1c0,1b0,1
+
+a0,1
+
+mc 0,2
+
+mc ′
+
+> 0,2
+
+me 0,2
+
+me ′
+
+> 0,2
+
+ma 0,2
+
+ma ′
+
+> 0,2
+
+e0,2
+
+d0,2c0,2b0,2
+
+a0,2
+
+mc 1,0
+
+mc ′
+
+> 1,0
+
+me 1,0
+
+me ′
+
+> 1,0
+
+e1,0
+
+d1,0c1,0b1,0
+
+a1,0me 1,1
+
+me ′
+
+> 1,1
+
+ma 1,1
+
+ma ′
+
+> 1,1
+
+e1,1
+
+d1,1c1,1b1,1
+
+a1,1
+
+mc 1,2
+
+mc ′
+
+> 1,2
+
+ma 1,2
+
+ma ′
+
+> 1,2
+
+e1,2
+
+d1,2c1,2b1,2
+
+a1,2
+
+m
+
+b2,
+
+a2,0
+
+mc 2,1
+
+mc ′
+
+> 2,1
+
+me 2,1
+
+me ′
+
+> 2,1
+
+e2,1
+
+d2,1c2,1b2,1
+
+a2,1
+
+mc 2,2
+
+mc ′
+
+> 2,2
+
+me 2,2 ma 2,2
+
+e2,2
+
+d2,2c2,2b2,2
+
+a2,2
+
+mc 1,1
+
+mc ′
+
+> 1,1
+
+Figure 6. Planar syndrome extraction. (a) Fault-tolerant measurement of a single stabilizer, Sc1,1 =
+
+Xa1,1 Zb1,1 Zc1,1 Zd1,1 Xe1,1 , using a syndrome ancilla mc 1,1 and a flag-bridge ancilla mc ′
+
+> 1,1
+
+. (b) Bulk interaction graph for measuring all stabilizers. Black dots denote code qubits; green, red, and blue couplings correspond to checks of type 
+
+Sa, Sc, and Se, respectively. Rings mark the ancilla qubits shown in Panel (a). 
+
+A. Prioritizing local planarity 
+
+For each of the 3 ℓ stabilizer generators, we introduce a syndrome ancilla and a flag-bridge ancilla [19]. A flag ancilla detects hook errors, which arise when a fault on a syndrome ancilla propagates through subsequent gates to several code qubits [6]. In the flag-bridge construction, the flag ancilla also participates in measuring the stabi-lizer, allowing the two ancillas to share the couplings to its five code qubits, reducing the required connectivity. For the stabilizers Sai,j , Sci,j , and Sei,j , we denote the syndrome ancillas by ma i,j , mc i,j , and me i,j , and the corresponding flag-bridge ancillas by ma ′ 
+
+> i,j
+
+, mc ′ 
+
+> i,j
+
+, and 
+
+me ′ 
+
+> i,j
+
+. Figure 6(a) shows the measurement of a single stabilizer using the flag-bridge ancilla. The two ancil-8las are prepared in a Bell state and each interacts with a subset of the five code qubits on which the stabilizer is supported. The ancillas are then disentangled before readout. A careful gate ordering allows hook errors from a single fault to be recovered using the syndrome and flag outcomes. The full syndrome-extraction circuit, using just eight two-qubit gate layers to measure all stabilizers in parallel, is given in Appendix G. Figure 6(b) shows the (bulk) interaction graph for this circuit. All two-qubit gates act on adjacent qubits in a locally planar layout, with average qubit degree 36 /11 ≈ 3.27 and maximum degree 4. The price for local planarity is the reduction of net rate relative to the code rate: with 5 ℓ code qubits, 3 ℓ
+
+syndrome ancillas and 3 ℓ flag-bridge ancillas, the net rate is 2 /11 ≈ 18 .2%. 
+
+B. Prioritizing net rate 
+
+To increase the net rate, we use the syndrome ancillas of neighboring stabilizers for mutual flagging [5]. Con-sider an h × w torus with ℓ = hw and even h, w ≥ 4. We assign one syndrome ancilla to each stabilizer and pair ancillas of the same type in adjacent cells according to 
+
+mq i, 2j ←→ mq i, 2j+1 , q ∈ { a, c, e }, (12) see Fig. 7(b). With 5 ℓ code qubits and only 3 ℓ syndrome ancillas, we obtain a net rate of 2 /8 = 1 /4. Each code qubit couples to three syndrome ancillas, and each syn-drome ancilla couples to five code qubits and its mutual-flag syndrome ancilla. The average qubit degree is there-fore 33 /8 ≈ 4.13, and the maximum degree is 6. The code-ancilla couplings and the ancilla-pair couplings (full and dashed lines in Fig. 7(b)) form two locally planar sets, establishing a thickness-2 interaction graph. As shown in Fig. 7(a), at the beginning of each stabi-lizer measurement round, all syndrome ancillas are pre-pared in |+⟩, and a CZ gate is applied to each pair. Each ancilla then measures its stabilizer through five layers of controlled-Pauli gates. A second CZ gate is applied to each pair before the ancillas are measured in the X ba-sis. The two stabilizers in a pair have disjoint supports, such that a single fault on a code qubit cannot flip both checks. In the absence of hook errors, the pairing gates cancel and each ancilla yields its own stabilizer outcome. An X or Y error on one ancilla during the controlled-Pauli gates can propagate to code qubits and, through the final CZ gate, flip the outcome of its partner. A hook error on ancilla qi, 2j can therefore flip the out-come of its partner qi, 2j+1 in the current round. In the next round, assuming no further faults, qi, 2j+1 returns to its expected outcome, while checks that anticommute with the propagated data error report flipped outcomes. A decoder can use this two-round pattern as evidence of a hook error on qi, 2j . Importantly, disjoint stabilizer supports and mutual flagging alone do not guarantee 1-fault-tolerance, which also depends on the ordering of 
+
+(a) 
+
+a1,1
+
+b1,1
+
+c1,1
+
+d1,1
+
+e1,1
+
+mc 1,1
+
+mc 1,0 |0⟩|0⟩ H HH H
+
+(b) 
+
+c−1,0 d−1,0 b0,−1 c0,−1
+
+a0,0
+
+b0,0 c0,0 d0,0
+
+e0,0ma 0,0 mc 0,0 me 0,0
+
+c0,1 d0,1
+
+e0,1mc 0,1 me 0,1 a1,0
+
+b1,0 c1,0
+
+ma 1,0 mc 1,0
+
+a1,1
+
+b1,1 c1,1 d1,1
+
+e1,1ma 1,1 mc 1,1 me 1,1
+
+c1,2 d1,2
+
+e1,2mc 1,2 me 1,2 a2,1
+
+b2,1 c2,1
+
+ma 2,1 mc 2,1
+
+Figure 7. Thickness-2 syndrome extraction. (a) Fault-tolerant measurement of Sc1,1 using a syndrome ancilla mc 1,1
+
+and a mutual-flag ancilla mc 1,0. The break in the lower wire omits the five gates by which mc 1,0 measures Sc1,0 in paral-lel. (b) Bulk interaction graph for measuring all stabilizers. Solid edges couple syndrome ancillas to code qubits. Dashed edges couple syndrome ancillas that serve as mutual flags. The edges within each of these sets are non-crossing, estab-lishing a thickness-2 interaction graph. Rings mark the pair 
+
+mc 1,1 and mc 1,0 shown in Panel (a). 
+
+controlled-Pauli gates. For the full proposed schedule, including seven two-qubit gate layers per round (see Ap-pendix G), we verify that all single-fault mechanisms are either logically harmless or distinguishable by their syn-drome histories. For layouts in which some syndrome ancillas remain unpaired, a possible extension is to give each of them a dedicated flag qubit. 9
+
+C. One-shot logical readout with local error detection 
+
+Standard methods for 1-FT measurement of logical qubits [25, 26] can be implemented for this code, e.g., by repeatedly performing a coherent measurement of the logical observable, followed by a code cycle, and taking a majority vote over the outcomes. However, if the require-ment is relaxed to detecting single errors without per-forming correction, a significantly more efficient scheme becomes possible. By measuring the physical qubits in the basis Xa, Z b, Z c, Z d, X e one measures the logical Z
+
+operators 
+
+Zbi,j = Xai,j Zbi,j Xei,j +1 , (13) 
+
+Zdi,j = Xei,j Zdi,j Xai+1 ,j , (14) as well as one stabilizer per banana, 3
+
+Sci,j = Xai,j Zbi,j Zci,j Zdi,j Xei,j . (15) Any single physical error that flips a logical Zb or Zd out-come also flips one of the Sc’s and can be detected (but not corrected) by the measurement. At the final read-out, a nontrivial Sci,j indicates a possible error on only 4 adjacent logical Zbi,j , Z di,j , Z bi,j −1 , Z di−1,j in the torus form. Each logical bit is accepted only when the two Sc
+
+checks capable of detecting a single error that flips that bit are trivial. The shot overhead for this error-detected logical measurement is therefore independent of the logi-cal circuit volume for any bounded-support logical Z ob-servable, and can be exponential only in the number of logical qubits (but not in logical circuit depth) for general logical Z observables. 
+
+D. Fault-tolerant state preparation 
+
+Logical state preparation can be performed using stan-dard fault-tolerant procedures [27]. Starting from the physical state |0⟩⊗n, fault-tolerant stabilizer measure-ments and syndrome-based recovery are used to prepare a state that, with high probability, is in the code space or can be mapped to the code space by an ideal error correction cycle. Logical Z operators are then measured fault tolerantly (e.g., using Shor-style measurement [25]), followed by conditional logical X corrections to prepare the encoded logical zero state. 
+
+IV. LOGICAL ERRORS IN BANANA CIRCUITS 
+
+We evaluate logical errors in the planar and thickness-two syndrome-extraction circuits of Sec. III. For com- 
+
+> 3Given the two logical outcomes and the stabilizer outcome, the remaining two bits per banana are uniformly random.
+
+parison, we simulate a standard 17-qubit syndrome-extraction circuit (‘Surface-17’) for the distance-three surface code [17] under the same noise model and de-coding procedure. 
+
+A. Memory simulations and joint error rates 
+
+We use the following circuit-level noise model. Each two-qubit gate is followed by two-qubit depolarizing noise with error probability p. Syndrome-ancilla preparation and measurement each have bit-flip probability 2 p/ 3. An idle qubit undergoes single-qubit depolarizing noise with probability pidle during a 2-qubit gate or measurement time. Single-qubit gates are assumed error-free and in-stantaneous. We consider pidle = p/ 10 and pidle = p/ 2for all three circuits. We perform the memory simulation shown in Algo-rithm 1 using Stim [28]. Each logical qubit q is paired with its own noiseless reference qubit q′. Measuring 
+
+Xq Xq′ and Zq Zq′ before and after the noisy rounds al-lows us to identify both X and Z components of a logical Pauli error. Tracking all logical qubits in the same shot also records which logical qubits fail together. 
+
+Algorithm 1 Logical memory simulation with t noisy rounds  
+
+> 1:
+
+Reset all physical qubits to 0.  
+
+> 2:
+
+Perform an ideal syndrome-extraction round to obtain the initial generalized syndrome s0 (stabilizer outcomes and, where applicable, flag outcomes).  
+
+> 3:
+
+For each logical qubit q, add a reference qubit q′ in the 0 state, and measure the commuting operators Xq Xq′ ,
+
+Zq Zq′ noiselessly. Record the resulting parity bits 
+
+x0,q , z 0,q ∈ { 0, 1}, respectively.  
+
+> 4:
+
+Perform t noisy syndrome-extraction rounds, recording 
+
+s1, . . . , s t. The reference qubits remain noiseless.  
+
+> 5:
+
+Perform an ideal syndrome-extraction round to obtain 
+
+st+1  
+
+> 6:
+
+Repeat the measurements of step 3 to obtain 
+
+xt+1 ,q , z t+1 ,q . 
+
+> 7:
+
+Output detectors di = si ⊕ si+1 (i = 0 , . . . , t ) and logical flips xq = x0,q ⊕ xt+1 ,q , z q = z0,q ⊕ zt+1 ,q (for all q). 
+
+We decode the complete history of detectors using Tesseract [18]. Given the circuit’s detector error model, Tesseract searches for the most-likely fault configuration consistent with the observed detectors. The logical flips predicted by this configuration are compared with the measured flips zq , x q . Their difference identifies the logi-cal error Eq (t) ∈ { I, X, Y , Z } for each logical qubit, such that E(t) = ⨂︁ kq=1 Eq (t) is the joint logical error on the entire block. Standard memory benchmarks are based on the joint logical error probability after t rounds [15, 20], 
+
+J(t) = Pr (︁ E(t)̸ = I⊗k)︁ , (16) which is the probability that at least one logical qubit experiences a logical error. The joint logical error rate 10 
+
+pidle = p/ 10 pidle = p/ 2Circuit (net rate) pL pL,m pL pL,m
+
+Planar (2 /11) 1.33 +0 .04  
+
+> −0.04
+
+2.84 +0 .09  
+
+> −0.10
+
+4.72 +0 .06  
+
+> −0.06
+
+10 .40 +0 .14 
+
+> −0.15
+
+Thickness-two (1 /4) 1.37 +0 .04  
+
+> −0.03
+
+2.90 +0 .07  
+
+> −0.08
+
+4.02 +0 .05  
+
+> −0.06
+
+8.82 +0 .13 
+
+> −0.13
+
+Surface-17 (1 /17) 1.68 +0 .05  
+
+> −0.06
+
+1.68 +0 .05  
+
+> −0.06
+
+3.11 +0 .07  
+
+> −0.07
+
+3.11 +0 .07 
+
+> −0.07
+
+Table II. Logical error rates in units of 10 −4 for the pla-nar and thickness-two Banana syndrome-extraction circuits on the 4 × 4 torus, compared to the Surface-17 circuit. Phys-ical operations have an error rate of p = 10 −3, and the idle error rate is pidle . We report the logical error rate per logical qubit pL inferred from joint error probabilities, and the mean marginal rate pL,m. The two quantities coincide for Surface-17, which separately encodes each logical qubit. For Banana circuits, we find ratios pL,m /p L = 2 .11 − 2.2, approximating the mean number of logical qubits affected by a logical error. Error bars are due to the finite shot number, and correspond to 95% confidence intervals. 
+
+1 − e−κ is then extracted by fitting J(t) to 1 − Ae −κt (for 
+
+t ≥ 1), with the parameter A accounting for boundary effects. We then report the logical error rate per logical qubit 
+
+pL = 1 − e−κ/k . (17) This definition allows us to compare code blocks with different numbers of logical qubits; it is motivated by the fact that k independent logical qubits, each with logical error rate 1 −e−κ1 , have a joint error rate 1 −e−κ1k. Note that pL refines the closely related quantity J(t)/(kt ), which for Banana extraction circuits scales as ∼ p2, in-dependent of k = 2 ℓ and t (see Appendix E). Results for the ℓ = 4 × 4 torus, based on fitting to 
+
+t = 1 , 2, 3, 4, 5, 6, 8, 12 cycles, and at an error rate p =10 −3 are shown in Tab. II and further summarized in Tab. I. Despite their superior net rates, at a low idle error pidle = p/ 10, both Banana circuits admit logical error rates pL which are slightly lower than that of the Surface-17 circuit. At a high idle error pidle = p/ 2 both Banana circuits have higher pL than Surface-17. 
+
+B. Marginal logical error rate 
+
+The joint error probability J(t) counts erred shots while ignoring the weight of logical errors (number of af-fected logical qubits), which can be large in code blocks encoding many logical qubits, see e.g., [29, 30]. The weight of errors is important since logical circuit output can be more sensitive to higher weight errors [31]. More-over, the presence of high-weight logical errors can pose challenges for logical error reduction strategies, such as logical error mitigation [32–37] and code concatenation [29, 38]. A simple quantity accounting for both the fraction of erred shots and the weight of logical errors is the marginal logical probability Pr[ Eq (t)̸ = I] for a specified logical qubit q. Averaging over q gives the mean marginal logical error probability 
+
+m(t) = k−1
+
+> k
+
+∑︂ 
+
+> q=1
+
+Pr[ Eq (t)̸ = I] = k−1E[W (t)] , (18) where W (t) = wt( E(t)) is the weight of E(t). The second equality follows because a shot with a logical error of weight W affects exactly W of the k possible choices of 
+
+q. Since successful shots have W = 0, the ratio 
+
+m(t)k/J (t) = E[W (t) | W (t) > 0] (19) isolates the mean number of affected logical qubits in an erred shot, valued between 1 and k.To obtain a per-round version of m(t), we fit the mea-sured m(t) to 1 − Ame−κmt, and define 
+
+pL,m = 1 − e−κm . (20) This refines the simpler m(t)/t , which according to Ap-pendix E scales as ∼ p2 for Banana extraction circuits, independent of t and k = 2 ℓ.Results for pL,m are shown in Tab. II. The Surface-17 circuit encodes a single logical qubit, such that m(t) = 
+
+J(t) and therefore pL,m = pL. The two Banana circuits encode 2 ℓ = 32 logical qubits, so one may naively ex-pect pL,m ≲ 32 pL. The fact that the estimated average weight of logical errors pL,m /p L ranges from 2 .11 to 2 .20 reflects the strong locality of Banana codes and circuits, but shows that the effective logical error model cannot be approximated as a tensor product over logical qubits. 
+
+C. Joint logical error model 
+
+Taken together, the quantities J(t) and m(t) determine the probability of a logical error and its mean weight. To study logical errors in more detail, we next obtain a full-register per-round logical error channel. For a logical Pauli string P on all 2 ℓ logical qubits, let 
+
+fP (t) = E[( −1) ⟨E(t),P ⟩] (21) be the corresponding Pauli fidelity, where E(t) is the joint logical error and ⟨E(t), P ⟩ = 0 if E(t) commutes with P ,and 1 if it anti-commutes. We fit fP (t) to AP λtP to obtain effective per-round fi-delities λP , see Fig. 8(a). To reduce computational costs, we use the translation symmetry of each of our circuits and noise models to group certain Pauli strings P which are known to have identical fidelities. The resulting pa-rameters λP define a 32-qubit logical Pauli error channel. Figure 8(b) shows the weight distribution Pr( W | W > 0) of logical Paulis in this channel, for the four combina-tions of extraction circuits and physical idle error rates 11 1 2 3 4 5 6 8 12 Rounds t                     
+
+> 0.97 0.98 0.99 1.00 Pauli fidelity
+> (a) Logical decay curves
+> Planar circuit
+> pidle =p/10
+> pidle =p/2
+> 1 2 3 4 5 6 812 Rounds t
+> Thickness-two circuit
+> pidle =p/10
+> pidle =p/2
+> 123456 7+
+> Logical error weight
+> 020 40 Failed rounds (%) (b) Weight distribution
+> 12345
+> Logical graph distance DHex
+> 02410 4 C2
+> (c) Connected correlator
+
+Figure 8. Logical error characterization on the 4 × 4 Banana torus. (a) Measured Pauli fidelities at all eight depths (black points) and fitted decays AP λtP (colored curves) for transla-tion classes of weight-one and weight-two logical Pauli strings. The left and right plots show the planar and thickness-two cir-cuits, respectively. Each overlays both idle-error probabilities 
+
+pidle . (b) Logical error weight W conditioned on W > 0, with weights ≥ 7 pooled. (c) Connected correlation function C2
+
+of the logical error indicators, averaged over distinct pairs of logical qubits with a given distance DHex on the (periodic) honeycomb lattice of logical qubits. 
+
+we consider. We see that errors supported on two logical qubits are dominant, accounting for 44 .5–49 .5% of erred shots. Mean weights E[W | W > 0] are compatible with the ratios pL,m /p L of Tab. II. To determine the separation of logical qubits partic-ipating in the above correlated logical errors, let χq be the indicator function of logical errors affecting the log-ical qubit q (so χq = 0 if Eq = I, and 1 otherwise). Figure 8(c) shows the connected correlation function 
+
+C2(q, q ′) = E[χq χq′ ] − E[χq ]E[χq′ ], (22) as a function of the separation DHex = |q − q′| on the hexagonal lattice of logical qubits. We conclude that logical errors in Banana extraction circuits are predom-inantly supported on pairs of neighboring logical qubits, with separation DHex = 1. 
+
+V. DISCUSSION 
+
+We introduced Banana codes, a family of distance-three codes with encoding rate 2 /5, weight-five stabilizer generators, and a block-like structure that allows suffi-ciently separated errors to be corrected locally. We de-veloped two fault-tolerant syndrome-extraction circuits with different connectivity requirements. The thickness-two circuit pairs syndrome ancillas in neighboring cells so that each serves as a flag for its partner. Including ancil-las, it achieves a net encoding rate of 1 /4 with at most six couplings per qubit. The locally planar flag-bridge circuit achieves a bulk net encoding rate of 2 /11 using only nearest-neighbor couplings, with an average degree of 36 /11 ≈ 3.27 and a maximum degree of four. This sparse layout may be advantageous on hardware where additional couplers or longer-range interactions increase physical error rates. The code shows promise for near-term applications. On devices containing 400-550 physical qubits, the pro-posed realizations could encode approximately one hun-dred logical qubits. Their high finite-size encoding rate may also make these codes attractive in concatenated architectures. For example, a concatenation of two Ba-nana codes yields a distance 9 and an encoding rate 0.16. Such a self-concatenation is justified precisely be-cause of the local distance of Banana codes which we established, allowing non-neighboring (neighboring) log-ical qubits from the same ‘inner’ Banana code block to be assigned to neighboring (non-neighboring) positions in a single ‘outer’ code block. We leave this appealing direction to future work. This work establishes fault-tolerant syndrome extrac-tion and error-detecting readout for Banana codes, but not a complete fault-tolerant computing architecture. On flexible-connectivity platforms, fully fault-tolerant read-out can be implemented using a verified cat state. State injection and magic-state techniques may provide a route toward implementing fault-tolerant logical gates. On pla-nar fixed-connectivity platforms, analogous fault-tolerant gadgets must be implemented without violating planarity or introducing excessive qubit overhead. Moreover, when the code is used as a multi-logical-qubit planar memory, fault-tolerant logical routing will be required to access individual logical qubits. Our locality proofs use simple and explicit local de-coders. In our numerical simulations, however, the tested local decoding schemes did not improve the accuracy-runtime tradeoff over global Tesseract decoding, whose performance suggests that it already exploits locality, to some extent. An interesting direction for further work is to explicitly incorporate locality into state-of-the-art decoders in order to improve performance or reduce run-time. In particular, approximate degenerate maximum-likelihood decoders are usually considered too slow to run in real time and even in post-processing for large code blocks, but the small-block-like structure of Banana codes may allow bypassing this generic behavior. The CPC construction of Banana codes exhibits a structural resemblance to the Hastings-Haah honeycomb Floquet code [39]. Specifically, the two-qubit XX , Y Y ,and ZZ operators underlying the CPC parity checks fol-low the same pattern on the honeycomb lattice as the checks of the Floquet code. However, these operators play different roles in the two constructions: the Floquet 12 code measures them periodically, whereas Banana codes implement them coherently, together with cross-checks, to define a static stabilizer code. The precise nature of this connection is left for future work. Overall, Banana codes provide a novel local construc-tion that could inspire new codes on different lattices. Their high rate and locality offer a promising route to-ward qubit-efficient quantum memories under both flex-ible and strictly planar connectivity constraints. 
+
+Acknowledgments 
+
+We would like to thank Ittai Rubinstein, Eyal Bairey, Ori Alberton, Ilya Gurwich, Itai Arad and Eyal Levi-atan for insightful discussions during joint work on re-lated projects. 
+
+AI usage 
+
+In the later stages of this project, ChatGPT (OpenAI) was used to assist with manuscript editing and organi-zation, literature searches, refinement of technical argu-ments, and software implementation. All scientific re-sults, claims, and final text were reviewed and verified by the authors. 
+
+Conflict of Interest 
+
+The authors are employees of Qedma Ltd., a commer-cial quantum computing company. The methods and sys-tems described in this paper are the subject of U.S. Pro-visional Patent Application Serial Nos. 64/204,256 and 64/215,479. 
+
+[1] R. Laflamme, C. Miquel, J. P. Paz, and W. H. Zurek, Perfect quantum error correcting code, Physical Review Letters 77 , 198 (1996), arXiv:quant-ph/9602019. [2] A. Steane, Multiple-particle interference and quantum er-ror correction, Proceedings: Mathematical, Physical and Engineering Sciences 452 , 2551 (1996). [3] A. R. Calderbank and P. W. Shor, Good quantum error-correcting codes exist, Physical Review A 54 , 1098 (1996). [4] A. M. Steane, Simple quantum error-correcting codes, Physical Review A 54 , 4741 (1996), arXiv:quant-ph/9605021. [5] B. W. Reichardt, Fault-tolerant quantum error correction for steane’s seven-qubit color code with few or no extra qubits, Quantum Science & Technology 6, 015007 (2021). [6] R. Chao and B. W. Reichardt, Quantum error correction with only two extra qubits, Physical review letters 121 ,050502 (2018). [7] A. G. Fowler, M. Mariantoni, J. M. Martinis, and A. N. Cleland, Surface codes: Towards practical large-scale quantum computation, Physical Review A 86 , 032324 (2012), arXiv:1208.0928 [quant-ph]. [8] S. Krinner, N. Lacroix, A. Remm, A. Di Paolo, E. Genois, C. Leroux, C. Hellings, S. Lazar, F. Swiadek, J. Her-rmann, G. J. Norris, C. K. Andersen, M. M¨ uller, A. Blais, C. Eichler, and A. Wallraff, Realizing repeated quantum error correction in a distance-three surface code, Nature 
+
+605 , 669 (2022), arXiv:2112.03708 [quant-ph]. [9] B. Gu, T. Noszko, V. Steffan, J. N. Eberhardt, J. Roffe, J. Eisert, and S. Koutsioumpas, Nearest-neighbour gates are all you need: High-rate quantum low-density parity-check codes on a planar grid, arXiv preprint arXiv:2606.19482 (2026). [10] G. M. Nixon, C. K. McLauchlan, and C. C. L. van Rest, Vine codes: Low-overhead quantum ldpc codes on a pla-nar square grid, arXiv preprint arXiv:2606.20263 (2026). [11] E. Knill and R. Laflamme, Theory of quantum error-correcting codes, Physical Review A 55 , 900 (1997), arXiv:quant-ph/9604034. [12] J. Roffe, D. Headley, N. Chancellor, D. Horsman, and V. Kendon, Protecting quantum memories using coherent parity check codes, Quantum Science and Technology 3,035010 (2018). [13] H. Ollivier and J.-P. Tillich, Description of a quantum convolutional code, Physical Review Letters 91 , 177902 (2003), arXiv:quant-ph/0304189. [14] G. D. Forney, Jr., M. Grassl, and S. Guha, Convolutional and tail-biting quantum error-correcting codes, IEEE Transactions on Information Theory 53 , 865 (2007), arXiv:quant-ph/0511016. [15] J. Old, M. Rispler, and M. M¨ uller, Lift-connected sur-face codes, Quantum Science and Technology 9, 045012 (2024), arXiv:2401.02911 [quant-ph]. [16] F. Wei, Z. Han, A. Y. He, Z. Li, and Z.-W. Liu, Theory of low-weight quantum codes (2026), arXiv:2601.19848 [quant-ph]. [17] Y. Tomita and K. M. Svore, Low-distance surface codes under realistic quantum noise, Physical Review A 90 ,062320 (2014). [18] L. A. Beni, O. Higgott, and N. Shutty, Tesseract: Asearch-based decoder for quantum error correction, arXiv preprint arXiv:2503.10988 (2025). [19] L. Lao and C. G. Almudever, Fault-tolerant quantum error correction on near-term quantum processors using flag and bridge qubits, Physical Review A 101 , 032333 (2020). 13 
+
+[20] S. Bravyi, A. W. Cross, J. M. Gambetta, D. Maslov, P. Rall, and T. J. Yoder, High-threshold and low-overhead fault-tolerant quantum memory, Nature 627 ,778 (2024), arXiv:2308.07915 [quant-ph]. [21] N. Chancellor, A. Kissinger, S. Zohren, J. Roffe, and D. Horsman, Graphical structures for design and veri-fication of quantum error correction, Quantum science and technology 8, 045028 (2023). [22] J. Roffe, S. Zohren, D. Horsman, and N. Chancellor, Quantum codes from classical graphical models, IEEE Transactions on Information Theory 66 , 130 (2019). [23] C. Chamberland, G. Zhu, T. J. Yoder, J. B. Hertzberg, and A. W. Cross, Topological and subsystem codes on low-degree graphs with flag qubits, Physical Review X 
+
+10 , 011022 (2020). [24] E. Knill, R. Laflamme, and L. Viola, Theory of quan-tum error correction for general noise, Physical Review Letters 84 , 2525 (2000), arXiv:quant-ph/9908066. [25] P. W. Shor, Fault-tolerant quantum computation, in Pro-ceedings of 37th conference on foundations of computer science (IEEE, 1996) pp. 56–65. [26] J. Preskill, Reliable quantum computers, Proceedings: Mathematical, Physical and Engineering Sciences 454 ,385 (1998). [27] D. Gottesman, Stabilizer codes and quantum error cor-rection (California Institute of Technology, 1997). [28] C. Gidney, Stim: a fast stabilizer circuit simulator, Quan-tum 5, 497 (2021). [29] A. Wills, M. E. Beverland, L. S. Bishop, J. M. Gambetta, P. Rall, V. Siddhu, and A. W. Cross, Concatenating alge-braic codes over high-rate quantum LDPC codes (2026), arXiv:2605.21898 [quant-ph]. [30] F. Butt, I. Pogorelov, R. Freund, A. Steiner, M. Meyer, T. Monz, and M. M¨ uller, Demonstration of measurement-free universal logical quantum computation, Nature Communications 17 , 995 (2026). [31] E. Granet and H. Dreyer, Dilution of error in digi-tal Hamiltonian simulation, PRX Quantum 6, 010333 (2025), arXiv:2409.04254 [quant-ph]. [32] Z. Zhou, S. Pexton, A. Kubica, and Y. Ding, Error miti-gation of fault-tolerant quantum circuits with soft infor-mation (2025), arXiv:2512.09863 [quant-ph]. [33] M. Dinc˘ a, T. Chan, and S. C. Benjamin, Error mitiga-tion for logical circuits using decoder confidence (2025), arXiv:2512.15689 [quant-ph]. [34] D. Aharonov, Y. Atia, E. Bairey, Z. Brakerski, I. Co-hen, O. Golan, I. Gurwich, N. H. Lindner, and M. Shut-man, Syndrome aware mitigation of logical errors (2025), arXiv:2512.23810 [quant-ph]. [35] K. Tsubouchi, H. Kwon, L. Jiang, and N. Yoshioka, Quantum advantages for syndrome-aware noisy logical observable estimation (2026), arXiv:2603.05145 [quant-ph]. [36] M. Shutman, D. Aharonov, I. Arad, Y. Atia, E. Bairey, Z. Brakerski, B. A. Katzir, N. H. Lindner, O. Golan, and I. Gurwich, Error mitigation from a single unmodified error-corrected circuit (2026), arXiv:2610.06792 [quant-ph]. [37] O. Shtanko, S. Roy, S. Kumar, and Z. K. Minev, Measure now, mitigate later: Virtual error cancellation for logical quantum circuits (2026), arXiv:2610.12400 [quant-ph]. [38] Y. Hirai and Y. Suzuki, Multi-yoked surface codes (2026), arXiv:2610.04613 [quant-ph]. [39] M. B. Hastings and J. Haah, Dynamically generated log-ical qubits, Quantum 5, 564 (2021). [40] M. Grassl, Bounds on the minimum distance of linear codes and quantum codes, Online available at http:// www.codetables.de (2007), accessed on 2026-10-24. [41] A. Baldelli, D. Orsucci, F. L´ azaro, and M. Battaglioni, Quantum XYZ stabilizer codes (2026), arXiv:2607.14988 [cs.IT]. [42] J. Conrad, C. Chamberland, N. P. Breuckmann, and B. M. Terhal, The small stellated dodecahedron code and friends, Philosophical Transactions of the Royal Society A 376 , 20170323 (2018), arXiv:1712.07666 [quant-ph]. [43] A. J. Landahl, The surface code on the rhombic dodeca-hedron (2020), arXiv:2010.06628 [quant-ph]. [44] P.-J. H. S. Derks, A. Townsend-Teague, A. G. Burchards, and J. Eisert, Designing fault-tolerant circuits using de-tector error models, Quantum 9, 1905 (2025). 14 
+
+> Appendix A: weight-rate comparison
+
+We provide here the definitions and bounds underlying Fig. 2, as well as the codes we compare to.  
+
+> 1. Weight-rate bounds
+
+Following Ref. [16], we define the weight wmax (S) of a stabilizer code as the smallest possible maximum generator weight over all generating sets of its stabilizer group S,
+
+wmax (S) = min   
+
+> G:⟨G⟩ =S
+
+max  
+
+> g∈G
+
+wt( g). (A1) Equivalently, wmax (S) is the smallest w for which the stabilizers of weight at most w have binary rank n − k,
+
+wmax (S) = min {w : dim F2 span {S ∈ S : wt( S) ≤ w} = n − k} . (A2) Thus, enumerating stabilizers in increasing weight and testing their span determines the optimum. For binary stabilizer codes encoding at least one qubit and having distance d ≥ 3, Ref. [16] shows 
+
+wmax ≥ max {︃ 4,⌈︃ 11 n + k + 1 4( n − k)⌉︃}︃ , (A3) Writing R = k/n , Eq. (A3) implies 
+
+R ≤ 4wmax − 11 4wmax + 1 − 1(4 wmax + 1) n . (A4) In particular, 
+
+wmax = 4 : R ≤ 517 − 117 n , (A5) 
+
+wmax = 5 : R ≤ 37 − 121 n . (A6) Thus, any rate above 5 /17 ≈ 29 .4% requires maximum generator weight at least five. The Banana rate 2 /5 = 40% is 14 /15 of the asymptotic upper bound 3 /7 ≈ 42 .9% for weight-five generators. It is unclear whether the bound is tight or if the Banana rate is optimal. For CSS codes, Ref. [16] finds a stronger bound, 
+
+wmax ≥⌈︃ 3n + kn − k⌉︃ , R ≤ wmax − 3
+
+wmax + 1 , (A7) as well as complete-graph CSS codes saturating the bound for all wmax ≥ 4. In particular, R > 1/3 already requires 
+
+wmax ≥ 6 for CSS codes. The darker shading in Fig. 2 shows the general exclusion from Eq. (A4), omitting its 1 /n correction, together with the exclusion of wmax < 4. The lighter shading shows the additional CSS exclusion. Each bound is drawn as a staircase, extending its value at integer w over [ w, w + 1).  
+
+> 2. Comparison codes
+
+The convolutional points represent asymptotic rates and generator weights of the families in Refs. [13, 14]. Termina-tion may introduce finite-size corrections. The lift-connected surface family [[5 ℓ, ℓ, 3]] has maximum generator weight five [15]. Small members can admit improvements in average generator weight without changing the maximum-weight coordinate shown here. The [[8 , 2, 3]] and [[9 , 3, 3]] representatives have optimized maximum generator weights four and five, respectively. The representatives labeled Grassl, [[10 , 4, 3]] and [[11 , 5, 3]], have optimized maximum weights six and eight, respectively [40]. The XYZ point is the ℓ = 2 , u X = uY = uZ = 1 instance of Ref. [41, Definition 17], for which we verified [[17 , 6, 3]] and wmax = 5. The Bring and rhombic codes have maximum generator weights five and four, respectively [42, 43]. The directional tile representatives [[24 , 4, 3]] and [[52 , 10 , 3]] have optimized maximum weights seven and nine, respectively [9]. The [[57 , 9, 3]] vine representative has optimized maximum weight eight [10]. The distance-three surface and Shor codes have maximum weights four and six, respectively. Note that generating-set optimization may produce a generating set that differs from published sets. 15  
+
+> 3. Planar extraction circuits
+
+Gold markers in Fig. 2 indicate explicit planar nearest-neighbor syndrome-extraction circuits with maximum con-nectivity degree four. The marked constructions include Banana codes, the surface code, the five-qubit and Steane implementations of Ref. [19], and the directional tile and vine constructions of Refs. [9, 10]. The (locally) planar Banana extraction circuit has a net rate of Rnet = 2 /11 ≈ 18 .2% on tori, with eight two-qubit gate layers. Boundary contributions introduce finite-size corrections for planar patches. For comparison, the directional tile [[24 , 4, 3]] implementation uses 64 physical qubits and seven two-qubit gate layers, giving Rnet = 4 /64 = 6 .25% [9]. The [[57 , 9, 3]] vine circuit declares 171 physical sites and uses eight two-qubit gate layers per extraction round, giving Rnet = 9 /171 ≈ 5.3% [10]. Eleven of these sites do not participate in two-qubit interactions; omitting them gives a net rate 9 /160 ≈ 5.6%.              
+
+> Appendix B: CPC construction
+> Figure 9. Decoder circuit for [[45 ,18 ,3]] torus form. The data qubits are bi,j , d i,j and the check qubits are ai,j , c i,j , e i,j . Qubits
+> a, c, e coherently measure the Pauli operators Y Y, ZZ, XX , respectively, on their neighboring b, d data qubits following the second, third, and fourth barrier. The cross-checks are performed after the first barrier.
+
+16 Figure 9 shows the decoder of the [[45 , 18 , 3]] Banana code on a torus. The barriers separate the different parity checks and cross checks. 
+
+Appendix C: Proof of Proposition 1 
+
+Proposition 1. For a torus with ℓ = w × h unit cells, and w, h ≥ 2, the code distance is 3. Thus, the code parameters are [[ n, k, d ]] = [[5 ℓ, 2ℓ, 3]] , (ℓ ≥ 4). 
+
+Proof. Recall that the stabilizer group is generated by three types of check operators: 
+
+Sai,j = Zai,j Xci−1,j Xei,j +1 Ybi,j Ydi−1,j 
+
+Sci,j = Zci,j Xei,j Xai,j Zbi,j Zdi,j 
+
+Sei,j = Zei,j Xai+1 ,j Xci,j −1 Xbi,j −1 Xdi,j 
+
+(C1) To establish that the code has distance three, it suffices to show that all single-qubit Pauli errors have distinct syndromes. We partition these syndromes according to their weights, since only syndromes of equal weight can coincide. Among all single-qubit Pauli errors, only Xai,j , X ci,j , and Xei,j produce weight-one syndromes, corresponding to violations of Sai,j , Sci,j , and Sei,j , respectively. Hence, no two single-qubit errors produce identical weight-one syndromes. Figures 10 and 11 display single-qubit errors on the (1 , 1) banana that produce syndromes of weight two or three, respectively. By translation invariance, the same patterns apply throughout the code. Inspection of these patterns and their translations shows that, for w, h ≥ 2, all single-qubit Pauli errors have distinct, nonzero syndromes. Consequently, the code distance is d ≥ 3. Since the logical operators defined in Eq. (5) have weight three, the distance is exactly d = 3. 
+
+Appendix D: Local error correction 
+
+We prove here Proposition 3 and additional smaller-separation guarantees. We use the definition of the set of 
+
+r-separated errors Er , Pauli weight wt r and local distance dr , given in Sec. II C. Throughout, Pauli operators are identified up to global phase. For a Pauli error E, write σ(E) for the set of violated stabilizer generators, so that 
+
+σ(EF ) = σ(E) △ σ(F ), where △ denotes symmetric difference. We write wt( E) for the ordinary Pauli weight. The separation r is measured via the (shortest periodic) Euclidean distance on a flat torus, where the heavy-hex lattice is embedded as in Fig. 1, with unit lattice spacing. The coordinates of the five qubit species within the (0 , 0) banana can then be chosen as 
+
+a = (1 /2, √3/2) , b = (1 , √3) , c = (2 , √3) , d = (3 , √3) , e = (7 /2, √3/2) , (D1) with displacement (3( i − j), √3( i + j)) for banana ( i, j ). We write dist( q, q ′) for the Euclidean distance between physical qubits q, q ′.The stabilizer generators are listed in Eq. (4) and shown in Fig. 3, each having a (Euclidean) diameter of 3. For each physical qubit q, let I(q) be its three incident generators and define the set of qubits in their support, 
+
+B(q) = ⋃︂ 
+
+> S∈I (q)
+
+supp( S).
+
+Inspecting the five qubit species a, . . . , e gives diam B(q) ≤ √21 ≈ 4.58 . (D2) 
+
+1. Clustering decoder and minimal-weight uniqueness at separation r > √21 
+
+Proof of Proposition 3. For E ∈ E r with r > √21, write E =∏︁ ki=1 ei, where each ei is a non-identity single-qubit Pauli at qi, and k = wt( E). Since distinct qi have separation above r > 3, no stabilizer generator contains two of them. Thus their syndrome sets I(qi) are disjoint and there is no syndrome cancellation, σ(E) = ∪ki=1 σ(ei). 17 
+
+Figure 10. Weight-two syndromes corresponding to single-qubit errors. Each panel displays one single-qubit error (an X, Y or 
+
+Z label near a code qubit). Red dots on check qubits correspond to the syndrome bits flipped by the error. The top panels show errors on b1,1, the middle row shows errors on d1,1, and the bottom row shows Z errors on a1,1, c 1,1, e 1,1.
+
+Figure 11. Weight-three syndromes corresponding to single-qubit errors. Each panel displays one single-qubit Y error. Red dots on the check qubits correspond to syndrome bits flipped by the error. From left to right, Y errors on a1,1, c 1,1 and e1,1.
+
+Now form a ‘syndrome adjacency graph’ with vertices given by the violated stabilizers σ(E), and an edge for every pair of such stabilizers with intersecting supports. The connected components of this graph are given precisely by 
+
+σ(ei). Indeed, the vertices in each σ(ei) are pairwise connected to each other, since qi is contained in the supports of all corresponding stabilizers. On the other hand, if an edge connects σ(ei) and σ(ej ), then there’s a qubit q such that qi, q j ∈ B(q), contradicting dist( qi, q j ) ≥ r > √21 (Eq. D2). Each connected component therefore corresponds to some single-qubit error ei, so by Appendix C it contains 1-3 violated stabilizers which uniquely determine ei via a short lookup table. To prove lowest-weight uniqueness, let F =∏︁ lj=1 fj be any Pauli error with the same syndrome, σ(F ) = σ(E). A single-qubit factor fj of F cannot flip checks in two different connected components of σ(E): those checks would share the support qubit fj and hence be adjacent. Each connected component σ(ei) therefore requires at least one 18 factor fj , so wt( F ) = l ≥ k = wt( E). (D3) If equality holds, exactly one factor fi is assigned to each component σ(ei), implying 
+
+σ(ei) ⊆ σ(fi). (D4) If σ(ei) = σ(fi), we find ei = fi. But it may in principle be that σ(fi) contains an extra check S / ∈ σ(ei), provided this check is canceled by another factor fj . In this case we have 
+
+σ(ei) ⊆ σ(fi), σ(ej ) ⊆ σ(fj ),S ∈ σ(fi) ∩ σ(fj ), S / ∈ σ(ei) ∪ σ(ej ). (D5) This scenario can be checked locally: fixing S confines fi, f j to its five-qubit support, and each possible ei and ej are in the union of the supports of checks in σ(fi) and σ(fj ), respectively. A local brute-force enumeration then shows that Eq. (D5) cannot hold when dist( qi, q j ) > √21, proving F = E.Finally, if a nontrivial logical Pauli were a product E = E1E2 with E1, E 2 ∈ E r (r > √21), it would imply 
+
+σ(E1) = σ(E2). Unique recovery then forces E1 = E2, so E = I. Taking E2 = I, this also excludes a non-trivial logical E = E1 ∈ E r . Hence, the r-separated local distance satisfies dr ≥ 3. The logical operators in Eq. (5) are products of three single-qubit errors, which are in particular r-separated, showing that dr ≤ d = 3, so dr = 3.    
+
+> 2. Local decoder and minimal weight at separation r > 4
+
+Check qubits q = qch (of species a, c or e) have one incident stabilizer generator Sq acting as Z and two stabilizers acting as X (Eq. (4) and Fig. 3). Consequently, Xq flips only Sq , Zq flips the other two generators, and Yq flips all three. On data qubits q = qda ( of species b or d) the three incident generators act as X, Y, Z , so each non-identity Pauli flips exactly two of them, as shown in Appendix C. We establish a weaker recovery guarantee at separation 4 < r ≤ √21 using the following two neighborhoods. For a check qubit qch , let S, T be its two incident generators acting as X on qch . Their supports intersect only at qch , and max  
+
+> u∈supp( S)\{ qch }
+> v∈supp( T)\{ qch }
+
+dist( u, v ) ≤ 4, (D6) see Fig. 12a. For a generator S, let R(S) denote its ‘reduced support’, consisting of its three central qubits (its own check qubit qch and its two data qubits). For any two incident generators S, T of a data qubit qda (of species b or d), the reduced supports intersect only at qda , and max  
+
+> u∈R(S)\{ qda }
+> v∈R(T)\{ qda }
+
+dist( u, v ) ≤ 2√3 ≈ 3.46 , (D7) see Fig. 12b. 
+
+Proposition 4 (Local decoder and code distance at separation r > 4) . There is a local three-pass decoder that recovers every Pauli error E ∈ E r with separation r > 4. Such an error is therefore uniquely determined by its syndrome σ(E),implying dr = 3 for every r > 4.Proof. Since r > 3, no stabilizer generator overlaps two erroneous qubits. In the first pass, for each check qubit 
+
+q = qch , inspect the two checks in Eq. (D6). If both are violated, their violations cannot come from distinct errors: those errors would be at distance at most 4 (see Fig. 12a). Their only common support site is q, so a Yq or Zq error is forced. The syndrome bit of the stabilizer Sq distinguishes them. Identify all such single-qubit errors in parallel and subtract their syndromes from σ(E) to obtain σ′(E). In the second pass, inspect pairs of violated checks S, T in σ′(E), incident to each data qubit. Since check-qubit Y
+
+and Z errors were removed in the first pass, there must be an erred qubit in each reduced support, q ∈ R(S), q ′ ∈ R(T ). The separation r > 4 and Eq. (D7) then force their common data qubit q = q′ = qda to be erroneous. The violated pair uniquely specifies the Pauli error on qda . Identify these single-qubit errors in parallel and subtract their syndromes from σ′(E) to obtain σ′′ (E). The residual syndrome σ′′ (E) is purely due to check-qubit X errors; in the third pass, each remaining violated check Sq identifies the corresponding error Xq .The above three-pass local decoder therefore recovers every r > 4-separated error, proving syndrome injectivity on 
+
+Er . As in Appendix D 1, this implies dr = 3 for r > 4. 19 
+
+⋆
+
+(a) 
+
+q = a0,0
+
+Sc0,0
+
+Se−1,0
+
+4
+
+⋆
+
+(b) 
+
+q = b0,0
+
+R(Sa0,0 )
+
+R(Sc0,0 )2√3
+
+Figure 12. Local geometry underlying Proposition 4. The star marks the candidate error site q. The dashed segment joins a farthest pair of alternative sites, one from each highlighted support. (a) The two stabilizers acting as X on the check qubit 
+
+q = a0,0 intersect only at q. The maximum distance between alternative sites is 4. (b) For the data qubit q = b0,0, the colored lines show the reduced supports R(S) of two incident stabilizers after check-qubit Y, Z errors have been removed. The maximum distance between alternative sites is 2 √3. 
+
+Note that, for separation r > √21, the three-pass decoder reproduces the output of the simpler clustering decoder, due to their uniqueness guarantees. 
+
+Proposition 5 (Minimum ordinary weight) . Every Pauli error with separation r > 4 has minimum ordinary weight among all errors with its syndrome. Proof. For each single-qubit error e, assign nonnegative ‘charges’ λe(g) to its violated checks. A check-qubit X or Y
+
+error places charge one on its own check. A check-qubit Z error, or any data-qubit Pauli, places charge 1 /2 on each of its two violated checks. In all cases ∑︁ g λe(g) = 1. Let E =∏︁ i ei ∈ E r with r > 4, and define λE (g) = ∑︁ i λei (g). For any single-qubit Pauli f , we find ∑︂  
+
+> g∈σ(f)
+
+λE (g) ≤ 1. (D8) To verify this inequality, we use a local brute-force enumeration: up to translation, there are fifteen possible single-qubit errors f . For each of these, it suffices to consider > 4-separated errors E in the union of the supports of checks in σ(f ), containing at most eleven qubits. There is no syndrome cancellation in E, since each generator has diameter 3, so wt( E) = ∑︂ 
+
+> i
+
+∑︂ g∈σ(ei)
+
+λei (g) = ∑︂ 
+
+> i
+
+∑︂ g∈σ(E)
+
+λei (g) = ∑︂ 
+
+> g∈σ(E)
+
+λE (g). (D9) For any F =∏︁ j fj with σ(F ) = σ(E), we then have wt( E) = ∑︂ 
+
+> g∈σ(E)
+
+λE (g) = ∑︂  
+
+> g∈σ(F)
+
+λE (g) ≤∑︂ 
+
+> j
+
+∑︂ g∈σ(fj )
+
+λE (g) ≤ wt( F ), (D10) where the first inequality accounts for possible syndrome-cancellations in F , and the second follows from Eq. (D8). 
+
+3. Examples and sharpness 
+
+At separation exactly √21, uniqueness among all minimum-weight explanations can fail. On a 4 × 4 torus, consider 
+
+E = Xa0,0 Xc1,1 , F = Zb0,0 Za1,1 , (D11) shown in Fig. 13. Their minimum separations are √21 and √7 ≈ 2.65, respectively, and both have syndrome 
+
+σ = {Sa0,0 , S c1,1 }. Since E is > 4-separated, the three-step decoder recovers it from σ, and Proposition 5 proves that weight two is minimal for this syndrome. The product EF anti-commutes with Xb0,0 = Xb0,0 Xa0,0 Xc0,0 , so E and F
+
+are logically inequivalent. 20 
+
+(a) 
+
+XXa0,0
+
+c1,1
+
+√21 
+
+(b) 
+
+ZZb0,0
+
+a1,1
+
+√7
+
+> 0
+
+Figure 13. Minimum-weight ambiguity at separation exactly √21, Eq. (D11). Red Pauli letters indicate physical errors beside the labeled qubits. Red dots mark violated checks. (a) E = Xa0,0 Xc1,1 has separation √21 > 4. (b) F = Zb0,0 Za1,1
+
+has separation √7; its two contributions at Se0,1 cancel. Both errors have the same syndrome and minimum weight two by Proposition 5, but differ logically. Proposition 4 selects E under the separation promise, whereas the uniqueness conclusion of Proposition 3 requires separation strictly larger than √21. 
+
+(a) E: separation √21 
+
+> ZZZZ
+
+(b) F : separation 4 
+
+> XXYY
+
+Figure 14. Sharpness of the separation threshold in Proposition 4. The two four-error patterns of Eq. (D12) are drawn on a 4 × 4 torus; periodic boundary conditions are implicit. Red letters specify Pauli errors and red dots identify the (common) nonzero syndrome. (a) E has minimum separation √21. (b) F has minimum separation 4. Their product acts as a nontrivial logical operator with zero syndrome, showing d4 ≤ 2. 
+
+The condition r > 4 for dr = 3 is also sharp. On the same 4 × 4 torus, take 
+
+E = Za0,0 Ze1,1 Za2,2 Ze3,3 ,F = Xd0,0 Yb1,1 Xd2,2 Yb3,3 . (D12) These patterns are shown in Fig. 14. Their minimum separations are √21 and 4, respectively. Their syndromes coincide, but EF anticommutes with Xb0,0 . Both errors belong to E4, so dr ≤ 2 for r ≤ 4. 
+
+4. A size-independent logical-error bound 
+
+To bound logical error rates, we use the clustering decoder of Proposition 3, extended to arbitrary syndromes. For each connected component of the syndrome, apply the corresponding single-qubit Pauli if the component is a single-qubit syndrome; otherwise, apply no correction for that component. Finally, clear each remaining violated check Sq
+
+by applying Xq on its associated check qubit q. Each Xq flips only Sq and commutes with all logical operators, so this final step clears the syndrome without changing the logical label. 21 
+
+Definition 6 (Local stochastic noise) . A Pauli channel ∑︁ E Pr( E)E has local stochastic rate p if Pr[ A ⊆ supp( E)] ≤ p|A| (D13) for every set of physical qubits A.We denote by PL the joint probability of a nontrivial logical error (after decoding and recovery) on any logical qubit in the block, and by p(q)L the marginal probability that the logical Pauli acts non-trivially on a specified logical qubit 
+
+q.
+
+Proposition 7 (Local logical-error bound) . Under local stochastic noise with rate p, the extended clustering decoder gives 
+
+PL ≤ ℓC ′p2, p(q)L ≤ Cp 2. (D14) 
+
+Proof. Following Proposition 3, an error at a site which is > √21-separated from every other erroneous site forms its own syndrome component and is therefore corrected. Block failure therefore requires two erroneous sites at separation ≤ √21. Using the lattice coordinates above (Eq.(D1)), each of the 5 ℓ sites has at most 36 other sites within this distance. Counting each unordered pair once, applying Definition 6 and using a union bound then gives 
+
+PL ≤ (5 ℓ · 36 /2) p2 = 90 ℓp 2.Now fix a logical qubit q and let Lq be the combined support of Xq and Zq in Eq. (5). Let Rq =⋃︁ u∈Lq B(u) be the set of sites that share a stabilizer generator with a site in Lq , including Lq itself. Failure on q requires two erroneous sites at separation at most √21, at least one of which is in Rq . Indeed, every erroneous site in Rq which is more than √21 from every other erroneous site is corrected. Moreover, any correction on Lq shares a violated check with an actual error, which therefore lies in Rq . That error forms its own syndrome component, and is corrected by the clustering decoder. The residual Pauli thus has no support on Lq , and the final syndrome-clearing step therefore commutes with 
+
+Xq and Zq . Counting the sites in Rq gives |Rq | ≤ 19 for either logical species, leading to p(q)L ≤ 19 · 36 p2 = 684 p2.
+
+> Appendix E: Circuit-level locality
+
+We extend here the analysis of local error correction in Appendix D to the circuit level setting.  
+
+> 1. Separated circuit faults
+
+Definition 8 (Fault histories) . Let V be the set of circuit locations and Av the allowed nonidentity fault types at location v. A fault history F assigns at most one fault f = ( v, α ) to each location. Its weight is the number of faulty locations. Write 
+
+D(F ) = ⨁︂  
+
+> f∈F
+
+D(f ), L(F ) = ⨁︂  
+
+> f∈F
+
+L(f ),
+
+where D(f ) records flipped detectors, including syndrome differences and flags, and L(f ) is the binary final logical Pauli label. Let F(1) denote the single-fault histories and let 0 denote the empty history. We consider circuits with a ‘circuit distance’ of (at least) 3 [44], such that 
+
+D(f ) = D(g) =⇒ L(f ) = L(g), f, g ∈ F (1) ∪ { 0}. (E1) This condition is necessary and sufficient for a detector-only lookup to infer the logical effect of every history containing at most one fault. It permits indistinguishable physical faults with the same logical effect and requires undetected single faults to be harmless. 
+
+Definition 9 (Influence graph and separation) . For each location v, let I(v) be the set of detectors that can be flipped by any single fault α at v. The influence graph G joins distinct locations whose influence sets intersect. Let 
+
+dG(u, v ) denote graph distance. A history is r-separated if its distinct faulty locations have pairwise G-distance at least r; write Fr for this family. The detector graph H joins detectors belonging to a common influence set I(v). 22 These graphs arise from the detector–fault Tanner graph by grouping fault types at each spacetime location, then projecting onto locations or detectors. Logical labels do not create graph edges. 
+
+Proposition 10 (Local correction of circuit faults) . Assume Eq. (E1) . For every F ∈ F 3, local component lookup returns a minimum-weight explanation ˆ︁ F satisfying 
+
+D(ˆ︁ F ) = D(F ), L(ˆ︁ F ) = L(F ).
+
+If F ∈ F 4, every minimum-weight explanation of D(F ) has logical label L(F ).Proof. At separation at least three, nonempty single-fault signatures neither overlap nor connect through an edge of 
+
+H. They are therefore precisely the connected components of the nonzero detector record. Lookup recovers each component’s logical label by Eq. (E1). A single fault cannot meet two observed components, so every explanation requires at least one fault per component; lookup attains this minimum. Any other minimum-weight explanation likewise assigns one fault to each component. An additional detector outside its assigned component must cancel with another assigned fault. Together with the two actual faults, these locations form a path of length at most three in G. Separation at least four excludes such cancellations, so each assigned fault has exactly the component signature and hence the correct logical label. Note that the actual history need not itself have minimum weight: undetected faults that do not change the logical label can be omitted. 
+
+Definition 11 (Local circuit distance) . Let wG,r (F ) be the minimum number of r-separated layers partitioning F .Define 
+
+dcirc  
+
+> r
+
+= min    
+
+> F:D(F)=0
+> L(F)̸=0
+
+wG,r (F ). (E2) Proposition 10 implies dcirc  
+
+> r
+
+≥ 3 for r ≥ 3: a harmful undetected history partitioned into two such layers would give identical detector records but different logical labels for two correctable histories.  
+
+> 2. Application to the planar extraction circuit
+
+We consider the locally planar flag-bridge circuit of Sec. III, with the schedule in Appendix G, a known initial syndrome, and a perfect closing extraction round. The noise model is as described in Sec. IV A. A fault has bounded spatial detector influence and affects detectors only in its round or the next. Periodicity therefore reduces Eq. (E1) to finitely many local fault templates. A local brute-force enumeration then verifies Eq. (E2). A weight-three logical Pauli inserted in a late data-idle layer gives a harmful undetected history with three faults, establishing dcirc  
+
+> r
+
+= 3 for r ≥ 3.  
+
+> 3. Reduction to code-capacity
+
+At code-capacity, locations are physical qubits and I(v) consists of the checks containing v. Two qubits at G-distance at most two belong to a common incident-check neighborhood, whose Euclidean diameter is at most √21. Thus Euclidean separation greater than √21 implies G-separation at least three, recovering the clustering and minimum-weight guarantees of Proposition 3.  
+
+> 4. Logical-error bounds
+
+Extend component lookup to arbitrary detector records by assigning the logical label of a representative single fault to each recognized component and zero to unrecognized components. Apply the representatives’ final-data Paulis, then clear the residual stabilizer syndrome using X on the corresponding check qubits. The perfect closing round supplies the final syndrome; as in Appendix D 4, this completion preserves logical labels. Assume local stochastic faults of strength p, such that every specified set of m locations is faulty with probability at most pm. Let ∆ be the maximum degree of G, let M = |V |, and let Bq contain the locations admitting a fault with a nontrivial logical label on qubit q.23 
+
+Corollary 12 (Circuit logical-error bounds) . Let J(t) be the joint local error probability and m(q)(t) = Pr[ Eq (t)̸ = I]
+
+be the marginal logical error probability of a specific logical qubit q. Under Eq. (E1) , the completed recovery satisfies 
+
+m(q)(t) ≤ (∆ + 1) |Bq |∆2p2 = Ccirc tp 2, (E3) 
+
+J(t) ≤ M ∆2p2/2 = C′
+
+> circ
+
+ℓtp 2. (E4) The proof of Proposition 7 applies with physical qubits replaced by circuit locations and syndromes by detector records. Equation (E1) replaces single-qubit syndrome injectivity: an isolated fault and its lookup representative have the same logical label, even when they are physically different. For the stated circuit with T noisy rounds, the local fault enumeration gives M = 84 ℓT, ∆ ≤ 362 , |Bq | ≤ 38 T . The absence of a code-size factor in the marginal bound follows from bounded detector influence and local logical operators: Bq grows with memory duration T , but not with the spatial extent ℓ of the code. 
+
+Appendix F: Planar Banana code construction 
+
+Figure 15 shows a construction of a 5 × 5 planar Banana code as described in Section II D. The construction was done computationally. First the stabilizers that were not cut were added to the new set of stabilizer generators S′,and then some of the boundary stabilizer fragments which commute with S′ were added as well. Boundary stabilizer fragments can be measured by restricting the corresponding toric extraction circuits to interactions within the planar patch, preserving the planar connectivity of the original construction. To identify the protected logical qubits, we first checked that their logical Pauli operators commute with every generator in S′. We then enumerated all Pauli operators of weight at most two that commute with S′, and retained only those logical qubits whose logical Pauli operators commute with every such operator. The retained logical qubits, associated with the data qubits b and d, are colored green in Fig. 15. The selected stabilizers also admit planar syndrome extraction using the bulk connectivity illustrated in Fig. 6(b). Extrapolating this boundary pattern to w × w bananas gives 2( w − 1)( w − 2) retained protected logical qubits, corresponding to an encoding rate of 2( w−1)( w−2) 5w2 . The construction is not restricted to the particular cut or boundary-stabilizer selection illustrated in Fig. 15. More generally, different cuts and different mutually commuting subsets of uncut stabilizers and boundary fragments may be selected. For each such selection, the protected logical qubits are identified by the commutation tests described in Sec. II D. The remaining encoded degrees of freedom may be treated as gauge qubits. Different selections may yield different numbers of protected logical qubits and different boundary geometries. 
+
+Appendix G: Parallelized syndrome-extraction circuits 
+
+In this appendix, we present the syndrome-extraction circuits for the Banana code, organized into layers of two-qubit gates. We assume that single-qubit gate durations are negligible and that ancilla measurement-and-reset operations (MR) take the same time as two-qubit gates, although these assumptions are strongly hardware-dependent. Impor-tantly, within each layer, each qubit can participate in at most one two-qubit gate. Table III presents a syndrome-extraction schedule for the Banana code on a torus, requiring eight layers of two-qubit gates, and a measurement and reset layer. The numerous idle periods suggest room for further optimization, either through improved gate scheduling or an alternative qubit-connectivity layout. 
+
+Ancilla / layer 1 2 3 4 5 6 7 8 9
+
+ma i,j Hma i,j -CX ma i,j →ma ′
+
+> i,j
+
+CZ ai,j CY bi,j CY di−1,j CX ma i,j →ma ′ 
+
+> i,j
+
+-H ma i,j 
+
+MR 
+
+ma ′ 
+
+> i,j
+
+CX ci−1,j CX ei,j +1 MR 
+
+mc i,j Hmc i,j -CX mc i,j →mc ′
+
+> i,j
+
+CZ ci,j CZ bi,j CZ di,j CX mc i,j →mc ′ 
+
+> i,j
+
+-H mc i,j 
+
+MR 
+
+mc ′ 
+
+> i,j
+
+CX ai,j CX ei,j MR 
+
+me i,j Hme i,j -CX me i,j →me ′
+
+> i,j
+
+CX bi,j −1 CX di,j CZ ei,j CX me i,j →me ′ 
+
+> i,j
+
+-H me i,j 
+
+MR 
+
+me ′ 
+
+> i,j
+
+CX ai+1 ,j CX ci,j −1 MR Table III. Syndrome extraction circuit for the toric form. Each column corresponds to a circuit layer, with single-qubit gates assumed to be instantaneous. Rows correspond to syndrome ancillas mq i,j or flag ancillas mq ′ 
+
+> i,j
+
+, with q ∈ { a, c, e }. The ancillas apply controlled-Pauli gates to the code qubits (layers 2–7) and interact with one another as part of flagging (layers 1 and 8). The final layer contains measurement and reset. Unless explicitly indicated otherwise, the control qubit is the ancilla associated with the corresponding table row. 24 
+
+Figure 15. Stabilizers and logical qubits of a 5 × 5 planar Banana code obtained by cutting its toric form. Each stabilizer is shown as a red, blue, or green polygon on its support, together with the corresponding Pauli operator. One cut is applied between qubits a and d on the boundary connecting the top-right side and bottom-left side. The other cut is applied between qubits b and e on the boundary connecting the top-left side with the bottom-right side. All the red stabilizers Sc (red), and the internal Sa (green) and Se (blue) are preserved in this cut and thus used as generators of the planar code stabilizer group S′.Some fragments of cut stabilizers Sa and Se with weight 2 or 3 commute with S′ and are also added to S′. Qubits b, d , which are associated with the logical qubits b, d respectively, are colored green if they remain protected against any single-qubit error after the cut, and all their logical Pauli operators commute with S′.
+
+Table IV gives the syndrome-extraction schedule for the thickness-two circuit on the torus. Each syndrome ancilla 
+
+mq i,j serves as the flag for its partner mq i,π (j), where π(j) = j + ( −1) j pairs adjacent columns, and q ∈ { a, c, e }. Cell indices are taken modulo the torus dimensions. 25 
+
+Ancilla / layer 1 2 3 4 5 6 7 8
+
+ma i,j Hma i,j -CZ ma i,π (j) CZ ai,j CY bi,j CY di−1,j CX ci−1,j CX ei,j +1 CZ ma i,π (j) -Hma i,j MR 
+
+mc i,j Hmc i,j -CZ mc i,π (j) CX ei,j CX ai,j CZ bi,j CZ di,j CZ ci,j CZ mc i,π (j) -Hmc i,j MR 
+
+me i,j Hme i,j -CZ me i,π (j) CX bi,j −1 CX ci,j −1 CX ai+1 ,j CZ ei,j CX di,j CZ me i,π (j) -Hme i,j MR Table IV. Syndrome-extraction schedule for the thickness-two circuit on the torus. Each column corresponds to a circuit layer, with single-qubit gates assumed to be instantaneous. Rows correspond to syndrome ancillas mq i,j , with q ∈ { a, c, e }. In layers 2–6, the ancilla in each row controls the indicated Pauli gate on the code qubit in the subscript. In each of layers 1 and 7, one mutual-flagging CZ gate is applied per ancilla pair. All ancillas receive a Hadamard before the CZ gates in layer 1 and after the CZ gates in layer 7. The final layer contains Z-basis measurement and reset (MR).

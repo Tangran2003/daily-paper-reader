@@ -1,0 +1,239 @@
+Title: Practical Streaming Decoding of Surface Codes on a Single CPU
+
+URL Source: https://arxiv.org/pdf/2612.16049v1
+
+Published Time: Fri, 11 Dec 2026 17:37:12 GMT
+
+Number of Pages: 7
+
+Markdown Content:
+# Practical Streaming Decoding of Surface Codes on a Single CPU 
+
+## GPT-6.2-Astra and Its Little Assistant Riling Li 1
+
+> 1
+
+Institute of Computing Technology, Chinese Academy of Sciences 
+
+Abstract. When a gate depends on a logical measurement, the controller must wait for the decoded outcome. We study this delay for two streaming decoders built on the Beyond Blossom matching engine. Exact fusion can revise earlier matches to recover a global minimum-weight correction. A sliding window commits corrections after one block of lookahead. On a single CPU, we decode 𝑋 - and 𝑍 -check syndromes from rotated surface-code 
+
+𝑋 -memory circuits at distances 13, 15 and 17. At a circuit noise rate of 𝑝 = 0.1%, both decoders averaged less than 1 𝜇 s per round on one core at all three distances, fast enough to keep pace with a 1 MHz syndrome stream. With two decoder cores at distance 15, the mean delay from the scheduled final round to result delivery was below 8 𝜇 s for both methods. Across 100 million 10,000-round trajectories at 𝑝 = 0.1% circuit noise, both decoders and a full-graph reference using the same engine agreed on every logical bit and matching weight. 
+
+# 1 Introduction 
+
+A surface code encodes a logical qubit across many physical qubits. Repeated local stabilizer measurements produce a syndrome stream that a classical decoder uses to interpret logical readout [1]. In a logical 𝑇 -gate injection, that readout determines a correction on the data qubit [2]. An operation that depends on this correction must wait for the decoded bit. A streaming decoder can shorten this wait by processing syndrome as it arrives. In Fig. 1, the controller needs the decoded auxiliary parity to choose 𝐼 or 𝑆 . The queue grows if decoding falls behind the measurement clock. A superconducting surface-code memory operated with a 1 .1 𝜇 s cycle [3]. Even at sufficient average throughput, a burst of detection events or work left from an earlier memory experiment can delay a result. If the final syndrome packet arrives late, a dependent operation can already be waiting when the decoder receives it. In our replay, we therefore time feedback from the scheduled final round until a software receiver obtains the complete result. Minimum-weight perfect matching (MWPM) is widely used for surface codes [4]. Sparse Blossom searches the sparse graph directly, decoding the 𝑋 - and 𝑍 -check syndromes in under 1 𝜇 s/round on one core at code distance 𝑑 = 17 and 0.1% circuit noise [5]. Fusion Blossom solves subgraphs in parallel and fuses their matchings [6]. Window decoders commit local corrections as neighboring syndrome arrives [7, 8]. Using a CPU and a field-programmable gate array (FPGA), Micro Blossom reported a mean feedback delay of 0 .8 𝜇 sfrom syndrome availability to a correction bit at 𝑑 = 13 and 0.1% noise [2]. Lao et al. timed the interval from final syndrome transmission to correction receipt at an FPGA [9]. We compare exact fusion and sliding-window decoding on a single CPU using the Beyond Blossom matching engine [10]. 1
+
+At 𝑝 = 0.1% circuit noise and distances 𝑑 = 13 , 15 , 17, their unpaced single-core averages ranged from 0 .212 to  
+
+> 1Code at github.com/haoliri0/Streaming_Beyond_Blossom .
+
+0.590 𝜇 s/round, fast enough for a 1 MHz syndrome stream. At 𝑑 = 15, two-core receiver delays averaged 7 .67 𝜇 s for fusion and 6 .95 𝜇 s for the window, with 99.2% and 95.7% of returns meeting a 20 𝜇 s deadline, respectively. In 100 million 10,000-round 𝑋 -memory trajectories from the circuit simulator Stim at 𝑝 = 0.1%, both decoders agreed with a full-graph Beyond Blossom reference on every logical bit and matching weight. 
+
+# 2 Two ways to decode a syndrome stream 
+
+## 2.1 Decoding graph and outputs 
+
+A detection event, or defect, marks a violated parity check on measurement outcomes. The decoding graph has a vertex for each detector and an edge for each graphlike error mechanism. An interior edge flips two detectors and a boundary edge flips one. A correction is a set of edges 𝐶 whose odd-incidence detectors are precisely the observed events 𝑠 . We write this condition as 𝜕𝐶 = 𝑠 . Each edge 𝑒 has an integer weight 𝑤 𝑒 
+
+representing its log odds and a bit ℓ𝑒 indicating whether it flips the circuit’s single logical observable. The full-graph decoder solves 
+
+𝐶 ∗ ∈ arg min 
+
+> 𝜕𝐶 =𝑠
+
+∑︁ 𝑒 ∈𝐶 
+
+𝑤 𝑒 , 𝑏 (𝐶 ) =⨁︂ 
+
+> 𝑒 ∈𝐶
+
+ℓ𝑒 . (1) The returned quantities are the matching weight and a pre-dicted logical flip 𝑏 . Two solutions can have equal weight and different 𝑏 . We therefore test optimal weight and logical agreement separately. Equation (1) specifies the sense in which a solution is exact. For a fixed syndrome, correc-tions with 𝑏 (𝐶 ) = 0 and 𝑏 (𝐶 ) = 1 form two logical sectors. Maximum-likelihood logical decoding sums the probabilities of the fault patterns in each sector and chooses the more probable sector. Circuit faults can also correlate edges treated independently by matching. 1arXiv:2612.16049v1 [quant-ph] 10 Dec 2026 |ψ⟩L                 
+
+> |T⟩LmTL|ψ⟩
+> Syndrome
+> (a) A logical decision after T-state injection
+> MZ
+> Decode readout
+> SmL
+> Syndrome blocks Final readout CPU
+> Final
+> Result received Feedback latency
+> Queued work
+> (b) Where the feedback time is spent Figure 1. Logical feed-forward in a 𝑇 -state injection [2]. Left, the decoder predicts the flip 𝑏 in the raw auxiliary 𝑍 -measurement parity 𝑚 raw .The controller applies 𝑆 𝑚 with 𝑚 =𝑚 raw ⊕𝑏 . Right, feedback is timed from the scheduled final round until the result arrives, including time spent on queued blocks. Our experiments replay memory circuits.
+
+Micro Blossom uses round-wise fusion to incorporate each syndrome layer into the matching as it arrives [2]. Our CPU decoders receive events in blocks, usually 𝑑 rounds at code distance 𝑑 . They know the circuit geometry and can prepare graph templates in advance. Only the last block carries the detectors from the final data readout. 
+
+## 2.2 Exact fusion 
+
+Following Wu and Zhong [6], we first solve smaller matching problems and then fuse them. We place the cuts between blocks of measurement rounds. To solve a newly received block, give its open time faces temporary boundaries. Each cut edge of weight 𝑤 becomes two boundary edges of com-bined cost at most 𝑤 . Splitting a valid global correction at the cut therefore gives two valid block corrections of no greater total weight. The sum of the two block minima bounds the uncut optimum from below. The chosen block corrections can still disagree at the cut. For disjoint blocks, the cut also bounds how far a matching region can grow. Growth at either end of a cut edge is limited by the cost of its temporary boundary. When fusion restores the edge, growth from both ends therefore sums to at most its weight. The dual constraint on that edge remains feasible. Removing the temporary boundaries exposes any defect matched to them. We reopen the affected regions and resume the blossom search. The repaired prefix solves the matching problem with its physical left boundary and an open right face. At final readout the right boundary is the one specified by the circuit. This is the same final optimization problem that the full-graph reference solves. In the time-parallel implementation, workers solve over-lapping blocks that have already arrived. For each matched component, a worker records a certificate containing its de-fects, weight and logical parity, plus the growth radius at each occupied vertex. A coordinator merges these certificates in time order. It selects old or new matches to cover each shared defect once. Two retained components must occupy disjoint vertices. Across an edge joining them, the radii at its endpoints must sum to at most its weight. The coordinator re-solves conflicting components on the available prefix, adding any further component that conflicts with the repair. The tight matches then cover every defect and admit a feasible dual, certifying minimum weight. If a repair reaches discarded state, the decoder replays the stored syndrome through the current block and retains the rebuilt certificates. A defect can thus change partners arbitrarily far back in the record. We maintain the weight and logical parity along with the matching. When an augmentation changes old matches, we remove their contributions and add those of the new matches. The last call thus needs only the changes from the final repair. A separate scan over the matches selected during the preceding 10,000 rounds would defer work to the point where the controller is already waiting. 
+
+## 2.3 Sliding window 
+
+Each window covers two consecutive blocks, each with 𝑑 
+
+rounds in the bulk. The earlier block is the commit region and the later block is the buffer [7]. The decoder solves them together. After seeing blocks 𝑗 and 𝑗 + 1, it commits the selected physical edges that touch the earlier block. If a committed edge crosses the cut, it accounts for a detector in 
+
+𝑗 + 1. The decoder toggles that endpoint in the next window’s syndrome. Two edges that toggle the same endpoint cancel. It adds the committed weights, takes the exclusive-or of their logical labels, and advances by one block. The last call solves the remaining syndrome with the physical readout boundary. In Fig. 2, an ordinary block becomes permanent after one block of lookahead. Committing the earlier block limits the syndrome needed by the active matching problem. It also permits a specific failure mode. A later detection event could favor another partner for a defect on the committed side. Full-graph matching can make that change, whereas the window has already removed the relevant edges from consideration. The window records 2Decoder state B1 arrives B2 arrives B3 arrives B4 + fi nal readout                        
+
+> Full graph B1
+> Bu ff er input
+> B1 B2
+> Bu ff er input
+> B1 B2 B3
+> Bu ff er input
+> B1 B2 B3 B4
+> Solve the full graph
+> Exact fusion B1
+> Solve fi rst block
+> B1 B2
+> Fuse with pre fi x
+> B1 B2 B3
+> Fuse with pre fi x
+> B1 B2 B3 B4
+> Global optimum
+> Sliding window B1
+> Wait for B2
+> B1 B2
+> Commit B1
+> B1 B2 B3
+> Commit B2
+> B1 B2 B3 B4
+> Finish last window
+> When it joins two blocks, exact fusion can revise earlier matches a ff ected by the repair. The window keeps each dark block fi xed and carries its crossing syndrome into the next block.
+
+Figure 2. Three decoders receive the same four syndrome blocks, 𝐵 1 through 𝐵 4. The full-graph decoder buffers the syndrome and solves one uncut problem. Exact fusion can reopen part of its previous solution when a new block is attached. The window permanently commits the earlier block once it has seen the next one. The last block includes the physical readout. 
+
+a flag when a correction component runs from the commit region to the far artificial boundary. Our accuracy statistics include every trajectory, irrespective of this flag. The 𝑋 - and 𝑍 -check detectors form disconnected compo-nents of the Calderbank–Shor–Steane (CSS) matching graph. Both decoders can solve them separately, add their weights and take the exclusive-or of their logical bits. For fusion, the two components can each have a coordinator and several block workers. For the window, two cores can advance their respective components independently. A wider time-parallel window implementation speculatively solves windows with available data. Before committing such a window, it com-pares the assumed incoming boundary syndrome with the one actually produced by its predecessor. If they differ, it solves the window again with the actual input. This check preserves the sequential window rule. 
+
+# 3 Experimental protocol 
+
+Circuits and reference. We sample rotated surface-code 
+
+𝑋 -memory circuits at 𝑑 ∈ { 13 , 15 , 17 } with Stim 1.16.0 [11]. A distance-𝑑 patch has 𝑑 2 data qubits. A trajectory contains 
+
+𝑇 = 10 ,000 rounds followed by a final measurement of these qubits. Stim applies depolarizing noise after Clifford gates and to data qubits at the start of each round. Resets and measurements have independent flip probabilities. We set all four noise parameters to the reported value 𝑝 . Each trajectory is sampled from one circuit of length 𝑇 , including its true initial and final boundaries. We use Stim’s graphlike decomposition of the detector error model for matching. We combine independent mechanisms with the same endpoints by the probability that an odd number occur. For edge probability 𝑝 𝑒 , we scale the log odds log [( 1−
+
+𝑝 𝑒 )/ 𝑝 𝑒 ] so the largest is 2 24 − 1. We round each scaled value to the nearest integer and double it to obtain 𝑤 𝑒 . All three decoders use the same weights and observable labels. Repeated interior layers share a geometric template. The terminal layer is kept separately. The full-graph decoder uses one physical core to solve this MWPM problem on each complete trajectory. Stim supplies the logical flip independently of all three decoders. 
+
+Hardware and parallelism. We use one AMD Ryzen Threadripper PRO 7985WX socket with 64 physical cores, eight per L3 cache. We compile with GCC 13.3 and pin decoder threads to distinct physical cores on this shared host. Timing workers cooperate on one trajectory. Accuracy jobs process independent trajectories concurrently. For one accuracy run of 70 million trajectories at 𝑑 = 17, we used two 32-core groups. Each ran up to thirteen one-core full-graph solves, one eight-core fusion solver, one two-core window solver, and nine sampling processes. 
+
+Throughput and feedback latency. To measure sustained throughput, the driver supplies the next block as soon as possible. If 𝑁 trajectories take total wall time 𝑡 , the amor-tized time per round is 𝑎 = 𝑡 /( 𝑁𝑇 ). The measurement includes dispatch, synchronization, final output and the reset or reclamation needed to process the next trajectory. Graph construction, reading simulated trajectories from disk and warmup precede this measurement. 313 15 17              
+
+> Code distance
+> 0.00 0.25 0.50 0.75 1.00
+> Time per round (μs)
+> (a) 0.1% noise, 1 core
+> 13 15 17
+> Code distance
+> (b) 0.2% noise, 6 cores
+> 13 15 17
+> Code distance
+> (c) 0.3% noise, 6 cores
+> Exact fusion Sliding window 1 MHz round interval Figure 3. Unpaced wall time per syndrome round at distances 13, 15 and 17. Each decoder uses one core at (a) 𝑝 =0.1% and six cores at (b) 0 .2% and (c) 0 .3%. For each point we replay the same 256 trajectories three times. Each symbol gives the median of the three run averages. The dashed line marks the time available per round at 1 MHz.
+
+The in-process feedback test records 𝑡 ready  
+
+> 𝑖
+
+when the decoder returns the logical bit, matching weight and any window flag for trajectory 𝑖 to its caller. The receiver test records 𝑡 ready 
+
+> 𝑖
+
+when a separate process on the same host receives those fields. A 1 MHz measurement clock schedules independent trajectories back to back, even while an earlier result is pending. Each block is due at the end of its last round. For a final block due at 𝑡 due  
+
+> 𝑖
+
+, the feedback delay is 
+
+𝐿 𝑖 = 𝑡 ready  
+
+> 𝑖
+
+− 𝑡 due  
+
+> 𝑖
+
+. (2) In the receiver test (Fig. 4), a producer sends one packet per block through a shared-memory ring. The decoder loads the geometry at startup, reads syndrome from this ring and returns results through a second ring. All three processes use the host’s monotonic clock. The measured delay includes late input, queueing, final computation and return transport. The producer and receiver each use one core. The decoder uses two for synchronous fusion or the window’s two CSS components. The reported in-process results use six-core time-parallel decoders, so differences in delay reflect configuration as well as communication. For each receiver configuration we replay 256 trajectories from each of two seeds three times and compute the nearest-rank 99th percentile (P99) over 1,536 returns. Earlier blocks can delay feedback at either endpoint. To see how this backlog builds up, consider a serial worker. If block 𝑘 is due at 𝑎 𝑘 , waits 𝑞 𝑘 and takes 𝑠 𝑘 to process, the next block waits 
+
+𝑞 𝑘 +1 = max (0, 𝑞 𝑘 + 𝑠 𝑘 − ( 𝑎 𝑘 +1 − 𝑎 𝑘 )) . (3) For example, at 𝑑 = 15 a 10,000-round trajectory has 666 full packets of 15 rounds and a final packet of ten rounds. The last two packets are due only 10 𝜇 s apart. If the worker is still processing earlier packets when the final packet arrives, the remaining work adds to 𝐿 𝑖 even if the final call itself is short. 
+
+# 4 Throughput and final-round feedback 
+
+## 4.1 Decoding throughput on a single CPU 
+
+In the unpaced test we use one core at 𝑝 = 0.1% to see whether sequential decoding can sustain a 1 MHz syndrome stream, and six cores at 𝑝 = 0.2% and 0 .3% to process the denser stream in parallel across blocks of the same trajectory. On one core, both decoders averaged less than 1 𝜇 s per round at all three distances (Fig. 3a). At 𝑑 = 13 , 15 , 17, the window took 0 .212, 0 .260 and 0 .324 𝜇 s/round, respectively. Fusion took 0 .299, 0 .429 and 0 .590 𝜇 s/round. These wall times include the transition between trajectories. On six cores at 𝑑 = 17 and 𝑝 = 0.2%, fusion took 0.405 𝜇 s/round and the window 0 .733 𝜇 s/round (Fig. 3b). At 𝑝 = 0.3%, the corresponding times were 0 .482 and 0.753 𝜇 s/round (Fig. 3c). Both six-core decoders stayed below 1 𝜇 s/round in every measured pass at all three dis-tances. The one-core and six-core measurements use different implementations as well as different noise rates. Within each panel the core allocation is fixed. 
+
+## 4.2 When does a controller receive the result? 
+
+For the in-process feedback test at 𝑑 = 17 , 𝑝 = 0.2%, we replayed the 256 trajectories from the six-core throughput test (Fig. 3b) on a 1 MHz clock. The median of the three run-level 99th percentiles was 3.80 ms for fusion and 22.19 ms for the window. Successive final readouts were due 10 ms apart, so some window results arrived after the next trajectory’s final readout was due. In the separate two-core experiment we followed the result all the way to the receiver (Fig. 4). At 𝑑 = 13 , 𝑝 = 0.1%, mean feedback was 4 .59 𝜇 s for 41 3 10 30 100                 
+
+> Feedback latency (μs)
+> 10.1 0.01 0.001
+> Fraction at or above latency
+> 15.4 μs 26.4 μs
+> (a) d= 13 , 0.1% noise
+> 1310 30 100
+> Feedback latency (μs)
+> 17.8 μs 26.3 μs
+> (b) d= 15 , 0.1% noise
+> 0.1 0.2 0.3
+> Circuit noise (%)
+> 10 μs 100 μs 1 ms 10 ms 100 ms 1 s 10 s
+> (c) Receiver P99, d= 15
+> Exact fusion Sliding window
+
+Figure 4. Time from the scheduled final round to receipt of the complete result at a separate process on the same host. With a 1 MHz round clock, two decoder cores and one core each for producer and receiver, (a) and (b) show the fraction of returns at or above each delay at 
+
+𝑑 = 13 and 15, respectively, for 𝑝 = 0.1%. Markers indicate the 99th percentile (P99). Panel (c) shows receiver P99 for 𝑑 = 15 across three noise rates. It includes delays carried over from earlier trajectories. Each percentile pools three replays of 512 distinct trajectories. 
+
+fusion and 4 .79 𝜇 s for the window. Their 99th percentiles were 15 .41 and 26 .42 𝜇 s (Fig. 4a). At 𝑑 = 15, the means were 7 .67 and 6 .95 𝜇 s, and the 99th percentiles were 17 .79 and 26 .27 𝜇 s (Fig. 4b). For a 20 𝜇 s deadline, fusion delivered 1,523 of 1,536 distance-15 results on time (99.2%) and the window delivered 1,470 (95.7%). Of the 512 distinct trajectories, seven missed at least once with fusion and 46 with the window. Three and nine, respectively, missed on all three replays. The final packet carried three rounds at 𝑑 = 13 and ten at 𝑑 = 15, plus the data readout. The two distances were timed in separate sessions on the shared host. At 𝑑 = 15 , 𝑝 = 0.1%, the longest receiver delays were 129 .57 𝜇 s for fusion and 33 .81 𝜇 s for the window. For the 16 slowest returns of each decoder, final-packet delivery from producer send to decoder receipt averaged 25 .54 𝜇 s for fusion and 0 .60 𝜇 s for the window. The final decoder call averaged 12 .68 and 27 .17 𝜇 s, respectively. Input delivery dominated the fusion tail and the final call dominated the window tail. At 𝑑 = 15 , 𝑝 = 0.1%, replacing the shared-memory rings with polling sockets raised the mean delays to 15 .73 𝜇 s for fusion and 15 .28 𝜇 s for the window. Blocking sockets gave 80 .04 and 56 .03 𝜇 s. At 𝑑 = 15, higher noise filled the shared-memory input ring. With two decoder cores, receiver P99 at 𝑝 = 0.2% reached 1.406 s for fusion and 0.140 s for the window (Fig. 4c). At 𝑝 = 0.3%, block processing alone averaged 2 .810 and 1.392 𝜇 s/round, exceeding the 1 𝜇 s budget. Work accu-mulated across trajectories. Decoding the final ten-round packet took 139 and 526 𝜇 s at P99, but receiver P99 reached 5.119 and 1.373 s. The six-core decoders averaged 0 .396 and 0.563 𝜇 s/round in the unpaced test at this distance and noise rate (Fig. 3c). We interleaved four packet schedules in a separate two-core fusion test on the 512 trajectories from the receiver test at 
+
+𝑑 = 15 , 𝑝 = 0.1%. Under the standard schedule, 666 packets of 15 rounds were due 15 𝜇 s apart and took 4 .56 𝜇 s on average to process. The CPU could predecode and match one packet while subsequent rounds were being measured. The final ten-round packet took 6 .96 𝜇 s on average. A gate conditioned on that readout must wait for the remaining decoding and for result delivery. Mean and 99th-percentile feedback delays were 7 .76 and 18 .15 𝜇 s. Sending a five-round packet, then 1,249 eight-round packets and a final three-round packet shortened the interval between the last two scheduled arrivals from 10 to 3 𝜇 s. The corresponding feedback delays fell to 4.90 and 14 .97 𝜇 s. 
+
+# 5 Logical accuracy on long trajectories 
+
+Each trial supplies the same detector record to the one-core full-graph decoder, eight-core temporal fusion and a two-core asynchronous CSS window. We count a failure when a prediction differs from Stim’s logical bit for the complete 10,000-round trajectory (Table 1). At 𝑑 = 15 the decoding stages averaged 1 .941, 0 .165 and 0.168 𝜇 s/round, respectively, at 𝑝 = 0.1%. At 0 .3% the means were 12 .225, 0 .918 and 1 .240 𝜇 s/round. We sum individual full-graph solves and time a warmed sequence for each streaming method. These runs shared the host with other jobs. A validation task also briefly shared one fusion core during the 0 .3% run. At 0 .1% noise all three methods failed on the same 172, 45 and 20 trajectories at 𝑑 = 13 , 15 , 17, respectively. The distance-17 rate was 2 .50 × 10 −7 per trajectory. To reach 100 million trajectories overall, we added 4 million at 𝑑 = 13 and 5 million at 𝑑 = 15, independently of the observed 5Table 1. The full-graph, exact-fusion and sliding-window decoders process the same 𝑁 independent 10,000-round trajectories at each code distance 𝑑 and circuit noise rate 𝑝 . A logical failure is a mismatch with the simulated bit. Δ𝑊 and Δ𝑏 count trajectories on which any two decoders differ in matching weight or logical bit, respectively. The last column gives full-graph failures divided by 𝑁 . The two-sided 95% confidence intervals (CIs) are in failures per million trajectories. 
+
+Logical failures Disagreements Full-graph logical failures 
+
+𝑝 (%) 𝑑 𝑁 (10 6) Full graph Fusion Window Δ𝑊 Δ𝑏 Per 10 6 95% CI per 10 6 Failure rate 0.1 13 5 172 172 172 0 0 34.4 [29.5, 39.9] 3.44 × 10 −5
+
+15 15 45 45 45 0 0 3.00 [2.19, 4.01] 3.00 × 10 −6
+
+17 80 20 20 20 0 0 0.250 [0.137, 0.418] 2.50 × 10 −7
+
+0.2 13 1 5,130 5,129 5,131 36 4 5,130 [4,991, 5,272] 5.13 × 10 −3
+
+15 1 998 997 999 12 2 998 [937, 1,062] 9.98 × 10 −4
+
+17 1 230 230 230 1 0 230 [201, 262] 2.30 × 10 −4
+
+0.3 13 1 98,392 98,392 98,549 1,529 303 98,392 [97,809, 98,977] 9.84 × 10 −2
+
+15 1 35,144 35,145 35,189 386 76 35,144 [34,784, 35,507] 3.51 × 10 −2
+
+17 1 11,854 11,857 11,858 101 13 11,854 [11,643, 12,068] 1.19 × 10 −2
+
+failures. At 𝑑 = 17, failures in the first 10 million trials informed the decision to run 70 million more. For that row we combine the two stages’ exact binomial tail probabilities using Fisher’s method [12]. The other rows use Clopper– Pearson intervals [13]. We checked seeds and input hashes for duplicates. At 𝑝 = 0.1% the three decoders agreed on every logical bit and matching weight. The one-sided 95% upper limits on the probability of a mismatch in either quantity are 5 .99 × 10 −7
+
+and 2 .00 × 10 −7 from the pooled distance-13 and distance-15 trials, and 5 .93 ×10 −8 from the two distance-17 stages. These also bound absolute pairwise differences in failure probability. All three decoders reproduced their outputs on replay of all 237 common failures. For each of the 237 full-graph failures at 𝑝 = 0.1%, PyMatching 2.3.1 [5] solved Eq. (1) separately for 𝑏 (𝐶 ) = 0and 𝑏 (𝐶 ) = 1. Every observable-flipping edge ends on a boundary. We attach these ends to one vertex whose prescribed syndrome selects the logical sector. We checked each returned chain against the measured syndrome, logical labels and physical integer weights. On 236 trajectories only the incorrect sector attained the integer optimum, ruling out recovery by tie breaking. On the remaining trajectory both sectors attained the optimum and all three decoders returned the incorrect bit. With unrounded log odds, Appendix A certifies the same strict ordering on the 236 trajectories and leaves the unrounded ordering unresolved for the integer tie. At 0 .2% and 0 .3% noise, we decoded one million trajec-tories at each distance and noise rate. Fusion matched the full-graph weight on all six million. At 0 .3%, fusion and the full-graph decoder returned different logical bits at the same optimal weight on 30, 13 and 3 trajectories at 𝑑 = 13 , 15 , 17, respectively. A heavier window correction need not change the predicted bit. At 𝑑 = 15 , 𝑝 = 0.3%, for example, the window was heavier on 386 trajectories and disagreed with the full-graph bit on 63. It failed on 54 trajectories that the full-graph decoder recovered and recovered nine that the full-graph decoder missed. The window raised no flags across the six million trajectories. All three decoders reproduced their outputs on replay of the 153,645 trajectories with a logical failure or a disagreement. 
+
+# 6 Discussion and conclusion 
+
+With continuous input at 0 .1% noise, both decoders averaged less than 1 𝜇 s per round on one core at 𝑑 = 13 , 15 , 17. At 
+
+𝑑 = 15 on two cores, the window returned results sooner on average (6 .95 versus 7 .67 𝜇 s), while fusion met the 20 𝜇 sdeadline more often. Both matched every full-graph bit and weight across 100 million trajectories at this noise rate. At 𝑝 = 0.2% and 0 .3%, we observed input backlog in the two-core tests and window corrections above the full-graph optimum in the accuracy trials. If one detector component carries every edge that flips the observable, its result suffices for logical feedback. We send one result packet after decoding both the 𝑋 and 𝑍 components. A hardware loop would also include readout discrimination, transport from the device, and corrective pulse delivery. Our experiments use one memory patch with fixed stabiliz-ers. The measured checks change when a single patch moves by code deformation or when patches merge or split during lattice surgery [14]. Lattice surgery can also make one patch wait for another. The corresponding feedback test would time the delivery of a joint logical measurement to the operation that depends on it. On an FPGA system-on-chip, programmable logic could send syndromes to a decoder on the Arm cores and receive its correction bits. Timing this path from syndrome acquisition 6would capture both transfer and decoding latency. Bayesian sector decoupling uses one stabilizer sector’s syndrome to reweight matching edges in the other [15]. Replaying the same stream with and without this preprocessing would measure its effect on logical error rate and missed feedback deadlines. 
+
+Contributions and responsibility. GPT-6.2-Astra and Riling Li collaborated on this paper. Riling Li formulated the research question, and GPT-6.2-Astra carried out the main experiments. Riling Li is confident in GPT-6.2-Astra’s work and takes full responsibility for the contents of this paper. 
+
+# Appendix A Rounding bounds 
+
+Let 𝑟 𝑒 denote the unrounded log odds on the scale of 𝑤 𝑒 ,and 𝑚 = min 𝑒 𝑤 𝑒 > 0. Since |𝑟 𝑒 − 𝑤 𝑒 | ≤ 1, any chain of integer weight 𝑊 has at most 𝑊 /𝑚 edges and changes weight by at most 𝑊 /𝑚 . Let 𝑊 𝑡 , 𝑊 𝑝 be the integer minima for the simulated and predicted bits. Minimizing the chain bounds in each sector shows that 𝑚 (𝑊 𝑡 − 𝑊 𝑝 ) > 𝑊 𝑡 + 𝑊 𝑝 preserves their strict ordering. This certifies 235 of the 237 failures. All edges with ℓ𝑒 = 1 lie in one CSS component. The other component contributes equally to both sectors. Subtracting its integer minimum 𝐻 from each cost reduces the right-hand side to 𝑊 𝑡 + 𝑊 𝑝 − 2𝐻 . Each defect 𝑣 in this component needs an incident edge of weight at least 𝑞 𝑣 = min 𝑒 ∋𝑣 𝑤 𝑒 .Each edge covers at most two defects, so 2 𝐻 ≥∑︁ 𝑣 𝑞 𝑣 . This sharper bound certifies one further record. 
+
+# References 
+
+[1] Austin G. Fowler, Matteo Mariantoni, John M. Marti-nis, and Andrew N. Cleland. Surface codes: Towards practical large-scale quantum computation. Physical Review A , 86:032324, 2012. doi: 10.1103/PhysRevA. 86.032324. [2] Yue Wu, Namitha Liyanage, and Lin Zhong. Micro Blossom: Accelerated minimum-weight perfect match-ing decoding for quantum error correction. In Pro-ceedings of the 30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems , volume 2, pages 639–654, 2025. doi: 10.1145/3676641.3716005. [3] Google Quantum AI and Collaborators. Quan-tum error correction below the surface code thresh-old. Nature , 638:920–926, 2025. doi: 10.1038/ s41586-024-08449-y. [4] Eric Dennis, Alexei Kitaev, Andrew Landahl, and John Preskill. Topological quantum memory. Journal of Mathematical Physics , 43:4452–4505, 2002. doi: 10. 1063/1.1499754. [5] Oscar Higgott and Craig Gidney. Sparse Blossom: cor-recting a million errors per core second with minimum-weight matching. Quantum , 9:1600, 2025. doi: 10.22331/q-2025-01-20-1600. [6] Yue Wu and Lin Zhong. Fusion Blossom: Fast MWPM decoders for QEC. In 2023 IEEE International Confer-ence on Quantum Computing and Engineering , pages 928–938, 2023. doi: 10.1109/QCE57702.2023.00107. [7] Luka Skoric, Dan E. Browne, Kenton M. Barnes, Neil I. Gillespie, and Earl T. Campbell. Parallel window de-coding enables scalable fault tolerant quantum compu-tation. Nature Communications , 14:7040, 2023. doi: 10.1038/s41467-023-42482-1. [8] Xinyu Tan, Fang Zhang, Rui Chao, Yaoyun Shi, and Jianxin Chen. Scalable surface-code decoders with parallelization in time. PRX Quantum , 4:040344, 2023. doi: 10.1103/PRXQuantum.4.040344. [9] Lingling Lao, Qiang Wang, Yuanqi Liu, Yantong Liu, Haowen Wang, Yitao Chen, Yankang Zhao, Zhenwei Wu, Wei Zhang, Yong Dong, Yingwen Liu, Mingche Lai, and Junjie Wu. Real-time decoding of quantum error correction codes using high-performance computing. arXiv:2608.03948, 2026. URL https://arxiv.org/ abs/2608.03948 .[10] Jiayu Fu, Zirong Shen, Lin Gan, Yiming Zhang, Wen-jing Han, Xiaoming Sun, Riling Li, and Guangwen Yang. Beyond Blossom: Accelerating MWPM de-coding for surface codes with local predecoding and architecture-aware optimizations. arXiv:2611.18476, 2026. URL https://arxiv.org/abs/2611.18476 .[11] Craig Gidney. Stim: a fast stabilizer circuit sim-ulator. Quantum , 5:497, 2021. doi: 10.22331/ q-2021-07-06-497. [12] P. Bauer and K. Köhne. Evaluation of experiments with adaptive interim analyses. Biometrics , 50(4):1029– 1041, 1994. doi: 10.2307/2533441. [13] C. J. Clopper and E. S. Pearson. The use of confidence or fiducial limits illustrated in the case of the binomial. 
+
+Biometrika , 26:404–413, 1934. doi: 10.1093/biomet/ 26.4.404. [14] Christophe Vuillot, Lingling Lao, Ben Criger, Carmen García Almudéver, Koen Bertels, and Barbara M. Terhal. Code deformation and lattice surgery are gauge fixing. 
+
+New Journal of Physics , 21:033028, 2019. doi: 10. 1088/1367-2630/ab0199. [15] Yiming Zhang, Riling Li, and Ke Liu. Fast and accurate correlated decoding of quantum error-correcting codes. arXiv:2612.01694, 2026. URL https://arxiv.org/ abs/2612.01694 .7

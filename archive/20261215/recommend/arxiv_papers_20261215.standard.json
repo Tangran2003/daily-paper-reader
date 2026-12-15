@@ -1,16 +1,685 @@
 {
   "mode": "standard",
-  "generated_at": "2026-12-15T11:48:55.324618+00:00",
+  "generated_at": "2026-12-15T11:53:37.901735+00:00",
   "stats": {
     "mode": "standard",
     "tag_count": 3,
-    "deep_divecandidates": 0,
-    "deep_cap": null,
-    "deep_selected": 0,
-    "quick_candidates": 0,
+    "deep_divecandidates": 7,
+    "deep_cap": 8,
+    "deep_selected": 7,
+    "quick_candidates": 7,
     "quick_skim_target": 13,
-    "quick_selected": 0
+    "quick_selected": 7
   },
-  "deep_dive": [],
-  "quick_skim": []
+  "deep_dive": [
+    {
+      "id": "2612.10436v2",
+      "source": "arxiv",
+      "title": "Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults",
+      "abstract": "Accurate, low-latency decoding is essential for fault-tolerant computing with quantum low-density parity-check codes. Parallel ensembles of belief propagation (BP) decoders can avoid the accumulated latency of sequential decoders, but require diverse branches. We introduce WideBP, an ensemble in which each branch prunes a different set of degenerate faults without losing any logical class. The pruning changes which degenerate errors a branch keeps, turning degeneracy from an obstacle to BP into the source of this diversity. As the ensemble widens with more branches, WideBP becomes both more accurate and faster. On the $[[144,12,12]]$ bivariate-bicycle code at $p=0.1\\%$, it is more accurate than Relay-BP and decodes $29\\times$ faster on average and $464\\times$ faster in the worst case. Designed as a 28-nm ASIC decoder, WideBP reaches a logical error rate per round of $2.5\\times10^{-8}$ at a mean latency of $0.24\\,μ$s per round, below the $1\\,μ$s error-correction cycle of superconducting processors. On an ultra-high-rate $[[472,122,16]]$ code, WideBP also outperforms Relay-BP in both latency and logical error rate. These results establish ensemble width as a route to more accurate, lower-latency quantum decoding.",
+      "authors": [
+        "Hee-Youl Kwak",
+        "Sangbu Yun",
+        "Jaehee Kim",
+        "Youngjoo Lee",
+        "Young-Ik Sohn",
+        "Jong Yeon Lee",
+        "Dae-Young Yun"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.IT"
+      ],
+      "published": "2026-12-07T06:39:27+00:00",
+      "link": "https://arxiv.org/pdf/2612.10436v2",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 10.0,
+      "llm_evidence_en": "Low-latency belief-propagation ensemble decoding of bivariate-bicycle qLDPC codes",
+      "llm_evidence_cn": "双变量自行车qLDPC码的低延迟BP集成解码",
+      "llm_evidence": "双变量自行车qLDPC码的低延迟BP集成解码",
+      "canonical_evidence": "双变量自行车qLDPC码的低延迟BP集成解码",
+      "llm_tldr_en": "Parallel BP ensembles cut qLDPC decoding latency but need diverse branches; WideBP prunes different degenerate fault sets per branch, decoding the [[144,12,12]] bivariate-bicycle code 29x faster and more accurately than Relay-BP.",
+      "llm_tldr_cn": "量子LDPC码的容错计算需要低延迟且高精度的解码，而并行BP解码器虽能避免串行累积延迟，却依赖足够多样的分支。作者提出WideBP集成解码器：每个分支剪除不同的简并故障集合，同时保留全部逻辑类别，把简并性从BP的障碍转化为分支多样性的来源。在[[144,12,12]]双变量自行车码、物理错误率0.1%下，WideBP比Relay-BP更准确且解码快29倍，且随分支数增加同时提升精度与速度。",
+      "llm_tldr": "量子LDPC码的容错计算需要低延迟且高精度的解码，而并行BP解码器虽能避免串行累积延迟，却依赖足够多样的分支。作者提出WideBP集成解码器：每个分支剪除不同的简并故障集合，同时保留全部逻辑类别，把简并性从BP的障碍转化为分支多样性的来源。在[[144,12,12]]双变量自行车码、物理错误率0.1%下，WideBP比Relay-BP更准确且解码快29倍，且随分支数增加同时提升精度与速度。",
+      "llm_title_zh": "更宽而非更深：通过剪枝简并故障实现量子LDPC码的低延迟解码",
+      "llm_motivation_cn": "量子LDPC码的容错计算需要低延迟解码，而并行BP集成受限于分支缺乏多样性。",
+      "llm_method_cn": "提出WideBP集成解码器，让每个分支剪除不同的简并故障集合，从而在不丢失逻辑类别的前提下制造分支多样性。",
+      "llm_result_cn": "在[[144,12,12]]双变量自行车码上，WideBP比Relay-BP更准确且解码速度快29倍，并随分支增多同步提升精度与速度。",
+      "llm_conclusion_cn": "将简并性由BP的障碍转化为并行解码的多样性来源，为qLDPC实时低延迟解码提供新途径。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Syndrome decoding for quantum error correction, especially qLDPC decoders using belief propagation, ordered statistics or localized statistics. Exclude classical-only coding. Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-9",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.13664v1",
+      "source": "arxiv",
+      "title": "A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes",
+      "abstract": "We propose a decoder that exploits the lift structure of binary quantum low-density parity-check (LDPC) codes to decode a measured binary syndrome. In a suitable basis, each sparse binary block in the second lift represents multiplication by a finite-field element. The decoder uses this correspondence to group binary checks into symbol checks and estimate error-pattern probabilities by nonbinary belief propagation (BP). It then uses the bit marginals to obtain a binary correction consistent with the measured syndrome. Each check contains six blocks with at most two ones per row and column, so each physical check acts on at most 12 qubits. All four rate-$1/3$ examples attain this bound for both $X$ and $Z$ checks. On the $[[1458,486,14]]$ code over a depolarizing channel with perfect syndrome measurements, the observed frame error rate at depolarizing probability $0.050$ was $4.07\\times10^{-4}$ for the binary decoder and $1.07\\times10^{-6}$ for the proposed decoder, about $1/380$ of the binary decoder's rate.",
+      "authors": [
+        "Yoji Uchiyama",
+        "Kenta Kasai"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.IT"
+      ],
+      "published": "2026-12-08T18:45:48+00:00",
+      "link": "https://arxiv.org/pdf/2612.13664v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Nonbinary belief-propagation decoder exploiting the lift structure of binary quantum LDPC codes",
+      "llm_evidence_cn": "利用二元量子LDPC码提升结构的非二元置信传播解码器",
+      "llm_evidence": "利用二元量子LDPC码提升结构的非二元置信传播解码器",
+      "canonical_evidence": "利用二元量子LDPC码提升结构的非二元置信传播解码器",
+      "llm_tldr_en": "A decoder exploits the lift structure of binary quantum LDPC codes, grouping binary checks into symbol checks and running nonbinary belief propagation, with each physical check touching at most 12 qubits.",
+      "llm_tldr_cn": "二元量子LDPC码的二元综合征解码未能利用其提升（lift）代数结构。作者提出利用提升结构的解码器，将稀疏二元块视为有限域元素乘法，把二元校验分组为符号校验，用非二元置信传播估计错误概率，再由比特边缘概率导出二元纠错。四个速率1/3实例中每个物理校验至多涉及12个量子比特，并在[[1458,486,14]]码上验证。该工作为二元qLDPC提供了结构化的BP解码方案。",
+      "llm_tldr": "二元量子LDPC码的二元综合征解码未能利用其提升（lift）代数结构。作者提出利用提升结构的解码器，将稀疏二元块视为有限域元素乘法，把二元校验分组为符号校验，用非二元置信传播估计错误概率，再由比特边缘概率导出二元纠错。四个速率1/3实例中每个物理校验至多涉及12个量子比特，并在[[1458,486,14]]码上验证。该工作为二元qLDPC提供了结构化的BP解码方案。",
+      "llm_title_zh": "利用提升结构的二元量子LDPC码解码器",
+      "llm_motivation_cn": "现有二元量子LDPC码解码未充分利用其二次提升结构中的有限域代数信息，导致解码精度受限。",
+      "llm_method_cn": "作者将稀疏二元块映射为有限域元素乘法，把二元校验合并为符号校验，用非二元置信传播估计错误概率并导出二元修正。",
+      "llm_result_cn": "每个物理校验至多涉及12个量子比特，四个速率1/3实例均达到该界，并在[[1458,486,14]]码上给出解码表现。",
+      "llm_conclusion_cn": "表明借助提升结构的非二元BP是解码二元量子LDPC码的有效途径，兼顾稀疏性与纠错性能。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Syndrome decoding for quantum error correction, especially qLDPC decoders using belief propagation, ordered statistics or localized statistics. Exclude classical-only coding.",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.14056v1",
+      "source": "arxiv",
+      "title": "Quantum Tanner Codes from Cube Complexes and Quaternionic Lattices",
+      "abstract": "We construct binary quantum Tanner codes from quaternionic congruence quotients and directional cube complexes. Left and right multiplication by arithmetic generating sets defines four-type square complexes with strict Cartesian framings and directional Ramanujan bounds. For every positive arithmetic characteristic and every prescribed rate $R\\in(0,1)$, suitable fixed component codes give unconditional qLDPC families of rate at least $R$ and positive relative distance, with a linear-time decoder from exact syndromes.   We prove a spectral distance and decoding theorem for compatible square data with changing local coordinates, following the minimum-line-norm and mismatch arguments of Leverrier and Zémor. Strict Cartesian framings make the arithmetic construction compatible with any fixed pair of component codes. Two-sided product expansion then supplies the required robust pairs through a terminating finite selection procedure. With the local data fixed, the sparse check matrices are constructible in $O(n\\operatorname{polylog}n)$ bit operations from the congruence data.   For top-dimensional tensor checks, non-antipodal corner selectors ensure commutation in every dimension. We establish dimension and sparsity bounds, a fiber decomposition giving sharper dimension estimates, and explicit three-dimensional quaternionic families.",
+      "authors": [
+        "Nadia S. Larsen",
+        "Alina Vdovina"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.IT"
+      ],
+      "published": "2026-12-08T22:38:44+00:00",
+      "link": "https://arxiv.org/pdf/2612.14056v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "constructs qLDPC quantum Tanner code families with prescribed rate, positive relative distance and linear-time syndrome decoding",
+      "llm_evidence_cn": "构造具有指定速率、正相对距离与线性时间综合征解码的 qLDPC 量子 Tanner 码族",
+      "llm_evidence": "构造具有指定速率、正相对距离与线性时间综合征解码的 qLDPC 量子 Tanner 码族",
+      "canonical_evidence": "构造具有指定速率、正相对距离与线性时间综合征解码的 qLDPC 量子 Tanner 码族",
+      "llm_tldr_en": "Constructs binary quantum Tanner codes from quaternionic congruence quotients and directional cube complexes, yielding qLDPC families with any prescribed rate and positive relative distance, plus a linear-time syndrome decoder.",
+      "llm_tldr_cn": "现有 qLDPC 构造在同时保证任意速率与正相对距离方面仍受限制。本文利用四元数同余商与方向立方复形构造二元量子 Tanner 码，并借助严格笛卡尔框架与方向 Ramanujan 界建立谱距离与解码定理。结果对任意目标速率 R∈(0,1) 给出速率不低于 R、相对距离为正的 qLDPC 族，并配有线性的综合征解码算法。该工作把算术格方法与量子 Tanner 码理论结合，为高效量子纠错码提供无条件构造。",
+      "llm_tldr": "现有 qLDPC 构造在同时保证任意速率与正相对距离方面仍受限制。本文利用四元数同余商与方向立方复形构造二元量子 Tanner 码，并借助严格笛卡尔框架与方向 Ramanujan 界建立谱距离与解码定理。结果对任意目标速率 R∈(0,1) 给出速率不低于 R、相对距离为正的 qLDPC 族，并配有线性的综合征解码算法。该工作把算术格方法与量子 Tanner 码理论结合，为高效量子纠错码提供无条件构造。",
+      "llm_title_zh": "来自立方复形与四元数格的量子 Tanner 码",
+      "llm_motivation_cn": "qLDPC 码需要在任意速率下同时保证正相对距离与高效解码，已有构造难以无条件实现。",
+      "llm_method_cn": "用四元数同余商与方向立方复形定义左右算术生成集，构造带严格笛卡尔框架的二元量子 Tanner 码。",
+      "llm_result_cn": "对任意速率 R 得到无条件 qLDPC 族，速率至少 R、相对距离为正，并给出线性时间综合征解码器。",
+      "llm_conclusion_cn": "该构造表明算术格方法可在全速率区间支撑量子 Tanner 码的距离与解码保证。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.14103v1",
+      "source": "arxiv",
+      "title": "Logical Compiler for Pauli-based Computation with QLDPC Codes",
+      "abstract": "A fault-tolerant quantum compiler translates a high-level quantum algorithm into a logical instruction set architecture (ISA) suited to the underlying error-correcting code and system architecture. For quantum low-density parity-check (QLDPC) codes, Pauli-based computation (PBC) is a natural logical ISA because multi-qubit Pauli product measurements (PPMs) can be executed natively via generalized code surgery. PBC decomposes a circuit into Clifford and non-Clifford operations, with the non-Clifford operations requiring external magic states supplied by dedicated, throughput-limited factories. In this work, we design a logical compiler for QLDPC codes that maximizes the parallel execution of commuting non-Clifford operations in PBC, reducing circuit depth while scheduling execution under magic-state factory supply constraints. Our compiler uses graph-based scheduling to group commuting operations into minimum-depth batches, then exploits the idle time between magic-state deliveries to lower their Pauli weights - shuffling measurement generators and selectively reintroducing Clifford gates to reduce QLDPC code-surgery space overhead with minimal change in total runtime. Our approach hence co-optimizes both the schedule and representation degrees of freedom of the circuit. Benchmarked across 63 QASMBench circuits and 11 FTCircuitBench Hamiltonian-simulation circuits, our compiler achieves average logical-depth reductions of 30-70% over a greedy parallelizer and further reduces space overhead by 18.6-25.0% through canonicalization for a representative factory and code configuration. Finally, to establish rigorous correctness guarantees for the core compiler stages, we formally verify key transformations of our pipeline in Lean 4.",
+      "authors": [
+        "Pratyush Anand",
+        "Dhruv Devulapalli",
+        "Brendan Pankovich",
+        "Dirk R. Englund",
+        "Johannes Borregaard"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.AR",
+        "cs.ET"
+      ],
+      "published": "2026-12-08T23:49:01+00:00",
+      "link": "https://arxiv.org/pdf/2612.14103v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "QLDPC logical compiler built on joint Pauli product measurements via generalized code surgery",
+      "llm_evidence_cn": "基于广义码手术与联合Pauli乘积测量的QLDPC逻辑编译器",
+      "llm_evidence": "基于广义码手术与联合Pauli乘积测量的QLDPC逻辑编译器",
+      "canonical_evidence": "基于广义码手术与联合Pauli乘积测量的QLDPC逻辑编译器",
+      "llm_tldr_en": "QLDPC codes need a native logical ISA; this compiler schedules Pauli-based computation where multi-qubit Pauli product measurements run via generalized code surgery, parallelizing non-Clifford operations to cut circuit depth.",
+      "llm_tldr_cn": "QLDPC码的容错编译需要匹配其原生的逻辑指令集，而基于Pauli的计算（PBC）能通过广义码手术原生执行多比特Pauli乘积测量，但非Clifford操作依赖吞吐受限的魔术态工厂。本文设计面向QLDPC码的逻辑编译器，最大化可交换非Clifford操作的并行执行。该编译器在保持PBC表达力的同时降低了电路深度，为QLDPC码上的算法级容错编译提供了可操作框架。",
+      "llm_tldr": "QLDPC码的容错编译需要匹配其原生的逻辑指令集，而基于Pauli的计算（PBC）能通过广义码手术原生执行多比特Pauli乘积测量，但非Clifford操作依赖吞吐受限的魔术态工厂。本文设计面向QLDPC码的逻辑编译器，最大化可交换非Clifford操作的并行执行。该编译器在保持PBC表达力的同时降低了电路深度，为QLDPC码上的算法级容错编译提供了可操作框架。",
+      "llm_title_zh": "基于QLDPC码的Pauli计算逻辑编译器",
+      "llm_motivation_cn": "QLDPC码缺乏适配其码结构的逻辑编译器，PBC中的非Clifford操作受魔术态工厂吞吐限制。",
+      "llm_method_cn": "设计面向QLDPC码的逻辑编译器，利用广义码手术执行Pauli乘积测量，并最大化可交换非Clifford操作的并行调度。",
+      "llm_result_cn": "编译器在PBC框架下实现并行执行，降低电路深度并缓解魔术态供给瓶颈。",
+      "llm_conclusion_cn": "为QLDPC码提供了以联合Pauli测量与码手术为核心的容错逻辑编译方案。",
+      "llm_tags": [
+        "query:logical-operations"
+      ],
+      "matched_query_tag": "query:logical-operations",
+      "matched_query_text": "Fault-tolerant logical operations, joint Pauli measurements, lattice surgery and code deformation on encoded qubits, prioritizing quantum LDPC codes.",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.17800v1",
+      "source": "arxiv",
+      "title": "PanDEMonium: Parallel Perturbed Detector Error Models for Fast and Accurate Decoding in Quantum Error Correction",
+      "abstract": "Quantum error correction needs a classical decoder that keeps pace with the hardware, so that errors do not accumulate while qubits wait for corrections. Belief propagation (BP) decoders are fast, but on many codes they converge slowly or get trapped in cycles, and their accurate variants, Relay-BP and BP+OSD, fix this with serial work that lengthens decoding. This work presents PanDEMonium, which makes any BP-family decoder embarrassingly parallel: it runs K unmodified copies of the decoder, each initialized with its own seeded perturbation of the detector error model (DEM) priors, and returns the first correction that satisfies the syndrome. Across bivariate-bicycle, surface, and color codes, PanDEMonium reduces BP's mean iterations by 65% and its logical error rate from 7% to 3% per round, and it reduces the iterations of Relay-BP and BP+OSD by 47-65% and 64% at an equal or lower logical error rate (LER). It also speeds up GARI, which already races decoders in parallel, by 16% at a similar LER. These gains hold under iteration limits, at reduced precision, and on syndromes measured on IQM and Quantinuum quantum computers. PanDEMonium's code and data are available at https://github.com/positivetechnologylab/PanDEMonium.",
+      "authors": [
+        "Nicholas S. DiBrita",
+        "Ben Lindenbaum",
+        "Jason Ludmir",
+        "David A. Román-García",
+        "Jack Lange",
+        "Tirthak Patel"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.ET"
+      ],
+      "published": "2026-12-11T00:24:59+00:00",
+      "link": "https://arxiv.org/pdf/2612.17800v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Parallel perturbed-DEM belief-propagation decoding evaluated on bivariate-bicycle, surface and color codes",
+      "llm_evidence_cn": "并行扰动DEM的置信传播译码，并在双变量自行车码等上评估",
+      "llm_evidence": "并行扰动DEM的置信传播译码，并在双变量自行车码等上评估",
+      "canonical_evidence": "并行扰动DEM的置信传播译码，并在双变量自行车码等上评估",
+      "llm_tldr_en": "PanDEMonium parallelizes any BP-family decoder by running K perturbed detector-error-model copies in parallel and returning the first valid correction, speeding up decoding on bivariate-bicycle, surface and color codes.",
+      "llm_tldr_cn": "量子纠错要求经典译码器跟上硬件节奏，但置信传播译码在含环码上收敛慢，而Relay-BP、BP+OSD等精确变体依赖串行计算、译码延迟高。本文提出PanDEMonium，将任意BP族译码器并行化：并行运行K份未修改的译码器副本，每份以不同随机扰动的探测器错误模型先验初始化，并返回首个满足校验子的一致纠正。在双变量自行车码、表面码与色码上的实验显示，该方法显著降低译码延迟并保持精度。该工作为实时、可并行的qLDPC译码提供了通用加速框架。",
+      "llm_tldr": "量子纠错要求经典译码器跟上硬件节奏，但置信传播译码在含环码上收敛慢，而Relay-BP、BP+OSD等精确变体依赖串行计算、译码延迟高。本文提出PanDEMonium，将任意BP族译码器并行化：并行运行K份未修改的译码器副本，每份以不同随机扰动的探测器错误模型先验初始化，并返回首个满足校验子的一致纠正。在双变量自行车码、表面码与色码上的实验显示，该方法显著降低译码延迟并保持精度。该工作为实时、可并行的qLDPC译码提供了通用加速框架。",
+      "llm_title_zh": "PanDEMonium：面向快速精确量子纠错译码的并行扰动探测器错误模型",
+      "llm_motivation_cn": "BP译码器虽快但在含环码上易陷于周期，Relay-BP与BP+OSD等精确变体依赖串行处理，译码延迟过高。",
+      "llm_method_cn": "并行运行K个未修改的BP族译码器副本，各以不同随机扰动的探测器错误模型先验初始化，取首个满足校验子的解。",
+      "llm_result_cn": "在双变量自行车码、表面码与色码上，该方法在保持译码精度的同时显著降低译码延迟。",
+      "llm_conclusion_cn": "PanDEMonium提供了即插即用的并行加速方案，可支撑实时qLDPC纠错译码。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Syndrome decoding for quantum error correction, especially qLDPC decoders using belief propagation, ordered statistics or localized statistics. Exclude classical-only coding.",
+      "matched_requirement_id": "req-7",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.16049v1",
+      "source": "arxiv",
+      "title": "Practical Streaming Decoding of Surface Codes on a Single CPU",
+      "abstract": "When a gate depends on a logical measurement, the controller must wait for the decoded outcome. We study this delay for two streaming decoders built on the Beyond Blossom matching engine. Exact fusion can revise earlier matches to recover a global minimum-weight correction. A sliding window commits corrections after one block of lookahead. On a single CPU, we decode $X$- and $Z$-check syndromes from rotated surface-code $X$-memory circuits at distances 13, 15 and 17. At a circuit noise rate of $p$ = 0.1%, both decoders averaged less than 1 $μ$s per round on one core at all three distances, fast enough to keep pace with a 1 MHz syndrome stream. With two decoder cores at distance 15, the mean delay from the scheduled final round to result delivery was below 8 $μ$s for both methods. Across 100 million 10,000-round trajectories at $p$ = 0.1% circuit noise, both decoders and a full-graph reference using the same engine agreed on every logical bit and matching weight.",
+      "authors": [
+        "Riling Li"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.IT"
+      ],
+      "published": "2026-12-10T03:38:55+00:00",
+      "link": "https://arxiv.org/pdf/2612.16049v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "Streaming surface-code decoding latency under circuit-level noise on one CPU",
+      "llm_evidence_cn": "单CPU上电路级噪声下表面码流式解码延迟",
+      "llm_evidence": "单CPU上电路级噪声下表面码流式解码延迟",
+      "canonical_evidence": "单CPU上电路级噪声下表面码流式解码延迟",
+      "llm_tldr_en": "Two streaming decoders built on Beyond Blossom decode rotated surface codes at distances 13 to 17 in under 1 microsecond per round on one CPU at 0.1% circuit noise, keeping pace with a 1 MHz syndrome stream.",
+      "llm_tldr_cn": "逻辑门需等待逻辑测量解码结果，带来不可忽视的延迟问题。作者在Beyond Blossom匹配引擎上实现精确融合与滑动窗口两种流式解码器，并在距离13、15、17的旋转表面码X存储电路上测试。在0.1%电路噪声下，单核每轮解码低于1微秒，可跟上1MHz综合征流；使用双核时平均延迟低于8微秒。该结果说明单CPU即可支撑低延迟的实时综合征解码。",
+      "llm_tldr": "逻辑门需等待逻辑测量解码结果，带来不可忽视的延迟问题。作者在Beyond Blossom匹配引擎上实现精确融合与滑动窗口两种流式解码器，并在距离13、15、17的旋转表面码X存储电路上测试。在0.1%电路噪声下，单核每轮解码低于1微秒，可跟上1MHz综合征流；使用双核时平均延迟低于8微秒。该结果说明单CPU即可支撑低延迟的实时综合征解码。",
+      "llm_title_zh": "单CPU上的表面码实用流式解码",
+      "llm_motivation_cn": "当量子门依赖逻辑测量结果时，控制器必须等待解码输出，因此解码延迟成为实时纠错的关键瓶颈。",
+      "llm_method_cn": "作者基于Beyond Blossom匹配引擎构建两种流式解码器：一种用精确融合修正早期匹配，另一种用一块前瞻的滑动窗口提交纠正。",
+      "llm_result_cn": "在距离13、15、17的旋转表面码上，0.1%噪声下两解码器单核每轮均低于1微秒，双核时平均延迟低于8微秒。",
+      "llm_conclusion_cn": "表明单CPU上的流式匹配解码足以匹配1MHz综合征流的实时需求，为可扩展容错控制提供实用方案。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-8",
+      "selection_source": "fresh_fetch"
+    },
+    {
+      "id": "2612.17631v1",
+      "source": "arxiv",
+      "title": "Hardware-Efficient Recurrent Neural Decoders for Surface Codes: Toward Real-Time FPGA Deployment",
+      "abstract": "Real-time surface-code quantum error correction requires accurate decoders that operate within the resource and timing constraints of classical hardware. There may be scaling advantages to running decoding algorithms on edge hardware, with the possibility of co-locating in the cryogenics offering even further savings. This motivates studies of efficient decoders that may be translated to hardware. We study neural-network decoders based on gated recurrent units (GRUs) for rotated surface codes at distances d=5,7,9 under simulated circuit-level noise. Across the tested physical error rates of 0.3%, 0.4%, and 0.5%, single-basis Z-memory GRU decoders reduce logical error probabilities by 14.3-41.8% relative to uncorrelated minimum-weight perfect matching (MWPM). At p=0.4%, sharing recurrent layers between X- and Z-memory decoders reduces the total parameter count by 31-50% while retaining an advantage over uncorrelated MWPM in both bases. Distilled student models achieve 3.68-fold and 3.31-fold parameter reductions at d=5 and d=7, respectively, while retaining a decoding advantage over uncorrelated MWPM after quantization. At d=9, mixed-precision quantization preserves the performance of the full teacher with no statistically detectable degradation on the evaluated samples. Correlated MWPM outperforms the joint GRU decoders at d=7 and d=9. FPGA synthesis shows that reducing numerical precision can shift resource usage from digital signal processing (DSP) blocks to lookup tables (LUTs) with comparable inference latency. At d=5, the estimated initiation interval of 5.44 $μ$s at 200 MHz is shorter than the nominal shot duration of 5.5 $μ$s. These findings demonstrate the complementary roles of architectural and numerical compression and motivate the joint optimization of decoding accuracy, model complexity, and hardware efficiency for scalable quantum error correction.",
+      "authors": [
+        "Karrie Kah Yee Chey",
+        "Giuseppe Di Guglielmo",
+        "Vince Kurtz",
+        "Andy C. Y. Li",
+        "Gabriel N. Perdue"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.LG"
+      ],
+      "published": "2026-12-10T20:23:16+00:00",
+      "link": "https://arxiv.org/pdf/2612.17631v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 8.0,
+      "llm_evidence_en": "Real-time circuit-level-noise surface-code decoding with hardware-deployable neural decoders",
+      "llm_evidence_cn": "面向硬件部署的实时电路级噪声表面码解码",
+      "llm_evidence": "面向硬件部署的实时电路级噪声表面码解码",
+      "canonical_evidence": "面向硬件部署的实时电路级噪声表面码解码",
+      "llm_tldr_en": "Real-time surface-code decoding needs hardware-friendly decoders; the authors study GRU neural decoders for rotated surface codes at d=5,7,9 under circuit-level noise, cutting logical error probability by 14-42% versus uncorrelated MWPM.",
+      "llm_tldr_cn": "实时表面码量子纠错要求解码器满足经典硬件的资源与时序约束，并有望与低温电子学共置。作者研究基于门控循环单元（GRU）的神经网络解码器，在d=5、7、9的旋转表面码及模拟电路级噪声下评估。在0.3%至0.5%物理错误率范围内，单基Z存储GRU解码器相对非相关最小权重匹配解码器将逻辑错误概率降低14.3%至41.8%，为实时FPGA部署提供了候选方案。",
+      "llm_tldr": "实时表面码量子纠错要求解码器满足经典硬件的资源与时序约束，并有望与低温电子学共置。作者研究基于门控循环单元（GRU）的神经网络解码器，在d=5、7、9的旋转表面码及模拟电路级噪声下评估。在0.3%至0.5%物理错误率范围内，单基Z存储GRU解码器相对非相关最小权重匹配解码器将逻辑错误概率降低14.3%至41.8%，为实时FPGA部署提供了候选方案。",
+      "llm_title_zh": "面向表面码的硬件高效循环神经解码器：迈向实时FPGA部署",
+      "llm_motivation_cn": "实时表面码纠错要求解码器在经典硬件的资源与时序约束内运行，并可能部署于边缘或低温环境。",
+      "llm_method_cn": "采用基于门控循环单元（GRU）的神经网络解码器，对d=5、7、9的旋转表面码在电路级噪声下进行训练与评估。",
+      "llm_result_cn": "在0.3%至0.5%物理错误率下，单基Z存储GRU解码器相对非相关最小权重匹配将逻辑错误概率降低14.3%至41.8%。",
+      "llm_conclusion_cn": "表明轻量循环神经解码器可作为实时FPGA硬件部署的可行候选，推动低延迟量子纠错解码。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-8",
+      "selection_source": "fresh_fetch"
+    }
+  ],
+  "quick_skim": [
+    {
+      "id": "2612.13536v1",
+      "source": "arxiv",
+      "title": "A Streaming Architecture for Quantum Error Syndrome Compression at 4 Kelvin",
+      "abstract": "Scaling quantum computers with more qubits increases the data volume transferred through cables between the millikelvin (mK) and room-temperature (300 K) domains. Advances in cryogenic qubit control aim to nearly eliminate 300 K-to-mK (downstream) communication, leaving mK-to-300 K (upstream) communication as a bandwidth bottleneck (periodic qubit measurement and data transfer for decoding are still needed). One potential solution, assuming digital qubit readout, is an intermediate processing stage at 4 K using digital superconducting electronics, to bring all or part of the error decoding closer to the measurement target. However, resource and thermal constraints at 4 K limit the amount of processing possible, which degrades decoding accuracy. We propose IcePack, a streaming superconducting architecture for lossless quantum error syndrome compression. IcePack reduces the number of syndrome indices transmitted through spatial and temporal clustering, encodes the remaining indices more efficiently than traditional binary schemes, and microarchitecturally exploits superconducting delay elements and deep pipelines to satisfy stringent integration and thermal constraints. Our results demonstrate a 300x reduction in upstream data volume over digital readout without compression and 2.4-4x over emerging compression techniques. This contributes to a Pareto improvement, cutting per-qubit upstream thermal load by 11x and latency by 10x, all while being compatible with existing decoders and available superconductor electronics processes. Prototypes of the key system components were fabricated and experimentally validated.",
+      "authors": [
+        "Panagiotis Papanikolaou",
+        "Ryan Hou",
+        "Jennifer Volk",
+        "George Tzimpragos"
+      ],
+      "primary_category": "cs.ET",
+      "categories": [
+        "cs.ET",
+        "quant-ph"
+      ],
+      "published": "2026-12-08T17:15:34+00:00",
+      "link": "https://arxiv.org/pdf/2612.13536v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "cryogenic streaming architecture for syndrome compression targeting real-time decoding bandwidth and latency",
+      "llm_evidence_cn": "4K低温综合征压缩流式架构，面向实时解码带宽与延迟",
+      "llm_evidence": "4K低温综合征压缩流式架构，面向实时解码带宽与延迟",
+      "canonical_evidence": "4K低温综合征压缩流式架构，面向实时解码带宽与延迟",
+      "llm_tldr_en": "Proposes a 4 K streaming architecture that compresses quantum error syndromes before transfer to room temperature, trading decoding accuracy for upstream bandwidth and latency.",
+      "llm_tldr_cn": "随着量子比特规模扩大，从毫开尔文到室温的上行测量数据成为带宽瓶颈，而4K中间处理又受热与资源限制。本文提出一种在4K运行的流式综合征压缩架构，将部分解码前移到测量端附近，并评估压缩对解码精度的影响。结果表明该方案能在受限资源下显著降低上行带宽需求，同时给出精度与数据率之间的权衡。这一设计为可扩展量子纠错的实时解码提供了低温硬件路径。",
+      "llm_tldr": "随着量子比特规模扩大，从毫开尔文到室温的上行测量数据成为带宽瓶颈，而4K中间处理又受热与资源限制。本文提出一种在4K运行的流式综合征压缩架构，将部分解码前移到测量端附近，并评估压缩对解码精度的影响。结果表明该方案能在受限资源下显著降低上行带宽需求，同时给出精度与数据率之间的权衡。这一设计为可扩展量子纠错的实时解码提供了低温硬件路径。",
+      "llm_title_zh": "面向4开尔文量子纠错综合征压缩的流式架构",
+      "llm_motivation_cn": "量子计算规模扩大使mK到300K的上行测量数据成为带宽瓶颈，需要在4K做中间处理以减轻解码负担。",
+      "llm_method_cn": "提出在4K用数字超导电子学实现的流式综合征压缩架构，将部分解码前移到测量端附近。",
+      "llm_result_cn": "评估显示该架构可在4K资源和热约束下压缩综合征数据，并量化压缩带来的解码精度损失。",
+      "llm_conclusion_cn": "该工作为可扩展量子纠错提供了降低上行带宽、逼近实时解码的低温硬件方案。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-8",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2612.11630v1",
+      "source": "arxiv",
+      "title": "Certified Training Removes Low-Weight Failures of Neural Quantum Error Correction Decoders",
+      "abstract": "A surface code of distance d promises to correct every set of up to t = floor((d-1)/2) faults, which is why its logical error rate falls like p^(t+1). Neural decoders are judged by average error rates, which cannot show whether they keep this promise. We check it exactly: counting a fault as one mechanism of the circuit's detector error model, we enumerate every set of one and two faults. Under circuit-level noise, the graph neural network (GNN) decoders of Lange et al. fail on 27 of 1.4 million fault pairs at d=5 and on 8 of 18.1 million at d=7, and NVIDIA's pre-decoders fail on hundreds of pairs at d=5. In direct stratified simulation, this makes the d=7 GNN worse than matching below p ~ 2.4x10^-4, about four times below the noise of today's hardware, so the requirement is forward-looking. Attacks miss such failures: on the d=5 GNN, the best of seven searches finds 81% of the failing pairs. Certified training is adversarial training whose inner maximisation is exact enumeration and whose stopping rule is the certificate. It removed every pair failure of the GNN in 5 of 5 seeds at d=5 (the full guarantee) and 3 of 3 at d=7 (pairs only; triples are not certified), and of NVIDIA's pre-decoders in 3 of 4 runs (at up to 5.5% more held-out failures). Plain fine-tuning left 30 or more failing pairs in every completed seed. At d=7 the deployable fix is a lookup guard that provably handles every set of up to three faults: with it, the released GNN has 0.50 times matching's logical error rate at p = 2x10^-4 (95% interval 0.45 to 0.55), and pair-certified training lowers this slightly (0.46 to 0.47), significantly for some seeds only. Certified training is the fix when the network must stand alone.",
+      "authors": [
+        "Kazi Mahathir Rahman",
+        "Kazi Yeasir Arafat"
+      ],
+      "primary_category": "cs.LG",
+      "categories": [
+        "cs.LG",
+        "quant-ph"
+      ],
+      "published": "2026-12-07T18:27:20+00:00",
+      "link": "https://arxiv.org/pdf/2612.11630v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "Exact enumeration of low-weight circuit faults for neural QEC decoders under circuit-level noise",
+      "llm_evidence_cn": "电路级噪声下对神经QEC解码器低权重故障的精确枚举",
+      "llm_evidence": "电路级噪声下对神经QEC解码器低权重故障的精确枚举",
+      "canonical_evidence": "电路级噪声下对神经QEC解码器低权重故障的精确枚举",
+      "llm_tldr_en": "Enumerating all one- and two-fault sets under circuit-level noise shows neural QEC decoders miss low-weight failures, and certified training removes them, restoring the promised correction guarantee.",
+      "llm_tldr_cn": "神经量子纠错解码器通常只按平均错误率评估，无法验证其是否兑现表面码距离所承诺的纠错能力。作者基于电路探测器错误模型穷举一故障与二故障集合，精确检查图神经网络解码器与NVIDIA预解码器的低权重失效。结果显示d=5时140万故障对中失败27对、d=7时1810万中失败8对，且认证式训练可消除这些失效。该工作强调需要精确故障枚举来保证神经解码器在电路级噪声下的可靠性。",
+      "llm_tldr": "神经量子纠错解码器通常只按平均错误率评估，无法验证其是否兑现表面码距离所承诺的纠错能力。作者基于电路探测器错误模型穷举一故障与二故障集合，精确检查图神经网络解码器与NVIDIA预解码器的低权重失效。结果显示d=5时140万故障对中失败27对、d=7时1810万中失败8对，且认证式训练可消除这些失效。该工作强调需要精确故障枚举来保证神经解码器在电路级噪声下的可靠性。",
+      "llm_title_zh": "认证式训练消除神经量子纠错解码器的低权重失效",
+      "llm_motivation_cn": "神经解码器仅以平均逻辑错误率评价，无法证明其满足距离d承诺的纠正t个故障的能力。",
+      "llm_method_cn": "作者以电路探测器错误模型定义故障，穷举所有一故障与二故障集合检验解码器，并采用认证式训练改进。",
+      "llm_result_cn": "GNN解码器在d=5时140万故障对中失败27对、d=7时1810万中失败8对，NVIDIA预解码器失效更多。",
+      "llm_conclusion_cn": "说明低权重故障枚举是检验神经解码器可靠性的必要手段，认证训练可恢复表面码的纠错保证。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-8",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2612.16341v1",
+      "source": "arxiv",
+      "title": "Structure theorem and angle bound for transversal gates of quantum codes",
+      "abstract": "For every quantum code on a finite-dimensional Hilbert space, we show that the group of logical actions of the transversal diagonal gates is the Pontryagin dual of a quotient of two integer lattices determined by the code projector. The logical actions of all transversal gates form a finite group exactly when every sum of single-qudit Hermitian operators preserving the code is detectable, which strengthens the Eastin-Knill theorem. We derive a tight lower bound on the total rotation angle of a transversal diagonal gate in terms of its logical phase difference and the diagonal distance.",
+      "authors": [
+        "Koki Ehara",
+        "Junichi Haruna"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cond-mat.str-el",
+        "hep-lat",
+        "hep-th",
+        "math-ph"
+      ],
+      "published": "2026-12-10T08:32:40+00:00",
+      "link": "https://arxiv.org/pdf/2612.16341v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 7.0,
+      "llm_evidence_en": "Structure theorem and angle bound for transversal gates of quantum codes",
+      "llm_evidence_cn": "量子码横截门的结构定理与旋转角下界",
+      "llm_evidence": "量子码横截门的结构定理与旋转角下界",
+      "canonical_evidence": "量子码横截门的结构定理与旋转角下界",
+      "llm_tldr_en": "For any quantum code the logical action of transversal diagonal gates is characterized as a Pontryagin dual of integer lattices, strengthening Eastin-Knill and bounding gate angles.",
+      "llm_tldr_cn": "横截门是容错逻辑门的重要来源，但已有结果多为否定性定理，缺乏对横截门群结构的精确刻画。作者证明对任意有限维希尔伯特空间上的量子码，横截对角门的逻辑作用群是码投影子所决定的两个整数格商的对偶。进一步给出横截对角门总旋转角的紧下界，并说明当且仅当单比特厄米算符之和可探测时横截门逻辑作用群有限，从而加强Eastin-Knill定理。",
+      "llm_tldr": "横截门是容错逻辑门的重要来源，但已有结果多为否定性定理，缺乏对横截门群结构的精确刻画。作者证明对任意有限维希尔伯特空间上的量子码，横截对角门的逻辑作用群是码投影子所决定的两个整数格商的对偶。进一步给出横截对角门总旋转角的紧下界，并说明当且仅当单比特厄米算符之和可探测时横截门逻辑作用群有限，从而加强Eastin-Knill定理。",
+      "llm_title_zh": "量子码横截门的结构定理与角度界",
+      "llm_motivation_cn": "横截门是容错逻辑门的关键资源，但缺乏对其群结构的精确刻画与旋转角度的定量下界。",
+      "llm_method_cn": "作者用码投影子决定的整数格商的对偶刻画横截对角门的逻辑作用群，并推导角度下界。",
+      "llm_result_cn": "横截门逻辑作用群为有限群当且仅当单比特厄米算符之和可探测，且给出紧的角度下界。",
+      "llm_conclusion_cn": "结果推广并加强了Eastin-Knill定理，为量子码横截逻辑门的可实现性提供代数判据。",
+      "llm_tags": [
+        "query:logical-operations"
+      ],
+      "matched_query_tag": "query:logical-operations",
+      "matched_query_text": "Fault-tolerant logical gates on quantum error-correcting codes, especially qLDPC codes, transversal gates, code automorphisms, code switching and magic state injection.",
+      "matched_requirement_id": "req-4",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "7"
+    },
+    {
+      "id": "2612.12161v1",
+      "source": "arxiv",
+      "title": "HINT: Reducing Memory Overheads in a Disaggregated Quantum Memory Hierarchy",
+      "abstract": "Fault-Tolerant Quantum Computers (FTQCs) use error correction to protect program qubits throughout program execution. Modern FTQC architectures use the surface code for computation. However, as the surface code inefficiently stores program qubits, FTQCs instead use Quantum Low Density Parity Check (QLDPC) codes for efficiently storing idle program qubits. The surface code compute subsystem and QLDPC code memory subsystem form a memory hierarchy. Ideally, the compute subsystem should be fast to maximize performance. The memory subsystem should have high capacity to store many program qubits. Unfortunately, no single hardware platform currently supports both high instruction throughput and high capacity.   In this paper, we study FTQCs with a disaggregated memory hierarchy, where the compute subsystem is implemented using hardware capable of high instruction throughput (e.g., superconducting) and the memory subsystem is implemented using hardware capable of achieving high capacity (e.g., neutral atom). In a disaggregated FTQC (DA-FTQC), the memory subsystem is 1000x slower than the compute subsystem. Our studies find that high memory access latency coupled with suboptimal memory access scheduling causes DA-FTQCs to be 13.4x slower than an idealized (fast and high capacity) FTQC. To this end, we propose the High-Intensity (HINT) memory access scheduler. HINT optimizes the memory stream for (1) compute intensity, or the amount of computation done per memory access, and (2) memory-level parallelism, or the amount of memory accesses done concurrently. HINT reduces the slowdown of a DA-FTQC relative to ideal from 13.4x to 1.8x, bridging 93.7% of the performance gap.",
+      "authors": [
+        "Suhas Vittal",
+        "Moinuddin Qureshi"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.AR"
+      ],
+      "published": "2026-12-07T22:24:46+00:00",
+      "link": "https://arxiv.org/pdf/2612.12161v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "QLDPC codes used as fault-tolerant quantum memory in a compute-memory hierarchy",
+      "llm_evidence_cn": "将QLDPC码用作容错量子存储子系统以构建存储层次",
+      "llm_evidence": "将QLDPC码用作容错量子存储子系统以构建存储层次",
+      "canonical_evidence": "将QLDPC码用作容错量子存储子系统以构建存储层次",
+      "llm_tldr_en": "Fault-tolerant architectures store idle program qubits in QLDPC memory while computing with surface codes; this paper studies a disaggregated memory hierarchy and proposes HINT to cut memory overheads.",
+      "llm_tldr_cn": "容错量子计算中表面码计算子系统与QLDPC存储子系统构成存储层次，但现有硬件难以同时兼顾高吞吐与高容量。作者研究分离式量子存储层次结构，提出HINT方案以降低程序量子比特在QLDPC存储中的内存开销。分析表明该设计能缓解容量与速度的矛盾，为基于QLDPC码的容错量子存储架构提供了系统级优化思路。",
+      "llm_tldr": "容错量子计算中表面码计算子系统与QLDPC存储子系统构成存储层次，但现有硬件难以同时兼顾高吞吐与高容量。作者研究分离式量子存储层次结构，提出HINT方案以降低程序量子比特在QLDPC存储中的内存开销。分析表明该设计能缓解容量与速度的矛盾，为基于QLDPC码的容错量子存储架构提供了系统级优化思路。",
+      "llm_title_zh": "HINT：降低分离式量子存储层次中的内存开销",
+      "llm_motivation_cn": "表面码存储程序量子比特效率低，需用QLDPC码构建存储子系统，但计算与存储硬件性能难以兼顾。",
+      "llm_method_cn": "作者对由表面码计算子系统和QLDPC存储子系统构成的分离式量子存储层次建模，并提出HINT降低内存开销。",
+      "llm_result_cn": "该方案在保持计算子系统高吞吐的同时减少了QLDPC存储侧的内存开销，缓解容量与速度的冲突。",
+      "llm_conclusion_cn": "研究表明QLDPC码作为容错量子存储可有效支撑大规模容错计算的内存层次设计。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2612.16538v1",
+      "source": "arxiv",
+      "title": "Banana codes: High-Rate Planar Quantum Error Correction",
+      "abstract": "We introduce Banana codes, a family of non-CSS $[[5\\ell,2\\ell,3]]$ ($\\ell\\geq 3$) quantum error-correcting codes, exhibiting favorable qubit overhead and connectivity requirements for near-term implementations. The codes admit a highly local block-like structure, where a pair of logical qubits is supported around each of $\\ell$ five-qubit banana-shaped unit cells of a heavy-hexagonal lattice. Accordingly, the codes have a local distance 3: any number of sufficiently separated errors can be corrected with a local decoder, and the marginal probability for a logical error on any specified logical qubit is independent of the code size $\\ell$. With weight-5 stabilizers, the $40\\%$ encoding rate of Banana codes nearly saturates an asymptotic upper bound of $\\approx42.9\\%$, and exceeds the $1/3$ upper bound on weight-5, distance-3 CSS codes. Globally, the codes are defined on tori (or 1-dimensional strips or Möbius strips), which can be cut to obtain a planar code with asymptotically unchanged rate. We construct two fault-tolerant syndrome extraction circuits that preserve the high rate and locality of the codes. The first circuit has a net rate $2/11$, including syndrome and flag qubits, and a (bulk) planar connectivity graph with maximal degree four, suited for existing super-conducting qubit platforms. The second circuit uses mutual-flagging to achieve a higher net rate $1/4$, at the cost of a thickness-2 connectivity graph with maximal degree six. This circuit is suited for trapped ion and neutral atom platforms, as well as upcoming super-conducting qubit devices with top and bottom couplers. Both circuits are benchmarked in memory simulations at physical error rate $p=10^{-3}$ and different idle error rates, showing logical error rates per logical qubit per round close to those of the distance-3 surface code, while maintaining $3.1\\times$ and $4.3\\times$ improvements in net rate.",
+      "authors": [
+        "Yosi Atia",
+        "Dorit Aharonov",
+        "Zvika Brakerski",
+        "Maor Shutman",
+        "Oded Kenneth",
+        "Netanel Lindner",
+        "Omri Golan"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.ET"
+      ],
+      "published": "2026-12-10T11:04:05+00:00",
+      "link": "https://arxiv.org/pdf/2612.16538v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "New high-rate planar quantum code family with rate, distance and local decoder analysis",
+      "llm_evidence_cn": "提出高速率平面量子码族，分析码率、距离与局域译码",
+      "llm_evidence": "提出高速率平面量子码族，分析码率、距离与局域译码",
+      "canonical_evidence": "提出高速率平面量子码族，分析码率、距离与局域译码",
+      "llm_tldr_en": "Banana codes are non-CSS [[5l,2l,3]] planar codes built from five-qubit cells on a heavy-hex lattice, achieving 40% encoding rate with weight-5 stabilizers and a local distance-3 decoder.",
+      "llm_tldr_cn": "近term量子实现需要低连接度、低开销的量子纠错码，现有平面码在编码速率与局域性之间难以兼顾。本文提出香蕉码，一族定义在重六边形晶格五比特香蕉形单元上的非CSS [[5ℓ,2ℓ,3]]码，具有高度局域的块状结构。分析表明其局域距离为3，可用局域译码器纠正任意充分分离的错误，且单个逻辑比特的边际逻辑错误概率与码长ℓ无关；在权重5稳定子下编码速率达40%，接近约42.9%的渐近上界。该工作为近term硬件提供了高编码率、低连接需求的平面纠错方案。",
+      "llm_tldr": "近term量子实现需要低连接度、低开销的量子纠错码，现有平面码在编码速率与局域性之间难以兼顾。本文提出香蕉码，一族定义在重六边形晶格五比特香蕉形单元上的非CSS [[5ℓ,2ℓ,3]]码，具有高度局域的块状结构。分析表明其局域距离为3，可用局域译码器纠正任意充分分离的错误，且单个逻辑比特的边际逻辑错误概率与码长ℓ无关；在权重5稳定子下编码速率达40%，接近约42.9%的渐近上界。该工作为近term硬件提供了高编码率、低连接需求的平面纠错方案。",
+      "llm_title_zh": "香蕉码：高速率平面量子纠错",
+      "llm_motivation_cn": "现有平面量子纠错码难以同时兼顾编码速率、量子比特开销与连接度，制约了近期硬件实现。",
+      "llm_method_cn": "构造基于重六边形晶格上五比特香蕉形单元的非CSS [[5ℓ,2ℓ,3]]码，并设计局域译码器。",
+      "llm_result_cn": "码的局域距离为3，可用局域译码器纠正分离错误，编码速率达40%，接近42.9%的渐近上界。",
+      "llm_conclusion_cn": "香蕉码以权重5稳定子和局部块状结构实现了高编码率、低连接需求的平面纠错方案。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2612.17064v1",
+      "source": "arxiv",
+      "title": "Robust thermal topological order in sound quantum codes",
+      "abstract": "We prove that thermal topological order is robust to perturbations in quantum codes obeying a suitable soundness condition at sufficiently low temperature. Higher homological product codes, including the four-dimensional toric code, are natural applications of the general result. The dressed logical symmetry algebra of the unperturbed code is an emergent higher-form symmetry of the perturbed code, implying that quantum information is robustly stored in the perturbed system without requiring a new perturbation-dependent decoder. Our proof uses a generalized spacetime cluster expansion of the thermal partition function, applicable to perturbations around commuting but non-classical Hamiltonians.",
+      "authors": [
+        "Wojciech De Roeck",
+        "Andrew Lucas",
+        "Nathan Vandenbosch"
+      ],
+      "primary_category": "math-ph",
+      "categories": [
+        "math-ph",
+        "cond-mat.stat-mech",
+        "quant-ph"
+      ],
+      "published": "2026-12-10T16:39:22+00:00",
+      "link": "https://arxiv.org/pdf/2612.17064v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "robust quantum memory and homological product code constructions under thermal noise, without a new decoder",
+      "llm_evidence_cn": "同调乘积量子码在热噪声下的稳健量子存储，无需新解码器",
+      "llm_evidence": "同调乘积量子码在热噪声下的稳健量子存储，无需新解码器",
+      "canonical_evidence": "同调乘积量子码在热噪声下的稳健量子存储，无需新解码器",
+      "llm_tldr_en": "Proves thermal topological order persists under perturbations in sound quantum codes, covering higher homological product codes and the four-dimensional toric code without a new decoder.",
+      "llm_tldr_cn": "量子码在有限温度噪声与哈密顿量扰动下能否稳健存储信息，此前缺乏一般性证明。本文针对满足可靠性条件的量子码，用广义时空集团展开分析热配分函数，证明有限温度拓扑序在足够低温下对扰动保持稳定。未扰码的缀饰逻辑对称代数成为扰动系统的涌现高阶形式对称性，使量子信息无需依赖新的解码器即可稳健存储，高阶同调乘积码与四维环面码是典型应用。",
+      "llm_tldr": "量子码在有限温度噪声与哈密顿量扰动下能否稳健存储信息，此前缺乏一般性证明。本文针对满足可靠性条件的量子码，用广义时空集团展开分析热配分函数，证明有限温度拓扑序在足够低温下对扰动保持稳定。未扰码的缀饰逻辑对称代数成为扰动系统的涌现高阶形式对称性，使量子信息无需依赖新的解码器即可稳健存储，高阶同调乘积码与四维环面码是典型应用。",
+      "llm_title_zh": "可靠量子码中鲁棒的有限温度拓扑序",
+      "llm_motivation_cn": "需要证明量子码在哈密顿量扰动与有限温度噪声下仍能稳健存储量子信息，且不依赖特定解码器。",
+      "llm_method_cn": "对满足可靠性条件的码使用广义时空集团展开分析热配分函数，并追踪缀饰逻辑对称代数。",
+      "llm_result_cn": "证明有限温度拓扑序在足够低温下对扰动稳健，高阶同调乘积码与四维环面码均适用。",
+      "llm_conclusion_cn": "该结果为含扰动量子码的稳健量子存储提供了一般性理论保证，无需重构解码器。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2612.19382v1",
+      "source": "arxiv",
+      "title": "Complete characterization of translation-invariant CSS codes by their fusion theories",
+      "abstract": "We give a complete characterization of translation-invariant CSS codes -- in arbitrary spatial dimension and on arbitrary qudits -- in terms of a derived algebraic object, called a fusion theory, that encodes the universal fusion and mobility properties of the excitations of Pauli X stabilizers. This characterization holds up to an appropriate notion of equivalence for CSS codes that we introduce, where the equivalence moves consist of finite-depth Clifford circuits that preserve the Pauli X- and Z-type subgroups of the Pauli group, stacking with CSS code product-state ancillas, and qudit-dimension padding. The latter operation, which is generally non-Clifford, realizes the same code on larger qudits by imposing on-site stabilizer constraints that select the original local Hilbert spaces. This result reduces the classification of CSS codes to a simpler problem of classifying certain algebraic objects. In particular, equivalent X-sector fusion theories imply stable physical circuit equivalence. Moreover, every prescribed derived isomorphism between X-sector fusion complexes is realized by a sequence of CSS equivalence moves. This realization is constructive, and produces a Clifford circuit, when the derived isomorphism is represented by an explicit homotopy equivalence. We illustrate our general results with two applications, namely the decomposition, after suitable coarse-graining, of fully mobile Lagrangian CSS codes of arbitrary qudit dimension into stacks of higher-form toric codes, and proofs that the four-planar X-cube and four-color cube models are foliated renormalization-group fixed points, together with circuit decompositions of the four-color cube model into stacks of simpler models. Finally, we elaborate on the perspective of CSS codes as untwisted generalized gauge theories, making this precise within the framework of braided fusion complexes.",
+      "authors": [
+        "Evan Wickenden",
+        "Noah Welikson",
+        "Wilbur Shirley",
+        "Agnès Beaudry",
+        "Michael Hermele"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cond-mat.str-el",
+        "math-ph"
+      ],
+      "published": "2026-12-11T20:59:29+00:00",
+      "link": "https://arxiv.org/pdf/2612.19382v1",
+      "tags": [
+        "keyword:Logical operations",
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:Logical operations",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "complete characterization of translation-invariant CSS codes via fusion theory",
+      "llm_evidence_cn": "用融合理论完整刻画平移不变CSS码",
+      "llm_evidence": "用融合理论完整刻画平移不变CSS码",
+      "canonical_evidence": "用融合理论完整刻画平移不变CSS码",
+      "llm_tldr_en": "Translation-invariant CSS codes in any dimension and qudit alphabet are fully characterized by a fusion theory capturing excitation fusion and mobility, up to finite-depth Clifford equivalence.",
+      "llm_tldr_cn": "平移不变CSS码的等价分类与激发行为缺乏统一代数刻画。作者引入融合理论这一导出代数对象，编码Pauli X稳定子激发的融合与移动性质，并给出在有限深度Clifford电路、堆叠乘积态辅助比特与qudit维度填充下的等价概念。该刻画适用于任意空间维度与任意qudit，为CSS码的结构分类与逻辑性质分析提供完整框架。",
+      "llm_tldr": "平移不变CSS码的等价分类与激发行为缺乏统一代数刻画。作者引入融合理论这一导出代数对象，编码Pauli X稳定子激发的融合与移动性质，并给出在有限深度Clifford电路、堆叠乘积态辅助比特与qudit维度填充下的等价概念。该刻画适用于任意空间维度与任意qudit，为CSS码的结构分类与逻辑性质分析提供完整框架。",
+      "llm_title_zh": "用融合理论完整刻画平移不变CSS码",
+      "llm_motivation_cn": "平移不变CSS码缺乏统一代数工具刻画其等价类与激发行为。",
+      "llm_method_cn": "作者构造融合理论这一导出代数对象，编码X稳定子激发的融合与移动性质，并定义相应等价关系。",
+      "llm_result_cn": "证明该融合理论在任意空间维度和qudit维度下完整刻画平移不变CSS码。",
+      "llm_conclusion_cn": "该工作为CSS码的结构分类、等价判定及逻辑性质研究提供了完整的代数框架。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    }
+  ]
 }

@@ -1,0 +1,2817 @@
+Title: Quantum Tanner Codes from Cube Complexes and Quaternionic Lattices
+
+URL Source: https://arxiv.org/pdf/2612.14056v1
+
+Published Time: Thu, 10 Dec 2026 01:36:14 GMT
+
+Number of Pages: 54
+
+Markdown Content:
+QUANTUM TANNER CODES FROM CUBE COMPLEXES AND QUATERNIONIC LATTICES 
+
+NADIA S. LARSEN AND ALINA VDOVINA 
+
+Abstract. We construct binary quantum Tanner codes from quaternionic congruence quotients and directional cube complexes. Left and right multiplication by arithmetic generating sets defines four-type square complexes with strict Cartesian framings and directional Ramanujan bounds. For every positive arithmetic characteristic and every prescribed rate R ∈ (0 , 1), suitable fixed component codes give unconditional qLDPC families of rate at least R and positive relative distance, with a linear-time decoder from exact syndromes. We prove a spectral distance and decoding theorem for compatible square data with changing local coordinates, following the minimum-line-norm and mismatch arguments of Leverrier and Zémor. Strict Cartesian framings make the arithmetic construction compatible with any fixed pair of component codes. Two-sided product expansion then supplies the required robust pairs through a terminating finite selection procedure. With the local data fixed, the sparse check matrices are constructible in O(n polylog n) bit operations from the congruence data. For top-dimensional tensor checks, non-antipodal corner selectors ensure commutation in every dimension. We establish dimension and sparsity bounds, a fiber decomposition giving sharper dimension estimates, and explicit three-dimensional quaternionic families. 
+
+1. Introduction 
+
+Error-correcting codes provide a mathematical framework for recovering information after some of its coordinates have been altered. A binary linear code is a subspace of Fn 
+
+> 2
+
+, and its minimum distance is the smallest number of nonzero coordinates of a nonzero codeword. Its rate is its dimension divided by n. Gallager introduced low-density parity-check (LDPC) codes, in which the defining parity checks involve few coordinates and each coordinate participates in few checks [5]. For a family of codes, these bounds are independent of the length. Tanner’s graph description of local constraints [15] and the use of expansion in coding theory [19] connect this local description with global distance and efficient decoding. Quantum error correction asks for subspaces of ( C2)⊗n that protect information against errors on few tensor factors, called qubits. A stabiliser code is the common +1 eigenspace of commuting self-adjoint Pauli operators, its checks. The Calderbank–Shor–Steane (CSS) construction [1, 14] separates these into bit-flip and phase-change checks, specified by binary spaces SX , S Z satisfying SX ⊥ SZ . If HX , H Z are matrices with these row spaces, this condition is HX HT 
+
+> Z
+
+= 0. A code space of dimension 2 K stores K logical qubits and has rate 
+
+Date : December 6, 2026. 2020 Mathematics Subject Classification. Primary 94B05, 94B27; Secondary 05C50, 81P70. 
+
+Key words and phrases. qLDPC code, quantum Tanner code, spectral expansion, quantum decoding, higher-dimensional digraph, quaternionic lattice, cube complex.  
+
+> 1arXiv:2612.14056v1 [quant-ph] 8 Dec 2026 2LARSEN AND VDOVINA
+
+K/n . Its distance is the smallest support of an undetectable Pauli error acting nontrivially on the stored information. For a CSS code it is the minimum of the distances dX , d Z for the two Pauli types. The quantum low-density parity-check (qLDPC) condition bounds both check supports and the number of checks involving a qubit. Section 2 recalls these definitions. Asymptotically good qLDPC families, whose rates and relative distances remain bounded below by positive constants as their lengths increase, were constructed by Panteleev–Kalachev [11] and Leverrier–Zémor [8]. Linear-time decoders were subsequently obtained in [2, 9]. Quantum Tanner codes combine short tensor-product codes with square complexes. Mostad– Rosnes–Lin [10] extended this construction to labelled local views and general square complexes, including asymptotically good non-Cayley families. In this paper we develop the square construction on higher-dimensional digraphs and direc-tional cube complexes, and give an unconditional arithmetic construction from quaternionic congruence quotients, using notions introduced in [7] and [12]. The directional generating sets will act by left and right multiplication. These actions give explicit square coordinates, strict Cartesian framings, and directional Ramanujan spectra. Robust component codes then define compatible local checks throughout the arithmetic family. The general theory allows charts to change along an edge and component codes to depend on the vertex. A compatibility condition specifies their transport. We give a direct spectral version of the minimum-line-norm and mismatch arguments of Leverrier–Zémor with these coordinate changes retained. A top-dimensional construction uses corner selectors to obtain commuting checks and explicit dimension and sparsity bounds in every dimension. The square construction places one qubit on each square of a quadripartite complex, with vertex classes Vij , i, j ∈ { 0, 1}. Around a vertex, the incident squares form a Cartesian ∆ × ∆ array. Mixed two-step paths in the two directions complete uniquely to squares. Tensor products of component codes prescribe checks at one pair of opposite corner types; tensor products of their duals prescribe checks of the other Pauli type at the remaining corners. Adjacent vertices describe a shared row or column in possibly different coordinates. A compatible component datum requires the coordinate permutation to transport the relevant code to the code at the other endpoint. This makes the orthogonality argument well defined without a global labelling. Following coordinate changes around a closed transverse path gives a permutation, called holonomy . Compatibility requires the component code to be invariant under these permutations. Section 4 gives an exact holonomy criterion and constructs compatible data by transporting invariant component codes from chosen base vertices. For the distance theorem, which is the first main result of the current work, each component code and its dual has relative distance at least δ, and both pairs satisfy a product-expansion estimate with constant κ. This estimate controls cancellation between codeword rows and columns; see Definition 12.1. The geometric hypothesis is spectral. Each directional bipartite graph has degree ∆, and each diagonal graph has degree ∆ 2. The bounds below concern their biadjacency matrices on the full zero-sum subspaces of the corresponding type classes. 
+
+Theorem A (Spectral distance, decoding, and confinement) . Fix δ, κ ∈ (0 , 1] . For every sufficiently large fixed ∆, there are constants η, γ, χ > 0 with the following property. Let a QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 3
+
+quadripartite square complex have |Vij | = M , Cartesian ∆ × ∆ square neighborhoods, and unique mixed square completion. Suppose it has a compatible, uniformly two-sided (δ, κ )-robust component datum. Assume that the nontrivial singular values of every directional biadjacency matrix are at most 2√∆. The diagonal biadjacency matrices then have nontrivial singular values at most 4∆ .The square CSS code, of length n = M ∆2, has 
+
+dX , d Z ≥ ηn. 
+
+Given the exact local syndromes, a sequential decoder corrects each Pauli component of reduced weight less than γn in O(n) indexed word operations for fixed local data. For the prescribed local check matrices, 
+
+wt( HZ eT) ≥ χ min 
+
+> s∈SX
+
+wt( e + s)
+
+whenever the reduced weight on the right is less than γn ; the dual statement holds for HX .One may take 
+
+η = δ2κ2
+
+1024∆ , γ = δ2κ2
+
+218 ∆ , χ = κ
+
+∆2(κ + 2) .
+
+An explicit sufficient lower bound on ∆ is given in Section 12. 
+
+Errors differing by a stabiliser act in the same way on the code; their reduced weight is the minimum Hamming weight in the corresponding stabiliser coset. The decoder receives the exact local syndrome blocks. Its algorithm is the sequential mismatch decoder of [9]. We give the spectral reduction argument for compatible local data, including the estimates needed to transport line fields between different charts. The proof uses the expander mixing inequality on directional and diagonal graphs. With component rates rA, r B , the dimension estimate is 
+
+Kn ≥ 1 − 2rArB − 2(1 − rA)(1 − rB ).
+
+Consequently, a family satisfying Theorem A and having a positive lower bound on the displayed expression is asymptotically good. The constants and local degrees are fixed as the length grows. Quaternionic lattices supply spectral inputs for this theorem. The function-field complexes of Rungtanapirom–Stix–Vdovina [12] have commuting directional adjacency operators. At the prime levels selected below, each direction is a connected non-bipartite Ramanujan graph of degree q + 1. The opposite-corner biadjacency matrices are products of two directional operators, and hence have nontrivial singular values at most 4 q.For directional generating sets AP , B P on the finite quotient GP , form four copies of GP
+
+and give the square indexed by ( g, a, b ) the corners 
+
+g00 , (ag )01 , (gb )10 , (agb )11 .
+
+The four inverse charts in (12.24) give this square the same labels ( a, b ) at each corner. All transverse transitions are the identity, so any fixed pair of component codes gives compatible data. Each directional graph is a bipartite Cayley graph with the arithmetic Ramanujan bound, and the diagonal operators are products of the commuting left and right actions. 4 LARSEN AND VDOVINA 
+
+Proposition 12.10 realizes the complex as a free diagonal quotient of a product of two bipartite Cayley graphs. This is a quaternionic realization of the four-type Leverrier–Zémor left–right construction [8, 9]. The strict framing allows a single pair of robust component codes to be used throughout the congruence family. The resulting families have the following parameters and construction bounds. 
+
+Theorem B (Quaternionic quantum Tanner families) . Fix a prime p and R ∈ (0 , 1) . There exist a power q = pe, constants η, γ, χ > 0, a positive integer w, a nonzero polynomial 
+
+B0 ∈ Fq[t], and an integer m0 with the following property. For every even m ≥ m0 and every monic irreducible polynomial P of degree m with P ≡ 1 (mod B0), two quaternionic directional generating sets on 
+
+GP = PSL 2(Fq[t]/(P )) 
+
+give a left–right square code with 
+
+nP = ( q + 1) 2 qm(q2m − 1) gcd(2 , q m − 1) , KP ≥ Rn P , dP ≥ ηn P .
+
+Every row and column of the prescribed check matrices has weight at most w. The code has the decoder and confinement estimate of Theorem A. With the local data fixed, the sparse check matrices are constructible deterministically in O(nP polylog nP ) bit operations, from either P or its sufficiently large even degree m.
+
+The characteristic p belongs to the arithmetic field; the quantum codes in Theorem B are binary. The degree q + 1 and the local codes may depend on p and R. Their choice is made once, before the prime level varies. Lemma 12.11 makes that choice a terminating finite computation. The two component codes are chosen independently with complementary dimensions, giving the stated positive rate. After this fixed preprocessing, the construction bound applies to the complete sparse check lists and incidence tables. The principal advantage of the arithmetic construction is that the local code choice and the congruence level can be handled independently. Strict Cartesian coordinates make a fixed robust pair compatible at every level, while the arithmetic generating sets supply uniform spectral estimates. Thus one finite local selection yields an explicit infinite family with a prescribed rate, linear distance, and the same decoding guarantees throughout the family. The labels ( g, a, b ) also give direct access to the qubits and their incident checks, which supports both sparse matrix assembly and sequential decoding. The transport formulation provides a further useful feature. The spectral proof applies to vertex-dependent component codes in changing Cartesian charts, using the natural coordinate transports of the square complex. In higher dimensions, commuting directional operators express the diagonal spectra as products, making the spectral input explicit in terms of the individual directions. The second part of the paper places qubits on top-dimensional cubes. Higher-dimensional digraphs [7] encode the compatible systems of coloured squares, while the full type lift distinguishes the 2 d corner types of a d-cube. We prescribe tensor checks at selected types. Excluding antipodal pairs of opposite Pauli type ensures commutation and gives dimension and sparsity bounds in every dimension. When all selected types share one coordinate, a fiber decomposition sharpens the dimension estimate. The canonical families on T 36 and QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 5
+
+T4 × T6 × T8 have block lengths 216 N and 192 N , with dimension bounds 156 N + 2 and 154 N + 2, respectively. The contents of the paper are as follows: Sections 2–6 introduce the coding and square-complex data and prove commutation, dimension, and sparsity bounds. Section 7 develops the top-dimensional construction and its fiberwise dimension estimates; Section 8 gives the quaternionic examples. Sections 9–10 describe special cases and the directional spec-tra. Sections 11–12 prove the spectral distance and decoding results and their arithmetic applications. Sections 13–14 give the construction algorithms and their complexity. 2. Classical, Tanner, and CSS codes 
+
+Classical codes and check spaces are vector spaces over F2. If Ω is a finite set, then FΩ2
+
+denotes the vector space of functions Ω → F2. Its standard bilinear form (or inner product) is 
+
+⟨x, y ⟩ =∑︂ 
+
+> ω∈Ω
+
+x(ω)y(ω) ∈ F2,
+
+with x, y ∈ FΩ2 . The Hamming weight of x is wt( x) = |{ ω : x(ω) = 1 }| . We write |x| = wt( x). 2.1. Classical linear codes. A binary linear code of length n is a subspace C ≤ Fn 
+
+> 2
+
+. Its dimension is denoted k = dim C, and its minimum distance is 
+
+d(C) = min {| c| : 0 ̸ = c ∈ C},
+
+with the convention d({0}) = ∞. Thus C has parameters [ n, k, d (C)]. Its dual is 
+
+C⊥ = {x ∈ Fn 
+
+> 2
+
+: ⟨x, c ⟩ = 0 for every c ∈ C}.
+
+A generator matrix for C is a matrix whose row space is C. A parity-check matrix for C is a matrix H satisfying 
+
+C = Ker H = {x ∈ Fn 
+
+> 2
+
+: Hx T = 0 }.
+
+Equivalently, Row( H) = C⊥ when H has full row rank. Neither a generator matrix nor a parity-check matrix is intrinsically unique; uniqueness is obtained after fixing a canonical row-reduced form and an ordering of the coordinates. The following elementary equivalence is the classical algebra behind the CSS commutation condition. 
+
+Lemma 2.1. Let CX , C Z ≤ Fn 
+
+> 2
+
+, and let HX , H Z be full-row-rank parity-check matrices for them. The following are equivalent: 
+
+(i) C⊥ 
+
+> X
+
+⊆ CZ ;
+
+(ii) C⊥ 
+
+> Z
+
+⊆ CX ;
+
+(iii) HX HT 
+
+> Z
+
+= 0 .Proof. Taking orthogonal complements exchanges the first two inclusions. Moreover, 
+
+HX HT 
+
+> Z
+
+= 0 ⇐⇒ Row( HX ) ⊥ Row( HZ ) ⇐⇒ C⊥ 
+
+> X
+
+⊆ (C⊥ 
+
+> Z
+
+)⊥ = CZ .
+
+□6 LARSEN AND VDOVINA 
+
+2.2. Tensor-product codes. Let A and B be finite sets. We identify FA×B 
+
+> 2
+
+with the space of |A| × | B| binary matrices. For x ∈ FA×B 
+
+> 2
+
+, its a-row and b-column are 
+
+Ra(x) = ( x(a, b )) b∈B ∈ FB 
+
+> 2
+
+, Cb(x) = ( x(a, b )) a∈A ∈ FA 
+
+> 2
+
+.
+
+Definition 2.2. For codes CA ≤ FA 
+
+> 2
+
+and CB ≤ FB 
+
+> 2
+
+, their tensor-product code is 
+
+CA ⊗ CB = {x ∈ FA×B 
+
+> 2
+
+: Cb(x) ∈ CA ∀b, R a(x) ∈ CB ∀a}.
+
+Equivalently, it is the linear span of the pure tensors u ⊗ v, where ( u ⊗ v)( a, b ) = u(a)v(b), 
+
+u ∈ CA, and v ∈ CB .
+
+Lemma 2.3. Let |A| = ∆ A, |B| = ∆ B , dim CA = kA, and dim CB = kB . Then 
+
+dim( CA ⊗ CB ) = kAkB , (2.1) (CA ⊗ CB )⊥ = C⊥ 
+
+> A
+
+⊗ FB 
+
+> 2
+
++ FA 
+
+> 2
+
+⊗ C⊥ 
+
+> B
+
+. (2.2) 
+
+In particular, 
+
+C⊥ 
+
+> A
+
+⊗ C⊥ 
+
+> B
+
+⊆ (CA ⊗ CB )⊥. (2.3) 
+
+Proof. Tensor products of bases of CA and CB form a basis of CA ⊗ CB , proving (2.1). Each summand on the right-hand side of (2.2) is orthogonal to CA ⊗ CB . Their intersection is 
+
+C⊥ 
+
+> A
+
+⊗ C⊥ 
+
+> B
+
+, so the dimension of their sum is (∆ A − kA)∆ B + ∆ A(∆ B − kB ) − (∆ A − kA)(∆ B − kB )= ∆ A∆B − kAkB ,
+
+which is the dimension of ( CA ⊗ CB )⊥. This proves equality. The inclusion (2.3) follows immediately. □
+
+2.3. Classical Tanner codes. We use the standard Tanner-code terminology originating in [15]. Let G = ( W, Q ) be a finite loopless multigraph with vertex set W and edge set Q.For w ∈ W , let Q(w) be the set of edges incident to w, with parallel edges distinguished. A local code at w is a subspace Lw ≤ FQ(w)2 .
+
+Definition 2.4. The Tanner code determined by G and the local codes ( Lw)w∈W is Tan( G, (Lw)w∈W ) = {c ∈ FQ 
+
+> 2
+
+: c|Q(w) ∈ Lw for every w ∈ W }.
+
+If all neighbourhoods are identified with one coordinate set and all Lw are copies of one code L, we write Tan( G, L ). Suppose Mw ≤ FQ(w)2 is a local check space. We extend each vector in Mw by zero outside 
+
+Q(w), and let S be the span of all extended local checks. Then 
+
+S⊥ = Tan( G, (M ⊥ 
+
+> w
+
+)w∈W ). (2.4) This equality identifies the relation between a Tanner code and the rows of a global parity-check matrix. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 7
+
+2.4. CSS stabiliser codes. The CSS construction was introduced in [1, 14]. We use its stabiliser formulation, as in [6]. Let Hn = ( C2)⊗n with computational basis {| x⟩ : x ∈ Fn 
+
+> 2
+
+}. For u, v ∈ Fn 
+
+> 2
+
+, define 
+
+X(u)|x⟩ = |x + u⟩, Z(v)|x⟩ = ( −1) ⟨v,x ⟩|x⟩.
+
+Then for all u, v ∈ Fn 
+
+> 2
+
+we have 
+
+X(u)Z(v) = ( −1) ⟨u,v ⟩Z(v)X(u). (2.5) Let SX , S Z ≤ Fn 
+
+> 2
+
+satisfy SX ⊥ SZ . The associated CSS code is 
+
+Q(SX , S Z ) = {ψ ∈ H n : X(u)ψ = ψ ∀u ∈ SX , Z (v)ψ = ψ ∀v ∈ SZ }. (2.6) 
+
+Proposition 2.5. Put rX = dim SX and rZ = dim SZ . The code (2.6) has dimension 
+
+dim C Q(SX , S Z ) = 2 K , K = n − rX − rZ .
+
+Its X- and Z-distances are 
+
+dX = min {wt( x) : x ∈ S⊥ 
+
+> Z
+
+\ SX }, (2.7) 
+
+dZ = min {wt( z) : z ∈ S⊥ 
+
+> X
+
+\ SZ }, (2.8) 
+
+with the minimum of an empty set interpreted as ∞. Its distance is d = min( dX , d Z ), and its parameters are written [[ n, K, d ]] .Proof. Equation (2.5) and SX ⊥ SZ imply that all stabilisers commute. The operator 
+
+P = 2 −(rX +rZ )∑︂ 
+
+> u∈SX
+
+∑︂ v∈SZ
+
+X(u)Z(v)is the orthogonal projection onto the space defined in (2.6). Every summand X(u)Z(v)other than the identity has trace zero, so rank P = tr P = 2 n−rX −rZ .
+
+The formulae (2.7)–(2.8) are the usual normaliser-minus-stabiliser description: an X-type error commutes with all Z-checks precisely when its support vector belongs to S⊥ 
+
+> Z
+
+, and it acts trivially on the code precisely when it belongs to SX . The Z-case is symmetric. □
+
+Equivalently, choose matrices HX , H Z with row spaces SX , S Z . Then HX HT 
+
+> Z
+
+= 0, and 
+
+K = n − rank HX − rank HZ .
+
+Writing CX = Ker HX = S⊥ 
+
+> X
+
+and CZ = Ker HZ = S⊥ 
+
+> Z
+
+, one obtains 
+
+dX = min {wt( x) : x ∈ CZ \ C⊥ 
+
+> X
+
+}, dZ = min {wt( z) : z ∈ CX \ C⊥ 
+
+> Z
+
+}.
+
+A family is called asymptotically good if its block lengths tend to infinity and both K/n 
+
+and d/n are bounded away from zero. 8 LARSEN AND VDOVINA 
+
+3. Higher-dimensional digraphs and their square lifts 
+
+3.1. Higher-dimensional digraphs. We recall the finite combinatorial definition from [7] in a form adapted to the present construction. 
+
+Definition 3.1. Let k ≥ 2. A finite k-dimensional digraph is a directed graph Γ = ( V, E, o, t ), E = E1 ⊔ · · · ⊔ Ek,
+
+whose edges in Ei are said to have colour i. Let Y be the set of composable two-paths whose edges have distinct colours. The additional datum is a bijection φ : Y → Y with the following properties. Every xy ∈ Y admits a unique factorisation 
+
+φ(xy ) = y′x′, written xy ∼ y′x′, (3.1) where y′ has the colour of y, x′ has the colour of x, and the two paths have the same origin and terminus. Moreover, φ2 = id. For three pairwise distinct colours, the two ways of reversing the order of a composable three-path by three adjacent applications of φ give the same final path. Equivalently, the adjacent factorisation operators satisfy the braid relation. The last condition is the cubic compatibility condition. It is vacuous for a two-dimensional digraph. If i̸ = j, the restriction of a k-dimensional digraph to Ei ⊔ Ej is therefore a two-dimensional digraph. Fix two colours and denote their edge sets by EA and EB . For a vertex v, write E+ 
+
+> A
+
+(v)and E− 
+
+> A
+
+(v) for the sets of outgoing and incoming A-edges, and similarly for colour B.
+
+Definition 3.2. Let ∆ A, ∆B be positive integers. The two-coloured digraph is (∆ A, ∆B )-regular if, at every vertex, 
+
+|E+ 
+
+> A
+
+(v)| = |E− 
+
+> A
+
+(v)| = ∆ A, |E+ 
+
+> B
+
+(v)| = |E− 
+
+> B
+
+(v)| = ∆ B .
+
+A factorisation square is a relation 
+
+ab ∼ b′a′ (3.2) with a, a ′ ∈ EA and b, b ′ ∈ EB . It has four corners 
+
+v = o(a) = o(b′), u = t(a) = o(b),w = t(b′) = o(a′), z = t(b) = t(a′).
+
+The digraph is right rigid if, for every v, the map sending the square (3.2) with bottom-left corner v to ( a, b ′) is a bijection onto E+ 
+
+> A
+
+(v) × E+ 
+
+> B
+
+(v). It is left rigid if, for every z, the map sending a square with top-right corner z to ( a′, b ) is a bijection onto E− 
+
+> A
+
+(z) × E− 
+
+> B
+
+(z). Thus rigidity says that every bottom-left, respectively top-right, corner made from two colours is completed by a unique factorisation square. The higher-dimensional digraphs obtained from cube complexes in [7] are left and right rigid. 3.2. The quadripartite square lift. Let Γ be a finite (∆ A, ∆B )-regular, left and right rigid two-coloured digraph as in Definition 3.2, with nonempty vertex set V . We now separate the four roles that a base vertex can play in a square. The following construction was motivated by [8] and [9]. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 9
+
+Construction 3.3 (Quadripartite square lift) . Take four copies 
+
+V00 = V × { 00 }, V01 = V × { 01 },V10 = V × { 10 }, V11 = V × { 11 }.
+
+For each factorisation square q = ( ab ∼ b′a′) with corners ( v, u, w, z ), attach a combinatorial square 
+
+v00 u01 
+
+w10 z11 
+
+ab′
+
+a′
+
+b
+
+(3.3) Let Q be the set of these squares. The associated diagonal graphs are determined by 
+
+G0 := ( V00 ⊔ V11 , Q ), G1 := ( V01 ⊔ V10 , Q ),
+
+where q is an edge from v00 to z11 in G0 and from u01 to w10 in G1.Multiple edges are allowed in the diagonal graphs. This causes no difficulty for Tanner codes because the qubits are indexed by the square set Q, not merely by pairs of endpoints. 
+
+Proposition 3.4 (Local Cartesian neighbourhoods) . For the square lift of Construction 3.3 and each lifted vertex x, the incident square set Q(x) has a natural Cartesian description 
+
+x Ax Bx Q(x) −→ Ax × Bx
+
+v00 E+ 
+
+> A
+
+(v) E+ 
+
+> B
+
+(v) q ↦ −→ (a, b ′)
+
+u01 E− 
+
+> A
+
+(u) E+ 
+
+> B
+
+(u) q ↦ −→ (a, b )
+
+w10 E+ 
+
+> A
+
+(w) E− 
+
+> B
+
+(w) q ↦ −→ (a′, b ′)
+
+z11 E− 
+
+> A
+
+(z) E− 
+
+> B
+
+(z) q ↦ −→ (a′, b ).
+
+(3.4) 
+
+Each map in (3.4) is a bijection. Consequently G0 and G1 are ∆A∆B -regular and 
+
+|Q| = |V |∆A∆B . (3.5) 
+
+Proof. For V00 and V11 , the assertions are precisely right and left rigidity. At u01 , every pair consisting of an incoming A-edge a and an outgoing B-edge b is a composable path ab and hence belongs to a unique factorisation square. The argument at w10 is the same for the path b′a′. Thus all four maps are bijective. Every square has exactly one vertex in each of the four parts, so every vertex of either diagonal graph has degree ∆ A∆B . Counting squares at the vertices of V00 gives (3.5). □
+
+Remark 3.5 . The four-copy lift records the four corner positions of each square while retaining the base vertex coordinates. Its Cartesian charts are therefore determined directly by the factorisation data. 3.3. Lines and transition permutations. The square lift of Construction 3.3 has two copies of every base A-edge and two copies of every base B-edge. An A-side joins V00 to V01 
+
+or V10 to V11 ; a B-side joins V00 to V10 or V01 to V11 .Let e be a lifted side with endpoints x and y. The set of squares containing e is denoted 
+
+Q(e). In the Cartesian chart at either endpoint, Q(e) is a coordinate line. More precisely: 
+
+• if e is an A-side, the A-coordinate is fixed and the B-coordinate varies; 10 LARSEN AND VDOVINA 
+
+• if e is a B-side, the B-coordinate is fixed and the A-coordinate varies. Since the same squares form the line at both endpoints, the two charts induce bijections 
+
+τ Be : Bx −→ By (e an A-side) , τ Ae : Ax −→ Ay (e a B-side) . (3.6) We refer to these maps as the local coordinate transitions . Their compositions along transverse paths describe transport between the Cartesian charts; closed paths give the holonomy permutations studied in Section 4. 4. Compatible component codes 
+
+Throughout this section, let Γ be a finite two-dimensional digraph with colours A, B in the sense of Definition 3.1, with nonempty vertex set V . Assume that ∆ A, ∆B are positive integers and that Γ is (∆ A, ∆B )-regular and left and right rigid as in Definition 3.2. We use its quadripartite square lift from Construction 3.3, with square set Q and vertex parts 
+
+V00 , V 01 , V 10 , V 11 . For every lifted vertex x, Proposition 3.4 gives the Cartesian chart 
+
+Q(x) ∼= Ax × Bx, |Ax| = ∆ A, |Bx| = ∆ B .
+
+The coordinate sets are those of (3.4). For a lifted side e with endpoints x, y , we use the transition bijections τ Ae , τ Be of (3.6), defined by identifying the two descriptions of the line 
+
+Q(e) in Section 3.3. For finite sets S, T and a bijection τ : S → T , let 
+
+Pτ : FS 
+
+> 2
+
+−→ FT 
+
+> 2
+
+, (Pτ f )( t) = f (τ −1(t)) be the induced change of coordinates. Its inverse is the pullback τ ∗ : FT 
+
+> 2
+
+→ FS 
+
+> 2
+
+, given by 
+
+τ ∗g = g ◦ τ . The map Pτ preserves the standard inner product. Thus, for every code 
+
+C ≤ FS 
+
+> 2
+
+,
+
+Pτ (C⊥) = ( Pτ C)⊥.
+
+Definition 4.1 (Compatible code datum) . Let Γ and its square lift satisfy the assumptions above. A compatible component-code datum consists of codes 
+
+Ax ≤ FAx 
+
+> 2
+
+, Bx ≤ FBx 
+
+> 2
+
+(x ∈ V00 ⊔ V01 ⊔ V10 ⊔ V11 )with the following properties: (a) The dimensions dim Ax and dim Bx are independent of x; denote their common values by kA and kB , respectively. (b) For every lifted A-side e with endpoints x, y ,
+
+Pτ Be (Bx) = By.
+
+(c) For every lifted B-side e with endpoints x, y ,
+
+Pτ Ae (Ax) = Ay.
+
+Regularity fixes the two component lengths ∆ A, ∆B ; condition (a) requires uniform dimensions as well. In particular, 0 ≤ kA ≤ ∆A and 0 ≤ kB ≤ ∆B . Only the component code in the varying direction is transported across a side. This is the compatibility needed by the row and column orthogonality argument in the next section. Reversing the direction in which a side is traversed replaces its transition by the inverse, so the conditions do not depend on that choice. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 11 
+
+Definition 4.2 (Framing) . Let Γ and its square lift satisfy the assumptions of this section. A global Cartesian framing consists of finite sets A, B , with |A| = ∆ A and |B| = ∆ B , and bijections 
+
+λAx : Ax −→ A, λBx : Bx −→ B (x ∈ V00 ⊔ V01 ⊔ V10 ⊔ V11 ).
+
+For a lifted side e with endpoints x, y , the induced permutation of the varying labels is 
+
+πBe = λBy ◦ τ Be ◦ (λBx )−1 if e is an A-side ,πAe = λAy ◦ τ Ae ◦ (λAx )−1 if e is a B-side .
+
+The framing is strict if every such permutation is the identity. For a code C ≤ FS 
+
+> 2
+
+, its group of coordinate automorphisms is Aut( C) = {π ∈ Sym( S) : Pπ(C) = C},
+
+where Sym( S) is the group of permutations of S. Fixed codes CA ≤ FA 
+
+> 2
+
+and CB ≤ FB 
+
+> 2
+
+are said to be framing compatible if πBe ∈ Aut( CB ) for every lifted A-side and πAe ∈ Aut( CA)for every lifted B-side. For every lifted vertex x, their pullbacks are the component codes 
+
+Ax = ( λAx )∗CA = {f ◦ λAx : f ∈ CA},
+
+Bx = ( λBx )∗CB = {g ◦ λBx : g ∈ CB }.
+
+For framing-compatible codes, these pullbacks form a compatible datum in the sense of Definition 4.1. Their dimensions are kA = dim CA and kB = dim CB . If e is an A-side, then the definition of πBe gives 
+
+Pτ Be(︁ (λBx )∗CB)︁ = ( λBy )∗PπBe (CB ) = ( λBy )∗CB .
+
+The same calculation with A in place of B proves compatibility across every B-side. Thus a strict framing permits arbitrary choices of CA, C B . More generally, framing-compatible codes give compatible data through the same pullback construction. 4.1. Transverse holonomy and compatible codes. Compatibility can be described intrinsically by the permutations obtained from closed paths in one direction. Let H be a connected component of the graph formed by the lifted B-sides. For a path p = e1 · · · er
+
+from x to y in H, by composing the transverse transitions one obtains 
+
+τ Ap = τ Aer ◦ · · · ◦ τ Ae1 : Ax −→ Ay.
+
+For a reversed edge we use the inverse transition. At a root x we set Hol A(H, x ) = {τ Ap : p is a closed path in H based at x} ≤ Sym( Ax).
+
+Define Hol B (H′, y ) in the same way for components H′ of the graph formed by the lifted 
+
+A-sides. Changing a root conjugates the corresponding holonomy group by a path transition. 
+
+Proposition 4.3 (Holonomy criterion) . Fix a component H of the B-side graph and a root 
+
+x. Then compatible assignments of A-component codes on H are in bijection with the binary subspaces C ≤ FAx 
+
+> 2
+
+satisfying 
+
+Ph(C) = C for all h ∈ Hol A(H, x ).
+
+The assignment associated to C is Ay = Pτ Ap (C) whenever p : x −→ y is a path from x to y.12 LARSEN AND VDOVINA 
+
+The analogous statement holds for B-component codes on components of the A-side graph. Consequently, a compatible datum is obtained by choosing such invariant codes on all transverse components, with the uniform dimensions required in Definition 4.1. Proof. For a compatible assignment, successive applications of the compatibility condition along a path give Ay = Pτ Ap (Ax). For a closed path this implies invariance of Ax under its transition. Conversely, suppose that C is invariant under the holonomy group. Two paths from x to y differ, after reversing one of them, by a closed path based at x. Their transports therefore give the same code at y. Appending a single edge to a path proves compatibility across that edge. The two constructions are inverse to each other. The argument with the directions interchanged is identical. □
+
+The proposition constructs compatible data by choosing invariant codes at roots and transporting them through the transverse components. For the spectral distance and decoding theorem, choose these codes with uniform two-sided distance and product-expansion bounds at every local Cartesian chart. 
+
+Corollary 4.4 (Criterion for strict framing) . A strict Cartesian framing exists if and only if all the groups Hol A(H, x ) and Hol B (H′, y ) are trivial. Proof. Under a strict framing, the labels of a transported coordinate do not change along any path, so every closed-path transition is the identity. Conversely, choose labels at one root of every transverse component and transport them along paths. Trivial holonomy makes the resulting labels independent of the path. This can be done separately for the two coordinate families. □
+
+More generally, Proposition 4.3 permits nontrivial holonomy when it acts by coordinate automorphisms of the chosen component code. A strict framing gives compatible data for every fixed pair of component codes. 4.2. Canonical compatible data. The following standard codes give a canonical datum without choosing a framing. 
+
+Definition 4.5 (Repetition and even-parity codes) . For a finite nonempty set S, the 
+
+repetition code and the even-parity code are Rep( S) = ⟨1S ⟩, Even( S) = {f ∈ FS 
+
+> 2
+
+:∑︁ s∈S f (s) = 0 }.
+
+Here 1S is the constant function with value 1. The repetition code consists of the two constant vectors, and the even-parity code consists of the vectors of even Hamming weight. These codes have dimensions 1 and |S| − 1, respectively, and satisfy Rep( S)⊥ = Even( S), Even( S)⊥ = Rep( S).
+
+Both are invariant under every permutation of S.
+
+Lemma 4.6 (Canonical compatible datum) . Let Γ be a finite (∆ A, ∆B )-regular, left and right rigid two-dimensional digraph with nonempty vertex set and ∆A, ∆B > 0. For every vertex x ∈ V00 ⊔ V01 ⊔ V10 ⊔ V11 of its quadripartite square lift, the assignments 
+
+Ax = Rep( Ax), Bx = Even( Bx)QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 13 
+
+form a compatible component-code datum with kA = 1 and kB = ∆ B − 1. The assignments 
+
+Ax = Even( Ax) and Bx = Rep( Bx) for every such x also form a compatible datum, with 
+
+kA = ∆ A − 1 and kB = 1 .Proof. For any bijection τ : S → T of finite nonempty sets, 
+
+Pτ 1S = 1T ,∑︂ 
+
+> t∈T
+
+(Pτ f )( t) = ∑︂ 
+
+> t∈T
+
+f (τ −1(t)) = ∑︂ 
+
+> s∈S
+
+f (s).
+
+Consequently 
+
+Pτ Rep( S) = Rep( T ), Pτ Even( S) = Even( T ).
+
+For a lifted A-side e with endpoints x, y , this gives 
+
+Pτ Be (Bx) = Pτ Be Even( Bx) = Even( By) = By.
+
+For a lifted B-side it gives 
+
+Pτ Ae (Ax) = Pτ Ae Rep( Ax) = Rep( Ay) = Ay.
+
+The dimensions are uniformly 1 and ∆ B − 1 because |Ax| = ∆ A and |Bx| = ∆ B at every lifted vertex. This verifies all three conditions of Definition 4.1. Interchanging repetition and even-parity in the same formulas proves the second assertion and its stated dimensions. □
+
+5. The quantum code 
+
+Let Γ be a finite (∆ A, ∆B )-regular left/right-rigid two-coloured HD-digraph, with colours 
+
+A and B, nonempty vertex set, and ∆ A, ∆B ≥ 1. Take its quadripartite square lift from Construction 3.3, and retain the square set Q, the four vertex classes Vij , and the local Cartesian charts of Proposition 3.4. Fix a compatible component-code datum ( Ax, Bx)x as in Definition 4.1 of Section 4. Each square will carry one qubit. Group the vertices according to the two diagonals of a square: 
+
+V0 = V00 ⊔ V11 , V1 = V01 ⊔ V10 .
+
+Thus G0 = ( V0, Q ) and G1 = ( V1, Q ) are the two diagonal graphs, with the same edge set 
+
+Q. For x ∈ V0, we use the chart (3.4) to define the local X-check space 
+
+LX (x) := Ax ⊗ B x ≤ FQ(x)2 . (5.1) For y ∈ V1, we define the local Z-check space 
+
+LZ (y) := A⊥ 
+
+> y
+
+⊗ B ⊥ 
+
+> y
+
+≤ FQ(y)2 . (5.2) For every lifted vertex v, let ιv : FQ(v)2 → FQ 
+
+> 2
+
+extend a vector by zero outside Q(v). The global check spaces are 
+
+SX =∑︂ 
+
+> x∈V0
+
+ιxLX (x), SZ =∑︂ 
+
+> y∈V1
+
+ιyLZ (y). (5.3) 
+
+Theorem 5.1 (CSS orthogonality) . For every compatible component-code datum on the square lift described above, 
+
+SX ⊥ SZ .
+
+Consequently the spaces in (5.3) define a binary CSS code on the qubit set Q.14 LARSEN AND VDOVINA 
+
+Proof. It is enough to prove that σ = ιxu and ζ = ιyv are orthogonal whenever x ∈ V0,
+
+y ∈ V1, u ∈ LX (x), and v ∈ LZ (y), since these extended local checks span SX and SZ .If Q(x) ∩ Q(y) = ∅, their supports are disjoint and the inner product is zero. Otherwise, 
+
+x and y occupy adjacent corners of each common square. Let E(x, y ) denote the set of lifted sides joining them. Each common square contains exactly one such side, so 
+
+Q(x) ∩ Q(y) = ⨆︂ 
+
+> e∈E(x,y )
+
+Q(e), ⟨σ, ζ ⟩ =∑︂ 
+
+> e∈E(x,y )
+
+∑︂ q∈Q(e)
+
+σ(q)ζ(q).
+
+This disjoint union also accounts for multiple lifted sides between the same two vertices. We prove that each inner sum vanishes. Suppose first that e is an A-side. Its A-coordinate is fixed in both endpoint charts. Let 
+
+uxe ∈ FBx 
+
+> 2
+
+and vye ∈ FBy 
+
+> 2
+
+be the two coordinate descriptions of the restrictions of u and v to 
+
+Q(e). The row characterisation of tensor-product codes gives 
+
+uxe ∈ B x, vye ∈ B ⊥ 
+
+> y
+
+.
+
+Take the transition τ Be : Bx → By from the chart at x to the chart at y, using the inverse transition if necessary. Compatibility gives Pτ Be (Bx) = By. Expressing both restrictions in the coordinates at y therefore yields ∑︂ 
+
+> q∈Q(e)
+
+σ(q)ζ(q) = ⟨︁ Pτ Be uxe , v ye⟩︁ = 0 .
+
+If e is a B-side, its B-coordinate is fixed. The column restrictions now satisfy 
+
+uxe ∈ A x, vye ∈ A ⊥ 
+
+> y
+
+,
+
+where uxe and vye are written in Ax- and Ay-coordinates. With the transition oriented from 
+
+x to y, compatibility gives 
+
+Pτ Ae (Ax) = Ay,∑︂ 
+
+> q∈Q(e)
+
+σ(q)ζ(q) = ⟨︁ Pτ Ae uxe , v ye⟩︁ = 0 .
+
+Summing over all common lines proves ⟨σ, ζ ⟩ = 0. □
+
+Definition 5.2. The quantum Tanner code of the HD-digraph datum is 
+
+Q(Γ; A, B) = Q(SX , S Z ),
+
+with SX , S Z defined by (5.3). Choosing bases of the local spaces and extending their vectors by zero gives check matrices HX , H Z with row spaces SX , S Z . By Theorem 5.1, they satisfy 
+
+HX HT 
+
+> Z
+
+= 0. The two classical codes entering this CSS construction are themselves Tanner codes on the diagonal graphs. 
+
+Proposition 5.3 (Constituent Tanner codes) . Let 
+
+CX = S⊥ 
+
+> X
+
+= Ker HX , CZ = S⊥ 
+
+> Z
+
+= Ker HZ .
+
+Then 
+
+CX = Tan (︁ G0, (LX (x)⊥)x∈V0)︁ , (5.4) 
+
+CZ = Tan (︁ G1, (LZ (y)⊥)y∈V1)︁ . (5.5) QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 15 
+
+Equivalently, their local codes are 
+
+(Ax ⊗ B x)⊥ and (A⊥ 
+
+> y
+
+⊗ B ⊥ 
+
+> y
+
+)⊥,
+
+respectively. Proof. Restriction and extension by zero are adjoint for the standard binary inner products: more precisely, for v a lifted vertex, c ∈ FQ 
+
+> 2
+
+and w ∈ FQ(v)2 , we have 
+
+⟨c, ι vw⟩ =∑︂ 
+
+> q∈Q(v)
+
+c(q)w(q) = ⟨︁ c|Q(v), w ⟩︁ .
+
+Since SX is the span of the extended local X-checks, 
+
+c ∈ CX ⇐⇒ ⟨ c, ι xu⟩ = 0 for every x ∈ V0 and u ∈ LX (x)
+
+⇐⇒ c|Q(x) ∈ LX (x)⊥ for every x ∈ V0
+
+⇐⇒ c ∈ Tan (︁ G0, (LX (x)⊥)x∈V0)︁ .
+
+The final equivalence is the definition of a Tanner code: the edges incident to x in G0 are precisely the squares in Q(x). For the local Z-checks, the same adjoint identity gives 
+
+c ∈ CZ ⇐⇒ ⟨ c, ι yv⟩ = 0 for every y ∈ V1 and v ∈ LZ (y)
+
+⇐⇒ c|Q(y) ∈ LZ (y)⊥ for every y ∈ V1
+
+⇐⇒ c ∈ Tan (︁ G1, (LZ (y)⊥)y∈V1)︁ .
+
+Here the incident edges in G1 are again indexed by Q(y). The equalities with the kernels of 
+
+HX , H Z follow because their rows span SX , S Z , respectively. Finally, (5.1) and (5.2) identify the two local codes displayed in the proposition. □
+
+Remark 5.4 . The local inclusion 
+
+A⊥ 
+
+> y
+
+⊗ B ⊥ 
+
+> y
+
+⊆ (Ay ⊗ B y)⊥
+
+from Lemma 2.3, specifically (2.3), combines with compatibility to give global CSS orthogo-nality. The coordinate transitions identify the row or column restrictions of checks based at adjacent vertices, as in Definition 4.1 and the proof of Theorem 5.1. 6. Dimension, rate, and the qLDPC property 
+
+Throughout this section, let Γ be a finite (∆ A, ∆B )-regular left/right-rigid two-coloured digraph with nonempty vertex set V and ∆ A, ∆B ≥ 1. Let Q be the square set of Construction 3.3, and fix a compatible component-code datum as in Definition 4.1, with common dimensions kA and kB . We consider the quantum code of Definition 5.2 and the check spaces SX , S Z in (5.3). Put 
+
+N = |V |, D = ∆ A∆B , n = |Q| = N D, 
+
+where the last equality is (3.5). Each of the four type classes has N vertices, so |V0| = |V1| =2N .16 LARSEN AND VDOVINA 
+
+Theorem 6.1 (Dimension and rate) . Under the preceding assumptions, the quantum code 
+
+Q(Γ; A, B) encodes K logical qubits, where 
+
+K ≥ N D − 2N(︁ kAkB + (∆ A − kA)(∆ B − kB ))︁ . (6.1) 
+
+With rA = kA/∆A and rB = kB /∆B ,
+
+Kn ≥ 1 − 2rArB − 2(1 − rA)(1 − rB ). (6.2) 
+
+In particular, if rA = ρ and rB = 1 − ρ, then 
+
+Kn ≥ (1 − 2ρ)2. (6.3) 
+
+Proof. Lemma 2.3 gives dim LX (x) = kAkB for every x ∈ V0. Extension by zero is injective, and the dimension of a sum of subspaces is at most the sum of their dimensions. Thus dim SX ≤∑︂ 
+
+> x∈V0
+
+dim LX (x) = 2 N k AkB .
+
+Similarly, for every y ∈ V1, dim A⊥ 
+
+> y
+
+= ∆ A − kA and dim B⊥ 
+
+> y
+
+= ∆ B − kB , so dim SZ ≤∑︂ 
+
+> y∈V1
+
+dim LZ (y) = 2 N (∆ A − kA)(∆ B − kB ).
+
+By Proposition 2.5, K = n − dim SX − dim SZ . Substituting the two bounds and n = N D 
+
+proves (6.1). Dividing by N D gives (6.2), and substituting rB = 1 − rA gives (6.3). □
+
+The bound counts all displayed local checks and may be strict because checks based at different vertices can be linearly dependent. 
+
+Definition 6.2. A family of CSS codes is qLDPC if it admits check matrices HX , H Z whose row weights and column weights are bounded by constants independent of the block length. We note that the row and column weights may vary within these uniform bounds. 
+
+Theorem 6.3 (qLDPC bounds) . Let Γ and its compatible component-code datum satisfy the assumptions of this section. At each x ∈ V0, choose bases of Ax and Bx, and at each 
+
+y ∈ V1, choose bases of A⊥ 
+
+> y
+
+and B⊥ 
+
+> y
+
+. Form HX and HZ by extending the resulting local elementary-tensor basis vectors by zero to Q, as in Definition 5.2. Then every row has weight at most D, and every qubit occurs in at most 
+
+2kAkB X-checks , 2(∆ A − kA)(∆ B − kB ) Z-checks . (6.4) 
+
+Consequently, any family of these codes with fixed ∆A, ∆B and block length tending to infinity is qLDPC. Proof. Every displayed check is supported on one set Q(x), which has D = ∆ A∆B elements by Proposition 3.4. Hence every row has weight at most D. A square q ∈ Q has exactly two corners in V0 and two in V1. At each V0 corner there are kAkB displayed tensor-basis checks; all other local X-checks vanish on q. Thus the column of HX indexed by q has weight at most 2 kAkB . The same argument gives the stated bound for HZ , using (∆ A − kA)(∆ B − kB )dual tensor-basis checks at each V1 corner. These are bounds on the prescribed matrices, even if checks based at different vertices are linearly dependent. Since 0 ≤ kA ≤ ∆A and QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 17 
+
+0 ≤ kB ≤ ∆B , fixed directional degrees bound all row and column weights independently of 
+
+n. □
+
+The canonical datum of Lemma 4.6 yields a particularly simple unconditional rate statement. 
+
+Corollary 6.4 (Canonical positive-rate family) . For the square lift of Γ as above, take, at every lifted vertex x,
+
+Ax = Rep( Ax), Bx = Even( Bx).
+
+Then Kn ≥ 1 − 2∆A
+
+− 2∆B
+
++ 4∆A∆B
+
+=(︃ 1 − 2∆A)︃(︃ 1 − 2∆B)︃ . (6.5) 
+
+Thus every infinite family of regular left/right-rigid two-coloured HD-digraphs with fixed 
+
+∆A, ∆B > 2 and |V | → ∞ gives a positive-rate qLDPC family. Proof. Lemma 4.6 gives compatibility and the dimensions kA = 1 and kB = ∆ B − 1. Substituting these into (6.1) and dividing by n = N ∆A∆B gives (6.5). Its right-hand side is positive when both directional degrees exceed two. The qLDPC statement follows from Theorem 6.3. □
+
+7. Top-dimensional quantum codes on cubical products 
+
+The square construction has a direct extension to all dimensions once the four corner classes of a square are replaced by the 2 d corner types of a d-cube. We formulate the construction intrinsically for cube complexes covered by products of trees. This is the form needed for the quaternionic examples. Throughout this section d ≥ 2. 7.1. Directional product cube complexes and the full type lift. Let [ d] = {1, . . . , d },and let ei denote the ith standard vector of Fd
+
+> 2
+
+.
+
+Definition 7.1 (Directional product cube complex) . A directional product cube complex of dimension d is a finite pure cube complex X together with a direction in [ d] assigned to every edge. On each cube, the labeling is constant on parallel edges and assigns distinct labels to the different coordinate directions. The following local product condition is also required. For every vertex v, let Ai(v) be the set of germs at v of edges in direction i. For every subset J ⊆ [d] and every choice of one germ aj ∈ Aj (v) for each j ∈ J, there is a unique germ at v of a |J|-cube whose edge germs in the directions of J are the prescribed germs. Here a cube germ remembers the chosen corner mapping to v; this convention is essential for one-vertex quotients, where distinct corners of a cell may have the same image. The complex is (∆ 1, . . . , ∆d)-regular if 
+
+|Ai(v)| = ∆ i (v ∈ X0, i ∈ [d]) .
+
+The local product condition says that the link of each vertex is the simplicial join of the 
+
+d discrete sets Ai(v). Every quotient of 
+
+T∆1 × · · · × T∆d
+
+by a group acting freely on cells and preserving the tree factors has this structure. Here 
+
+T∆ denotes the ∆-regular tree. The corresponding cube-group formalism for groups acting 18 LARSEN AND VDOVINA 
+
+simply transitively on products of trees was first introduced by Vdovina in [13], in connection with Drinfeld–Manin solutions of the Yang–Baxter equation. A directional complex need not possess a globally consistent type on its vertices. The following standard cover makes the type visible. 
+
+Construction 7.2 (Full type lift) . For every v ∈ X0 and ϵ ∈ Fd
+
+> 2
+
+, introduce a vertex 
+
+vϵ. For an oriented edge a : v → w of direction i and every ϵ, introduce an oriented lift 
+
+aϵ : vϵ → wϵ+ei , with the lift of the reverse orientation identified with a−1 
+
+> ϵ
+
+. The boundary of each cube of X lifts uniquely after one of its vertices has been lifted, and we attach the corresponding lifted cube. The resulting cubical cover is denoted 
+
+π :ˆ︁ X −→ X. 
+
+It has a type map type : ˆ︁ X0 −→ Fd
+
+> 2
+
+, type( vϵ) = ϵ. 
+
+In the cubical-set terminology of [12, Secs. 5.1–5.2], let □d denote the standard d-cube and let ∆d = ( {± 1}d)\□d
+
+be the quotient that remembers directions but forgets vertex types. The direction map 
+
+X → ∆d identifies the cover above with the type-trivialising pullback ˆ︁ 
+
+X = X ×∆d □d.
+
+The lift can be disconnected; connectedness is not needed for the code. It has exactly |X0|
+
+vertices of each type. Further let Ωd(X) = Top d(ˆ︁ X)be the set of geometric top-dimensional cubes of the type lift. For x ∈ˆ︁ X0, let Ω d(x) be the set of top cubes containing x.
+
+Proposition 7.3 (Local boxes) . Let X be (∆ 1, . . . , ∆d)-regular and put 
+
+N = |X0|, D =
+
+> d∏︂
+> i=1
+
+∆i.
+
+For every x ∈ˆ︁ X0, the map 
+
+κx : Ω d(x) −→ 
+
+> d∏︂
+> i=1
+
+Ai(x), q ↦ −→ (the i-edge germ of q at x)di=1 , (7.1) 
+
+is a bijection. Moreover, 
+
+|Ωd(X)| = N D. (7.2) 
+
+Proof. The bijectivity of (7.1) is the local product condition with J = [ d]. Fix a type ϵ.There are N vertices of type ϵ, every such vertex lies in D top cubes, and every top cube has exactly one vertex of type ϵ. Counting incidences with vertices of this one type proves (7.2). □
+
+The directional spectral condition used below is the cubical analogue of the Ramanujan bound for regular graphs. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 19 
+
+Definition 7.4 (Cubical Ramanujan) . Let X be a finite (∆ 1, . . . , ∆d)-regular directional product cube complex, and let Ai(X) be its adjacency operator in direction i, acting on complex-valued functions on X0 and counting edges with multiplicity. The complex X is 
+
+cubical Ramanujan if, for every i, each eigenvalue λ of Ai(X) satisfies either 
+
+λ = ±∆i
+
+(the trivial directional eigenvalues, when present) or 
+
+|λ| ≤ 2√︁ ∆i − 1.
+
+This is [12, Def. 6.6] with ∆ i = qi + 1. The type lift does not change the absolute directional spectrum. 
+
+Proposition 7.5 (Directional spectra of the type lift) . Let Ai(X) be the adjacency operator in direction i on FX0 
+
+> 2
+
+, or on CX0 when discussing spectra. Let Ri be the permutation operator on functions on Fd 
+
+> 2
+
+induced by ϵ ↦ → ϵ + ei. Under the vertex identification ˆ︁ X0 = X0 × Fd
+
+> 2
+
+,
+
+Ai(ˆ︁ X) = Ai(X) ⊗ Ri. (7.3) 
+
+Consequently the eigenvalues of Ai(ˆ︁ X) are the eigenvalues of Ai(X) and their negatives, with the appropriate multiplicities. In particular, a cubical Ramanujan complex has a cubical Ramanujan full type lift. Proof. An edge in direction i changes the base vertex according to Ai(X) and flips exactly the ith type bit. This is precisely (7.3). Since R2 
+
+> i
+
+= 1, its eigenvalues are ±1, and the spectral assertion follows. □
+
+7.2. Transition maps and compatible component codes. The Cartesian coordinates in (7.1) need not have globally fixed labels. Let e be a lifted edge of direction h with endpoints x, y , and let i̸ = h. Every i-edge germ at x spans with e a unique square. The opposite i-edge germ of this square at y defines a bijection 
+
+τ ie : Ai(x) −→ Ai(y). (7.4) The inverse is obtained from the same square viewed from y. More generally, a face f in a set 
+
+S of directions transports every missing coordinate i / ∈ S between its opposite vertices. The cube compatibility makes this transport independent of the order in which the directions of 
+
+S are crossed. 
+
+Definition 7.6 (Compatible cubical component codes) .
+
+A compatible component-code datum on ˆ︁ X consists of binary codes 
+
+Ci,x ≤ FAi(x)2 (x ∈ˆ︁ X0, i ∈ [d]) and integers k1, . . . , k d such that dim Ci,x = ki
+
+for all x, and such that, whenever e is an edge of direction h from x to y and i̸ = h,
+
+Pτ ie (Ci,x ) = Ci,y . (7.5) No transport condition in the direction of e itself is required. In the orthogonality argument, codes are transported only in directions transverse to a face. 20 LARSEN AND VDOVINA 
+
+Lemma 7.7 (Permutation-invariant datum) . Choose, independently for every i ∈ [d], either 
+
+Ci,x = Rep( Ai(x)) for all x, or Ci,x = Even( Ai(x)) for all x. 
+
+Then (7.5) holds for every transition system. Proof. Both repetition and even-weight codes are invariant under all coordinate permutations. 
+
+□
+
+7.3. Corner selectors and CSS orthogonality. For ϵ ∈ Fd
+
+> 2
+
+, write ¯ϵ = ϵ + 1
+
+for its antipodal type, where 1 = (1 , . . . , 1). 
+
+Definition 7.8 (Admissible corner selector) . A pair ( TX , TZ ) of subsets of Fd 
+
+> 2
+
+is an admissible corner selector if 
+
+TX ∩ T Z = ∅, TX = {¯ϵ : ϵ ∈ T X }. (7.6) Thus no selected X-type is antipodal to a selected Z-type. The two selector sets themselves are allowed to intersect. We now put one physical qubit on every element of Ω d(X). Via the chart κx, define at a selected vertex x the local spaces 
+
+LX (x) = 
+
+> d
+
+⨂︂ 
+
+> i=1
+
+Ci,x ≤ FΩd(x)2(︁ type( x) ∈ T X)︁ , (7.7) 
+
+LZ (x) = 
+
+> d
+
+⨂︂ 
+
+> i=1
+
+C⊥ 
+
+> i,x
+
+≤ FΩd(x)2(︁ type( x) ∈ T Z)︁ . (7.8) Let ȷx extend a vector by zero from Ω d(x) to Ω d(X), and set 
+
+S(d) 
+
+> X
+
+=∑︂ 
+
+> type( x)∈T X
+
+ȷxLX (x), S(d) 
+
+> Z
+
+=∑︂ 
+
+> type( z)∈T Z
+
+ȷz LZ (z). (7.9) 
+
+Theorem 7.9 (Top-dimensional CSS orthogonality) . For every compatible cubical compo-nent-code datum and every admissible corner selector, 
+
+S(d) 
+
+> X
+
+⊥ S(d) 
+
+> Z
+
+.
+
+Hence (7.9) defines a binary CSS code on the top cubes of ˆ︁ X.Proof. It is enough to pair a local X-check based at x with a local Z-check based at z. Put 
+
+ϵ = type( x), η = type( z), S = {i : ϵi̸ = ηi}, J = [ d] \ S. 
+
+If no top cube contains both vertices, the inner product is zero. Otherwise the common top cubes split into disjoint classes indexed by the faces f in the directions S having x and z
+
+as opposite vertices. Fix one such face. The top cubes containing f are, in the chart at x,naturally parametrised by ∏︂ 
+
+> j∈J
+
+Aj (x), (7.10) because the coordinates in S are fixed by f and the remaining coordinates vary freely. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 21 
+
+Restriction to this box is contraction of the tensor factors in the directions S. Consequently the restricted X-check belongs to ⨂︂ 
+
+> j∈J
+
+Cj,x .
+
+Transport along f identifies (7.10) with the analogous box at z. By repeated use of (7.5), the restricted Z-check belongs, in the same coordinates, to ⨂︂ 
+
+> j∈J
+
+C⊥
+
+> j,x
+
+.
+
+Admissibility says that η̸ = ¯ ϵ, hence J̸ = ∅. For pure tensors on the box, ⟨︄⨂︂ 
+
+> j∈J
+
+uj ,⨂︂ 
+
+> j∈J
+
+vj⟩︄ =∏︂ 
+
+> j∈J
+
+⟨uj , v j ⟩ = 0 when uj ∈ Cj,x and vj ∈ C⊥
+
+> j,x
+
+. By bilinearity, the two restricted local spaces are orthogonal. Summing over the disjoint faces f proves the claim. □
+
+Definition 7.10. The CSS code defined in Theorem 7.9 is denoted 
+
+Qd(X; C, TX , TZ ), C = ( Ci,x )i,x .
+
+The non-antipodality condition is sharp for this general tensor argument. If x and z are antipodal corners of a top cube, then their common support can consist of isolated top cubes; there is no free coordinate direction on which Ci can be paired with C⊥ 
+
+> i
+
+.7.4. Parameters and standard selectors. Put 
+
+sX = |T X |, sZ = |T Z |, ri = ki
+
+∆i
+
+.
+
+Theorem 7.11 (Dimension and qLDPC bounds) . The code Qd(X; C, TX , TZ ) has block length n = N D and encodes at least 
+
+K ≥ N D − N s Xd∏︂ 
+
+> i=1
+
+ki − N s Zd∏︂ 
+
+> i=1
+
+(∆ i − ki) (7.11) 
+
+qubits. Equivalently, 
+
+Kn ≥ 1 − sXd∏︂ 
+
+> i=1
+
+ri − sZd∏︂ 
+
+> i=1
+
+(1 − ri). (7.12) 
+
+Using pure-tensor bases, every displayed check has weight at most D. Every qubit occurs in at most 
+
+sXd∏︂ 
+
+> i=1
+
+ki X-checks , sZd∏︂ 
+
+> i=1
+
+(∆ i − ki) Z-checks . (7.13) 
+
+In particular, for fixed d and fixed directional degrees, any growing family is qLDPC. Proof. There are N vertices of each type. At an X-selected vertex the local check space has dimension ∏︁ i ki, while at a Z-selected vertex it has dimension ∏︁ i(∆ i − ki). Thus the dimensions of the two global check spaces are bounded above by the two subtracted terms in (7.11). The CSS dimension formula gives the result. 22 LARSEN AND VDOVINA 
+
+A pure tensor is supported in one local box of size D. Every top cube has exactly one vertex of each type; hence it meets exactly sX selected X-vertices and sZ selected Z-vertices. Counting the basis checks at these vertices proves (7.13). □
+
+There are convenient balanced selectors with the same number of selected X- and Z-types. 
+
+Definition 7.12 (Standard selectors) . For ϵ ∈ Fd
+
+> 2
+
+, let |ϵ| be its Hamming weight. (i) If d = 2 m is even, set 
+
+T std  
+
+> X
+
+= {ϵ : |ϵ| ≡ 0 (mod 2) }, T std  
+
+> Z
+
+= {ϵ : |ϵ| ≡ 1 (mod 2) }.
+
+(ii) If d = 2 m + 1 is odd, set 
+
+T std  
+
+> X
+
+= {ϵ : ϵd = 0 , ϵ 1 + · · · + ϵd−1 = 0 in F2},
+
+T std  
+
+> Z
+
+= {ϵ : ϵd = 0 , ϵ 1 + · · · + ϵd−1 = 1 in F2}.
+
+Lemma 7.13. The standard selectors are admissible. Their sizes are 
+
+sX = sZ ={︄ 2d−1, d even ,
+
+2d−2, d odd .
+
+Proof. When d is even, antipodal types have the same parity, while the two selector sets have opposite parity. When d is odd, the antipode of every selected X-type has last coordinate 1 and therefore cannot belong to T std  
+
+> Z
+
+. The cardinalities are immediate. □
+
+For a subset R ⊆ [d], take repetition codes in the directions in R and even-weight codes in the remaining directions: 
+
+Ci,x ={︄ Rep( Ai(x)) , i ∈ R, 
+
+Even( Ai(x)) , i / ∈ R. (7.14) Then Lemma 7.7 gives compatibility, and (7.12) becomes 
+
+Kn ≥ 1 − sX∏︂ 
+
+> i∈R
+
+1∆i∏︂ i / ∈R(︃ 
+
+1 − 1∆i)︃ − sZ∏︂ 
+
+> i∈R(︃
+
+1 − 1∆i)︃∏︂ i / ∈R
+
+1∆i
+
+. (7.15) 
+
+Corollary 7.14 (Balanced equal-degree construction) . Assume ∆i = ∆ for all i and use the standard selectors. 
+
+(i) If d = 2 m and |R| = m, then 
+
+Kn ≥ 1 −(︃ 4(∆ − 1) ∆2)︃ 
+
+> m
+
+. (7.16) (ii) If d = 2 m + 1 and |R| = m or m + 1 , then 
+
+Kn ≥ 1 − 12(︃ 
+
+4(∆ − 1) ∆2)︃ 
+
+> m
+
+. (7.17) Note that for d = 2, the expression (7.16) is (1 − 2/∆) 2, the square-code bound of (6.5) in the equal-degree case. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 23 
+
+Proof. For |R| = r, the local X-space has dimension (∆ − 1) d−r and the local Z-space has dimension (∆ − 1) r. We then substitute these dimensions and the selector sizes from Lemma 7.13 into (7.11). For d = 2 m and r = m, the total normalised subtraction is 22m(∆ − 1) m
+
+∆2m =(︃ 4(∆ − 1) ∆2)︃ 
+
+> m
+
+.
+
+For d = 2 m + 1 and r = m, it is 22m−1(︁ (∆ − 1) m+1 + (∆ − 1) m)︁ 
+
+∆2m+1 = 12(︃ 
+
+4(∆ − 1) ∆2)︃ 
+
+> m
+
+.
+
+The case r = m + 1 interchanges the two local dimensions. □
+
+Proposition 7.15 (Recovery of the square construction) . Suppose that a two-coloured HD-digraph is obtained from a directional square complex X by taking both orientations of every edge and the factorisations coming from its squares. For d = 2 , the full type lift ˆ︁ X
+
+is naturally the quadripartite square lift of Construction 3.3. Under this identification the standard selectors are 
+
+T std  
+
+> X
+
+= {00 , 11 }, T std  
+
+> Z
+
+= {01 , 10 },
+
+and Theorem 7.9 is exactly Theorem 5.1. Proof. The two type bits record the four possible corner positions in every square, while the lifted oriented sides are precisely the four copies used in Construction 3.3. The local box (7.1) is the row–column chart (3.4). A non-antipodal pair of opposite parity differs in exactly one coordinate, so the face-box proof reduces to the line proof in Theorem 5.1. □
+
+7.5. Fiberwise dimension estimates. In this subsection the check spaces are those of (7.9); we suppress the superscript ( d). When the selected types have a common coordinate, the local tensor factors give a direct-sum description which sharpens the dimension estimate. 
+
+Theorem 7.16 (Fiber decomposition) . Suppose that, for some h ∈ [d] and b ∈ F2, every type in TX ∪ T Z satisfies ϵh = b. Let F be the set of (d − 1) -faces in the directions [d] \ { h}
+
+whose h-th type bit is b. For f ∈ F , let Bf be the set of top cubes having f as their distinguished face. Then the sets Bf partition the qubits and have size ∆h. Compatibility determines a code Cf ≤ FBf 
+
+> 2
+
+of dimension kh, independently of the vertex of f used for its chart. For W =⨁︁ f ∈F Cf , one has 
+
+SX ⊆ W ⊆ S⊥ 
+
+> Z
+
+, SZ ⊆ W ⊥ ⊆ S⊥ 
+
+> X
+
+.
+
+In particular, 
+
+K = (dim W − dim SX ) + (dim W ⊥ − dim SZ ).
+
+Proof. Relabel so that h = d and b = 0. Every top cube has a unique face in directions 1, . . . , d − 1 whose last type bit is zero. The product link gives exactly ∆ d top cubes over each such face. Hence Ωd =⨆︂  
+
+> f∈F
+
+Bf , |Bf | = ∆ d.
+
+At a vertex x ∈ f , the local chart identifies Bf with Ad(x), the other coordinates being fixed by f . Transporting Cd,x through this identification gives Cf . Across an edge of f24 LARSEN AND VDOVINA 
+
+the change of coordinates is the transition permutation in Definition 7.6. Compatibility therefore leaves the transported code unchanged. The edge graph of f is connected, so Cf
+
+is independent of x. The same holds for the dual code. A selected vertex lies in a cube of Bf precisely when it is a vertex of f . Restriction of a local tensor check to Bf is consequently zero or a contraction of all tensor factors except the last. An X-check restricts to Cf and a Z-check to C⊥ 
+
+> f
+
+. This proves SX ⊆ W and SZ ⊆ W ⊥,and the other inclusions follow by orthogonality. Since dim W + dim W ⊥ = n, the CSS dimension formula gives the displayed identity for K. □
+
+Write t+ = max {t, 0}.
+
+Corollary 7.17 (Dimension bound from the fibers) . Under the hypotheses of Theorem 7.16, put ri = ki/∆i. Then 
+
+Kn ≥ rh
+
+> ⎛⎝
+
+1 − sX∏︂ 
+
+> i̸=h
+
+ri
+
+> ⎞⎠
+> +
+
++ (1 − rh)
+
+> ⎛⎝
+
+1 − sZ∏︂ 
+
+> i̸=h
+
+(1 − ri)
+
+> ⎞⎠
+> +
+
+.
+
+Proof. There are F = N∏︁ i̸=h ∆i fibers. Both the local row count and the containment in 
+
+W bound the X-rank: dim SX ≤ min 
+
+> ⎧⎨⎩
+
+F k h, N s X kh∏︂ 
+
+> i̸=h
+
+ki 
+
+> ⎫⎬⎭
+
+.
+
+Similarly, dim SZ ≤ min 
+
+> ⎧⎨⎩
+
+F (∆ h − kh), N s Z (∆ h − kh)∏︂ 
+
+> i̸=h
+
+(∆ i − ki) 
+
+> ⎫⎬⎭
+
+.
+
+Subtract from n = F ∆h and divide by n. □
+
+Remark 7.18 (Parity selectors in odd dimension) . For odd d = 2 m + 1, the choice 
+
+TX = TZ = {ϵ ∈ Fd 
+
+> 2
+
+: |ϵ| is even }
+
+is admissible: taking the antipode changes parity. Intersecting selectors are permitted in Definition 7.8. For balanced equal-degree repetition/even-weight components, the rate bound becomes 
+
+Kn ≥ 1 −(︃ 4(∆ − 1) ∆2)︃ 
+
+> m
+
+.
+
+For d = 3 and ∆ = 6 this is 4 /9. 8. Quaternionic cubical qLDPC families 
+
+We apply the preceding construction to the explicit lattices and cube complexes of Rungtanapirom–Stix–Vdovina [12]. We recall exactly the arithmetic information used by the code construction and refer to that paper for its proof. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 25 
+
+8.1. Function-field quaternion lattices. Let q be odd and let L = Fq2 (t), with conjuga-tion α ↦ → ¯α = αq on the constant field. Write [ x] for the class of a nonzero quaternion x
+
+modulo the scalar centre. The quaternion algebra used in [12] may be written 
+
+D = ( L/ Fq(t),¯, t ) = L{F }/(F 2 = t, F α = ¯ αF ).
+
+For τ ∈ F× 
+
+> q
+
+, define the directional generator set 
+
+Aτ = {[1 + αF ] : α ∈ Fq2 , N Fq2 /Fq (α) = τ −1}. (8.1) It has q + 1 elements. If τ̸ = σ, then the unique interchange of a τ -step and a σ-step is given explicitly by [1 + αF ][1 + βF ] = [1 + ζα(β)βF ][1 + ζβ (α)αF ], (8.2) where 
+
+ζα(β) = 1 + α/β 
+
+1 + ¯ α/ ¯β ∈ ker (︁ NFq2 /Fq)︁ . (8.3) The denominator is nonzero because τ̸ = σ forces N (α)̸ = N (β). The first factor on the right of (8.2) again belongs to Aσ and the second to Aτ .Choose distinct elements 
+
+S0 = {τ1, . . . , τ d} ⊂ F× 
+
+> q
+
+, S = {0, ∞} ∪ S0.
+
+Thus d ≤ q − 1. Conversely, for every prescribed fixed dimension d, one may choose an odd prime power q with q − 1 ≥ d and then choose such a set S0. The group ΓS = ⟨A τ1 , . . . , Aτd ⟩
+
+acts simply transitively on the vertices of 
+
+TS = T dq+1 . (8.4) Its relations are the inverse relations inside each Aτi and the four-term relations (8.2). In particular, these relations give an explicit directional cube complex with one vertex. Associativity of the group product, equivalently the cubical compatibility proved in [12], makes all higher cubes consistent. For a nonzero ideal I of the ring of S-integers, let Γ S (I) be the principal congruence subgroup and set 
+
+XS (I) = Γ S (I)\T S , GI = Γ S /ΓS (I), NI = |GI |. (8.5) The vertices of XS (I) are naturally GI , and its direction-i edges are the Cayley edges defined by the image of Aτi . The factorisation table (8.2) attaches the squares and, by compatibility, all cubes. 
+
+Theorem 8.1 (Function-field quaternionic quantum codes) . Let q be odd and let S0 ⊂
+
+F× 
+
+> q
+
+have cardinality d ≥ 2. For every principal congruence level I, apply the balanced repetition/even-weight construction of Corollary 7.14 to the full type lift of XS (I). Then the resulting CSS code has length 
+
+nI = NI (q + 1) d. (8.6) 26 LARSEN AND VDOVINA 
+
+Writing d = 2 m or d = 2 m + 1 , its dimension satisfies respectively 
+
+KI
+
+nI
+
+≥ 1 −(︃ 4q
+
+(q + 1) 2)︃ 
+
+> m
+
+, d = 2 m, (8.7) 
+
+KI
+
+nI
+
+≥ 1 − 12(︃ 
+
+4q
+
+(q + 1) 2)︃ 
+
+> m
+
+, d = 2 m + 1 . (8.8) 
+
+For fixed q and d, prime levels of increasing norm give an explicit positive-rate qLDPC family. The base complexes XS (I) and their full type lifts are cubical Ramanujan complexes. Proof. The simple transitivity and the description of the congruence quotients are proved in [12, Cor. 2.25, Thm. 2.29, and Rem. 6.16]. Every directional valency is ∆ = q + 1, so (8.6) follows from Proposition 7.3, and (8.7)–(8.8) follow from Corollary 7.14. Since 4q
+
+(q + 1) 2 < 1for q > 1, the displayed lower bounds are positive. The check and qubit degrees are constant when q, d are fixed by Theorem 7.11. For a prime level p with residue-field cardinality Q, strong approximation in [12, Rem. 6.12] gives PSL 2(FQ) ≤ Gp ≤ PGL 2(FQ).
+
+Since Q is odd, 
+
+Q(Q2 − 1) 2 ≤ Np ≤ Q(Q2 − 1) . (8.9) Thus the block lengths tend to infinity along prime levels of increasing norm. The factorisa-tion formula (8.2) makes the local transition tables explicit by finite-field arithmetic. Finally, [12, Thm. 6.14] proves that the function-field congruence quotients in odd characteristic are cubical Ramanujan. Their type lifts remain cubical Ramanujan by Proposition 7.5. □
+
+Example 8.2 (The T 36 family) . Take q = 5 and S0 = {2, 3, 4} ⊂ F× 
+
+> 5
+
+. The lattice displayed explicitly in [12, Ex. 2.36] acts simply transitively on T 36 . For a congruence level I, put 
+
+N = NI . Use 
+
+TX = {000 , 110 }, TZ = {100 , 010 },
+
+and choose a repetition code in the first direction and even-weight codes in the other two. At each selected X-vertex the local check space has dimension 1 · 5 · 5 = 25 ,
+
+whereas at each selected Z-vertex it has dimension 5 · 1 · 1 = 5 .
+
+Thus 
+
+n = 6 3N = 216 N, K ≥ 216 N − 2(25 N ) − 2(5 N ) = 156 N. 
+
+The shared all-ones checks give the sharper bound K ≥ 156 N + 2; see Proposition 8.5. Consequently Kn ≥ 13 18 + 1108 N . (8.10) A pure-tensor generating choice displays 50 N X -checks and 10 N Z -checks. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 27 
+
+8.2. Hurwitz quaternion lattices. The rational construction of [12] starts with the Hamilton quaternion algebra 
+
+D =(︃ −1, −1
+
+Q)︃ 
+
+and its Hurwitz maximal order. For every odd prime p, the paper constructs a projective generator set, which we denote by A′
+
+> p
+
+, of cardinality p + 1. If 
+
+S0 = {p1, . . . , p d},
+
+then the group Γ′ 
+
+> S
+
+= ⟨A ′ 
+
+> p1
+
+, . . . , A′ 
+
+> pd
+
+⟩
+
+acts simply transitively on the vertices, and without fixing cells, of 
+
+Tp1+1 × · · · × Tpd+1 ; (8.11) see [12, Thm. 3.16]. Unique factorisation in the Hurwitz order gives the directional inter-change permutations and hence the complete cube structure. Let H ◁ Γ′ 
+
+> S
+
+be a finite-index normal subgroup and put 
+
+XH = H\(︁ Tp1+1 × · · · × Tpd+1 )︁ , NH = [Γ ′ 
+
+> S
+
+: H].
+
+For standard selectors and the repetition/even-weight choice (7.14), Theorem 7.11 gives 
+
+nH = NHd∏︂ 
+
+> i=1
+
+(pi + 1) (8.12) and 
+
+KH
+
+nH
+
+≥ 1 − sX∏︂ 
+
+> i∈R
+
+1
+
+pi + 1 ∏︂ i / ∈R
+
+pi
+
+pi + 1 
+
+− sZ∏︂ 
+
+> i∈R
+
+pi
+
+pi + 1 ∏︂ i / ∈R
+
+1
+
+pi + 1 .
+
+(8.13) Any tower with NH → ∞ and a positive right-hand side therefore gives a qLDPC family. Such towers exist. Indeed, conjugation on the four-dimensional Q-vector space D embeds PGL 1(D) into GL( D). Hence the finitely generated group Γ ′ 
+
+> S
+
+is linear over Q. After clearing the finitely many denominators occurring in a generating set, every nonidentity matrix remains nonidentity after reduction modulo some prime outside that denominator set. Thus Γ′ 
+
+> S
+
+is residually finite. Since it is infinite and finitely generated, intersections of finitely many such finite-index normal kernels give a nested normal tower whose indices tend to infinity. This supplies growing finite inputs for the Hurwitz cubical construction. 
+
+Example 8.3 (The T4 × T6 × T8 family) . For S0 = {3, 5, 7}, [12, Ex. 3.17] gives an explicit torsion-free lattice on 
+
+T4 × T6 × T8.
+
+Use the same selectors as in Example 8.2, even-weight codes in the first two directions, and a repetition code in the third direction. The local X- and Z-space dimensions are 3 · 5 · 1 = 15 , 1 · 1 · 7 = 7 .28 LARSEN AND VDOVINA 
+
+For N = [Γ ′{3,5,7} : H], the code has 
+
+n = 4 · 6 · 8 N = 192 N, K ≥ 192 N − 2(15 N ) − 2(7 N ) = 148 N, 
+
+from the local row count. The fiber calculation in Proposition 8.5 gives K ≥ 154 N + 2. Thus 
+
+Kn ≥ 77 96 + 196 N . (8.14) Among the one-repetition/two-even choices, placing the repetition code in the largest-valency direction maximises the initial local row-count bound. 
+
+Remark 8.4 (The doubling construction) . The higher-dimensional doubles D(XS ) of [12, Sec. 5] are again one-vertex cube complexes covered by products of regular trees, so the local construction of Section 7 applies to every finite cover of such a double. 8.3. Sharper dimension estimates. Proposition 8.5. At every level of Examples 8.2 and 8.3, the block lengths and dimensions satisfy 
+
+T 36 : n = 216 N, K ≥ 156 N + 2 ,T4 × T6 × T8 : n = 192 N, K ≥ 154 N + 2 .
+
+Proof. Both examples use TX = {000 , 110 } and TZ = {100 , 010 }. For the T 36 family, each of the two selected X-type subspaces contains the global all-ones vector: sum the local all-ones checks at all vertices of that type. The same is true for the two Z-type subspaces. Their respective local dimensions are 25 and 5, so dim SX ≤ 50 N − 1, dim SZ ≤ 10 N − 1.
+
+The CSS dimension formula gives K ≥ 156 N + 2. For the T4 × T6 × T8 family, every top cube has a unique direction-{1, 2} face whose third type bit is zero. There are N ∆1∆2 = 24 N such faces, and precisely eight top cubes contain each one. This is the fiber partition of Theorem 7.16. Since the third X-component is a repetition code, every X-check is constant on these fibers. Identify fiber-constant vectors with vectors on the 24 N faces. In these face coordinates, a local pure-tensor X-check is a tensor of an Even 4 word and an Even 6 word. Its total parity is zero, and hence the entire 
+
+X-check space lies in the even-weight subspace on the face set. Therefore dim SX ≤ 24 N − 1.
+
+The two Z-type subspaces have total local dimension 14 N and again share the global all-ones vector, since their local factors are Rep 4, Rep 6, and Even 8. Thus dim SZ ≤ 14 N − 1,
+
+which gives K ≥ 154 N + 2. □QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 29 
+
+9. Special cases 
+
+9.1. Left–right Cayley complexes. Let G be a finite group, and let A = A−1 and 
+
+B = B−1 be finite subsets. Form a two-coloured digraph on G by 
+
+g a
+
+−→ ag (a ∈ A), g b
+
+−→ gb (b ∈ B).
+
+Left and right multiplication commute, so 
+
+g a
+
+−→ ag b
+
+−→ agb ∼ g b
+
+−→ gb a
+
+−→ agb. (9.1) This is a regular left/right-rigid two-dimensional digraph. Its transition maps preserve the labels a and b, hence it has a strict framing. 
+
+Proposition 9.1. For the digraph (9.1), the quadripartite lift has squares 
+
+q(g, a, b ) = {g00 , (ag )01 , (gb )10 , (agb )11 }.
+
+For fixed short codes CA ≤ FA 
+
+> 2
+
+and CB ≤ FB 
+
+> 2
+
+, the code of Definition 5.2 is the four-type quantum Tanner code with the left–right local check prescription of [8, 9] , on the corresponding Cayley complex and local check spaces CA ⊗ CB and C⊥ 
+
+> A
+
+⊗ C⊥ 
+
+> B
+
+.Proof. The displayed square is the lift of (9.1). Because labels are unchanged by factorisation, all four local Cartesian charts identify a square with the same pair ( a, b ). The local and global check spaces therefore agree term by term with those in the left–right Cayley construction. □
+
+Under the directional spectral and local robustness hypotheses of Section 12, this four-type construction gives linear distance and the sequential decoder of [9]. Combining these conclusions with a positive rate bound gives asymptotically good qLDPC families. The four type copies distinguish the corners, including for generating sets containing involutions or conjugate elements, and diagonal edges are counted with their multiplicities. 9.2. Pairwise and top-dimensional uses of a k-dimensional digraph. Proposition 9.2. Let Γ be a finite k-dimensional digraph, and let i̸ = j. Its restriction to colours i, j is a two-dimensional digraph. If this restriction is regular and left/right rigid, then every compatible component-code datum on it produces a CSS code by Definition 5.2. Thus a k-dimensional digraph produces a square code for every admissible pair of colours. If, in addition, Γ is the HD-digraph associated in [7] with a regular cube complex X covered by a product of k trees, then a compatible component-code datum in all k directions and an admissible pair of corner selectors produce the top-dimensional code Qk(X; C, TX , TZ ) of Section 7. The cubic compatibility axiom makes coordinate interchange independent of the order of adjacent swaps and hence makes every higher cube well defined. Proof. The factorisation axiom for a chosen pair is inherited from the k-dimensional digraph, and the square-code assertion follows from the preceding sections. For the full construction, the correspondence in [7] identifies the pairwise factorisations with the two-faces of X. The three-colour axiom is the braid relation for adjacent factorisations, which is precisely the compatibility needed to assemble these faces into cubes and to define the face transports used in Theorem 7.9. □30 LARSEN AND VDOVINA 
+
+Thus the pairwise and top-dimensional constructions are complementary. The former uses only one two-colour slice and places qubits on its squares; the latter couples all directions and places qubits on top-dimensional cubes. 9.3. Labelled local views. Mostad, Rosnes, and Lin [10] extend quantum Tanner codes to labelled local views and general square complexes, including asymptotically good non-Cayley Schreier families. Their framework and spectral distance theorem are directly relevant here. The subsequent extension in [16] replaces the local tensor code by a Tanner code on a more general bipartite graph. The HD-digraph description used in this paper specifies the square factorisations and their higher-dimensional compatibility. Definition 4.1 records the condition on local codes under changes of charts. Section 4 describes it through transverse holonomy, and Section 12 gives the spectral distance and decoding proof with these changes of coordinates retained throughout. The component codes may depend on the vertex. This flexibility lets one use the natural coordinate transports of a cubical family in both the check construction and the spectral argument. 9.4. The spectral distance and decoding argument. The distance proof follows the minimum-line-norm argument of [9, Section 3]. The sequential decoder and its four-field mismatch representation follow [9, Sections 4–5]. The geometric inputs are the expander mixing bounds for the directional and opposite-corner graphs. Compatibility is used when a row or column codeword is described at the other endpoint of a side. The proof thus applies to compatible robust data with general local coordinate transports. For the arithmetic application, we verify the directional Ramanujan estimates directly on congruence quotients. The four-type left–right squares of Section 12.6 combine these spectra with strict Cartesian framings. Thus the robust component pairs give compatible local data at every congruence level. This yields an arithmetic instance of the Leverrier–Zémor construction with a finite deterministic selection of the local codes and explicit assembly of the sparse check matrices from the congruence data. 9.5. Cubical constructions. Dinur, Lin, and Vidick [3] use cellular chain complexes with local coefficient data and higher-dimensional expansion to construct almost-good quantum locally testable codes. Bafna–Li–Nguyen [17] develop a cubical construction with quaternionic complexes and structured component codes. The constructions of Chen–Huang–Liu–Tang [20] and Gay–Jeronimo [18] also concern quantum local testability. For the selected-corner construction of Section 7, admissible corner selectors give com-muting top-cube checks in every dimension. The product-link geometry makes their block lengths, dimensions, and sparse check supports explicit. The fiber decomposition gives sharper dimension bounds, including the three-dimensional examples of Section 8. For the square construction, Section 12 proves linear distance, sequential decoding from exact syndromes, and confinement throughout a specified linear range of reduced weights. These conclusions, together with the arithmetic construction of the local and global data, give the quantum Tanner families of Theorem B. 9.6. Advantages in relation to the cited constructions. We record how the explicit arithmetic inputs, the compatibility criterion, and the construction algorithms complement the results cited above. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 31 
+
+Arithmetic choice of quantum Tanner families. The left–right construction and the distance and decoding arguments of Leverrier–Zémor [8, 9] provide the coding framework. The additional arithmetic content of the present paper is an explicit choice of the finite groups, directional generators, and congruence levels in every positive arithmetic characteristic. Theorem B allows both the characteristic and the target binary rate R ∈ (0 , 1) to be prescribed. Theorem 12.7 supplies the groups GP = PSL 2(Fqm ) at the admissible prime levels, together with the directional and diagonal bounds 2 √q and 4 q. The block length is explicitly nP = ( q + 1) 2|GP |. Thus the arithmetic parameter determines the finite geometry and its spectral estimates, while the same fixed local data give the rate, distance, and decoding guarantees throughout the family. This is useful when a construction is to be specified from congruence data with a chosen characteristic and rate. 
+
+Compatibility and decoding in local coordinates. The labelled local views of Mostad–Rosnes– Lin [10] give general square-complex constructions, non-Cayley families, and a spectral distance theorem; their extension [16] also allows Tanner codes on general bipartite graphs as local codes. For locally Cartesian cubical inputs, our formulation adds an intrinsic description of the component-code compatibility. Proposition 4.3 parametrizes compatible assignments by invariant codes at roots of the transverse components, and reconstructs the other local codes by path transport. This gives a systematic way to use the coordinates provided by a cube complex or its square-factorisation tables. Theorem 12.2 carries these transports through the minimum-line-norm and mismatch arguments, including the sequential decoder and the quantitative confinement estimate for the prescribed check matrices. The benefit is a single coordinate description for the local constraints, commutation, distance, and decoding, with vertex-dependent compatible component data. 
+
+Choice of binary component codes. The arithmetic cubical construction of Bafna–Li–Nguyen [17] uses structured Reed–Solomon local codes adapted to the projective symmetries of the quaternionic complex. For the arithmetic square family considered here, Proposition 12.9 supplies strict Cartesian charts, so every fixed binary component pair defines compatible data. Lemma 12.11 then selects independently chosen component codes of complementary dimensions, with the required primal and dual product expansion, by a terminating finite search. Once this choice is made, the same pair applies at every admissible prime level. This provides local-code freedom within the quaternionic construction: the arithmetic characteristic and the congruence level govern the geometry, and the prescribed-rate quantum codes retain the binary alphabet. For the qLDPC distance and decoding problem, the resulting realization uses two arithmetic directions and a fixed pair of binary component codes. 
+
+Direct control of cubical check placement. The chain and sheaf constructions of [3, 17, 20, 18] develop higher-dimensional expansion for quantum local testability. The selected-corner construction of Section 7 provides a complementary direct description of tensor checks on the top cubes. Admissible corner selectors determine which vertex types support each Pauli check, and Theorem 7.9 proves commutation from the common-face geometry and local tensor duality. Theorem 7.11 expresses the dimension and sparsity bounds in terms of the directional degrees, component dimensions, and selector sizes. The fiber decomposition of Theorem 7.16 further sharpens the rank estimates. Together with the global dependencies among local checks, this gives the explicit three-dimensional bounds of Proposition 8.5. 32 LARSEN AND VDOVINA 
+
+These formulas make the effect of the component and selector choices explicit in every dimension and give direct control of the prescribed check supports. 
+
+Construction from the congruence parameter. The arithmetic realization also comes with a complete bound for producing the code data. After the finite local preprocessing of Lemma 12.11, Theorem 14.3 constructs the prescribed sparse check matrices from either an admissible prime polynomial P or its sufficiently large even degree m in O(nP polylog nP )bit operations. The square labels ( g, a, b ) give the incidence and coordinate tables used by the exact-syndrome sequential decoder. This makes the passage from the arithmetic existence theorem to the full matrix output effective, with one fixed choice of local codes and decoding tables throughout the congruence family. 10. Coordinate spectra and the diagonal Tanner graphs 
+
+Fix a higher-dimensional digraph in two colors with edge sets EA, E B . Let MA, M B be the colour adjacency matrices of the base digraph, counted with multiplicity: 
+
+MA(v, u ) = |{ a ∈ EA : o(a) = v, t (a) = u}| ,MB (v, u ) = |{ b ∈ EB : o(b) = v, t (b) = u}| .
+
+Proposition 10.1 (Commuting colour matrices) . The factorisation rule gives 
+
+MAMB = MB MA. (10.1) 
+
+The biadjacency matrix of G0, with rows indexed by V00 and columns by V11 , is 
+
+P0 = MAMB . (10.2) 
+
+If the digraph is right rigid, the biadjacency matrix of G1, with rows indexed by V01 and columns by V10 , is 
+
+P1 = M T 
+
+> A
+
+MB . (10.3) 
+
+Proof. The ( v, z ) entry of MAMB counts A-then-B paths from v to z. Factorisation is a bijection from these paths to the B-then-A paths counted by the same entry of MB MA,proving (10.1). A square joins v00 to z11 exactly when its A-then-B path has endpoints v, z ,proving (10.2). A square joins u01 to w10 exactly when its bottom-left corner v carries an A-edge v → u
+
+and a B-edge v → w. Right rigidity gives one square for every such pair. Summing over v
+
+gives 
+
+P1(u, w ) = ∑︂ 
+
+> v
+
+MA(v, u )MB (v, w ) = ( M T 
+
+> A
+
+MB )( u, w ).
+
+□
+
+In the cube-complex examples of [7], the coordinate matrices are symmetric. In that case 
+
+P0 = P1 = MAMB .
+
+Corollary 10.2 (Product spectral bound) . Assume MA, M B are real symmetric, commute, and are adjacency matrices of connected non-bipartite regular graphs of degrees ∆A, ∆B . Let 
+
+λA and λB bound the absolute values of their nontrivial eigenvalues. Then every nontrivial singular value of the diagonal biadjacency matrix P = MAMB is at most 
+
+λAλB . (10.4) QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 33 
+
+Equivalently, the nontrivial eigenvalues of the bipartite adjacency matrix (︃ 
+
+0 PP T 0)︃ 
+
+have absolute value at most λAλB . If both coordinate graphs are Ramanujan, this is at most 
+
+4√︂ (∆ A − 1)(∆ B − 1) .
+
+Proof. Commuting real symmetric matrices are simultaneously orthogonally diagonalizable. On the all-ones vector their eigenvalues are ∆ A, ∆B . On every orthogonal common eigen-vector the eigenvalues α, β satisfy |α| ≤ λA and |β| ≤ λB , while P has eigenvalue αβ . The bipartite adjacency eigenvalues are the positive and negative singular values of P . □
+
+This two-direction product estimate explains why Ramanujan HD-digraphs are natural inputs. The same mechanism extends to all directions. 10.1. Products of more than two directions. Let X be a directional product cube complex and let Mi be its direction-i adjacency matrix on the base vertex set, with multiplicities. The same square-completion argument works in every pair of directions. 
+
+Proposition 10.3 (Higher-dimensional diagonal operators) . The matrices M1, . . . , M d
+
+commute pairwise. For J ⊆ [d], put 
+
+MJ =∏︂ 
+
+> i∈J
+
+Mi;
+
+the product is independent of the chosen order. The (v, w ) entry of MJ is the number of 
+
+|J|-cubes having v and w as the two corners whose types differ exactly in the directions J,counted with the natural corner multiplicity. Equivalently, in the full type lift, MJ is the biadjacency matrix of the diagonal multigraph joining a fixed type ϵ to ϵ +∑︁ i∈J ei, with one edge for every J-cube. In particular, the antipodal top-cube diagonal has biadjacency matrix 
+
+M[d] = M1M2 · · · Md. (10.5) 
+
+Proof. For i̸ = j, a length-two path in directions i, j is carried by the unique square to a path with the directions interchanged and the same endpoints. Therefore MiMj = Mj Mi.A product ∏︁ i∈J Mi counts paths taking one step in every direction of J. The local product condition completes each such path uniquely to a J-cube, and adjacent interchanges do not change its terminal vertex. This proves both the counting assertion and the diagonal interpretation. □
+
+Corollary 10.4 (Higher-dimensional product bound) . Assume that the Mi are real sym-metric adjacency matrices of connected non-bipartite ∆i-regular graphs. If λi bounds the absolute values of the nontrivial eigenvalues of Mi, then every nontrivial eigenvalue of M[d]
+
+has absolute value at most d∏︂ 
+
+> i=1
+
+λi. (10.6) 
+
+If all directional graphs are Ramanujan, this is at most 
+
+2dd∏︂ 
+
+> i=1 √︁
+
+∆i − 1. (10.7) 34 LARSEN AND VDOVINA 
+
+Proof. Pairwise commuting real symmetric matrices have a common orthonormal eigenbasis. Connectedness and non-bipartiteness make the all-ones line the entire trivial eigenspace of each Mi. Hence, on any common eigenvector orthogonal to that line, all directional eigenvalues satisfy the corresponding nontrivial bounds. Their product is the eigenvalue of 
+
+M[d]. □
+
+For a general cubical Ramanujan quotient, a directional operator can have a larger trivial eigenspace, including alternating type functions. On a simultaneous eigenvector, the eigenvalue of (10.5) is still ∏︁ i μi, where every μi is either a trivial value ±∆i or satisfies 
+
+|μi| ≤ 2√∆i − 1. Thus (10.7) applies to the fully nontrivial joint spectrum. Modes that are trivial in some directions are therefore treated separately. The resulting diagonal estimates are the spectral inputs to the distance and decoding theorem of Section 12. At the arithmetic prime levels selected there, each entire directional graph is connected and nonbipartite, so the bounds hold on the full zero-sum subspace of every fixed type class. 11. Distance and asymptotic goodness 
+
+The preceding sections establish commutation, rate bounds, and the qLDPC property. To obtain asymptotic goodness, we must also bound the weight of a nontrivial logical operator. We formulate the required condition in a way that applies to both constructions. Let SX , S Z denote either the square check spaces of (5.3) or the top-dimensional check spaces of (7.9); in the latter case we suppress the superscript ( d). Orthogonality gives 
+
+SX ⊆ S⊥ 
+
+> Z
+
+, SZ ⊆ S⊥ 
+
+> X
+
+.
+
+By Proposition 2.5, the two CSS distances are 
+
+dX = min {wt( x) : x ∈ S⊥ 
+
+> Z
+
+\ SX }, (11.1) 
+
+dZ = min {wt( z) : z ∈ S⊥ 
+
+> X
+
+\ SZ }. (11.2) As before, an empty minimum is interpreted as ∞, and the quantum distance is d =min( dX , d Z ). Thus an X-type vector in S⊥ 
+
+> Z
+
+commutes with every Z-check; it represents a nontrivial logical operator precisely when it does not belong to SX . The Z-case is symmetric. The rate bounds control dim SX + dim SZ . A distance bound requires information about the supports of vectors in the two set differences above. In the left–right Cayley construction of [8], this information comes from expansion, robust short tensor codes, and local stabiliser reductions. These reductions express every sufficiently small vector in S⊥ 
+
+> Z
+
+as a sum of X-checks, and similarly after interchanging X and Z. This motivates the following condition. 
+
+Definition 11.1 (Small-set reduction) . A family of the present CSS codes has η-small-set reduction if η > 0 is independent of the member and, for every member of block length n,
+
+x ∈ S⊥ 
+
+> Z
+
+, wt( x) < ηn =⇒ x ∈ SX ,z ∈ S⊥ 
+
+> X
+
+, wt( z) < ηn =⇒ z ∈ SZ .
+
+This condition identifies the sufficiently small vectors in each check kernel with sums of checks of the opposite Pauli type. Section 12 constructs these reductions by local moves under spectral and component-code hypotheses. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 35 
+
+Proposition 11.2. A family with η-small-set reduction has quantum distance at least ηn .If, in addition, its block lengths tend to infinity and its rate has a positive uniform lower bound, then the family is asymptotically good. Proof. The first implication in Definition 11.1 excludes every vector of weight less than ηn 
+
+from S⊥ 
+
+> Z
+
+\ SX , so dX ≥ ηn . The second gives dZ ≥ ηn . Hence d ≥ ηn . Together with a uniform bound K/n ≥ R > 0, this is precisely asymptotic goodness. □
+
+For strict left–right Cayley framings and suitable robust local codes, the distance theorems of [8, 9] establish this condition. Section 12 proves it from directional spectral expansion for compatible square data, together with the local progress estimate needed for sequential de-coding. Its quaternionic application supplies the geometric and component-code hypotheses at explicit congruence levels. 12. Spectral distance and decoding 
+
+We extend the minimum-line-norm and mismatch arguments of [9, Sections 3–5] to compatible square data. The proof uses directional spectral estimates and local Cartesian charts, with component codes transported by the coordinate transitions. This formulation applies uniformly to square complexes carrying compatible local data. 12.1. Spectral square data and component codes. Let Q be the square set of a quadripartite square complex with type classes Vij , i, j ∈ { 0, 1}, of common cardinality M .Every square has one corner of each type. An A-side joins Vi0 to Vi1, and a B-side joins V0j
+
+to V1j . Assume that every vertex has ∆ sides in each direction, its incident squares form the Cartesian product of these two sets of sides, and every mixed two-step path completes uniquely to a square. In particular, 
+
+n = |Q| = M ∆2,
+
+and the stars Q(v) at vertices of any one type partition Q.For every pair of adjacent type classes, let D be its ∆-regular biadjacency matrix. We impose the spectral hypothesis 
+
+∥D|1⊥ ∥ ≤ 2√∆. (12.1) Here the domain and codomain have their counting-measure inner products, and 1⊥ denotes the full zero-sum subspace of the relevant type class. Thus the hypothesis is imposed on the entire zero-sum domain of each adjacent-type biadjacency matrix. Unique square completion identifies the biadjacency matrix between opposite corners, counting squares with multiplicity, with the product of the two intervening directional matri-ces. Each directional matrix preserves the constant and zero-sum subspaces. Consequently every diagonal biadjacency matrix Ddiag satisfies 
+
+∥Ddiag |1⊥ ∥ ≤ 4∆ . (12.2) The corresponding mixing estimates, for subsets of the indicated type classes, are 
+
+e(U, W ) ≤ ∆|U || W |
+
+M + 2 √∆√︂ |U || W |, adjacent types , (12.3) 
+
+ediag (U, W ) ≤ ∆2|U || W |
+
+M + 4∆ √︂ |U || W |, opposite types . (12.4) 36 LARSEN AND VDOVINA 
+
+They follow by separating each indicator function into its constant and zero-sum parts and applying Cauchy–Schwarz. Edges and squares are counted with multiplicity throughout. Let ( CA,v , C B,v ) be a compatible component datum, in the sense of Definition 4.1, in these Cartesian charts. We suppress v when working in one chart. Write ℓ(c) for the number of nonzero columns of c ∈ CA ⊗ F∆2 , and ℓ(r) for the number of nonzero rows of r ∈ F∆2 ⊗ CB .
+
+Definition 12.1 (Two-sided robustness) . The datum is uniformly two-sided ( δ, κ )-robust if 0 < δ, κ ≤ 1, all four component codes CA,v , C B,v , C ⊥
+
+> A,v
+
+, C ⊥ 
+
+> B,v
+
+have minimum distance at least 
+
+δ∆, and every vector u in the sum of the column and row spaces admits a decomposition 
+
+u = c + r such that wt( u) ≥ κ∆(︁ ℓ(c) + ℓ(r))︁ . (12.5) The same condition is required after replacing both component codes by their duals, with the same constants at every vertex. A minimum-line decomposition also satisfies (12.5). For fixed component rates in (0 , 1), [4, Theorem 1 and the proof of Corollary 1] gives pairs with uniform product-expansion on both sides of duality at all sufficiently large lengths. Applying product-expansion to a nonzero vector supported on one component-code line also gives linear distance for that component code. Thus suitable fixed δ, κ > 0 exist. A strict framing makes every fixed pair compatible and therefore allows these component codes to be used throughout the complex. Use the square check spaces 
+
+SX =∑︂ 
+
+> v∈V00 ⊔V11
+
+ιv(CA,v ⊗ CB,v ), SZ =∑︂ 
+
+> v∈V01 ⊔V10
+
+ιv(C⊥ 
+
+> A,v
+
+⊗ C⊥
+
+> B,v
+
+),
+
+where ιv extends by zero. Compatibility gives SX ⊥ SZ as in Section 5. For an error e, set wt SX (e) = min 
+
+> s∈SX
+
+wt( e + s).
+
+The prescribed check matrices retain a basis of each full local check space; rows from different vertices may be globally dependent. 
+
+Theorem 12.2 (Spectral distance, decoding, and confinement) . Assume the square and spectral hypotheses above and a compatible, uniformly two-sided (δ, κ )-robust component datum. Put 
+
+α = δ2
+
+4096 , A = 1024 
+
+κ2α2 , ∆2 ≥ 4A, ∆ > 32 A
+
+3α . (12.6) 
+
+Then the square CSS code has 
+
+dX , d Z ≥ ηn, η = δ2κ2
+
+1024∆ . (12.7) 
+
+From exact local syndromes, a sequential decoder corrects each Pauli component of reduced weight less than γn , where 
+
+γ = δ2κ2
+
+218 ∆ . (12.8) 
+
+For fixed local data its running time is O(n) indexed word operations. For the prescribed local check matrices, 
+
+wt( HZ eT ) ≥ χ wt SX (e), χ = κ
+
+∆2(κ + 2) , (12.9) QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 37 
+
+whenever wt SX (e) < γn . The dual statements hold with X and Z interchanged. 
+
+The degree conditions are independent of M . The theorem therefore applies with a sufficiently large fixed degree as the number of vertices tends to infinity. The component codes and all local search tables are fixed before this limit is taken. 12.2. Minimum line norm and distance. For y ∈ S⊥ 
+
+> Z
+
+, the local view at every odd-type vertex lies in Σv = CA,v ⊗ F∆2 + F∆2 ⊗ CB,v .
+
+Choose column–row decompositions at these vertices. Compatibility identifies a column codeword at the two endpoints of its B-side, and a row codeword at the two endpoints of its A-side. Group the columns joining V0j to V1j into Cj , and the rows joining Vi0 to Vi1
+
+into Ri. Since each odd type partitions Q,
+
+y = C1 + R0 = C0 + R1. (12.10) The auxiliary vector 
+
+y′ = C0 + R0 = C1 + R1 (12.11) has the indicated local views at the even types. Let ∥Cj ∥ and ∥Ri∥ count nonzero component-code lines, each side once, and define 
+
+ν(y) = min (︁ ∥C0∥ + ∥C1∥ + ∥R0∥ + ∥R1∥)︁ 
+
+over representations (12.10). 
+
+Lemma 12.3 (Local minimality) . Choose y ∈ S⊥ 
+
+> Z
+
+to minimise ν in its coset y + SX ,and choose a representation attaining ν(y). The induced column–row decompositions are line-minimal at all four types. In particular, a zero local field has no incident nonzero lines. Proof. The decompositions at the odd types are line-minimal by definition. At an even vertex, a shorter decomposition c′ + r′ = c + r would satisfy 
+
+t = c + c′ = r + r′ ∈ (CA ⊗ F∆2 ) ∩ (F∆2 ⊗ CB ) = CA ⊗ CB .
+
+Replacing the incident column and row fields changes both expressions in (12.10) by the local X-check ιvt and decreases the total line count. This contradicts coset minimality. A zero field has the zero decomposition, which uses no lines. □
+
+For a representation attaining ν(y) and with local minimality at all four types, put 
+
+Sij = {v ∈ Vij : ( Cj + Ri)|Q(v)̸ = 0 }, S0 = S00 ⊔ S11 , S1 = S01 ⊔ S10 .
+
+Every active vertex uses at least one line, so |Sij | ≤ ν(y). For the distance argument set 
+
+αd = δ2
+
+256 , ad = κα d
+
+2 , Ad = 64 
+
+κ2α2
+
+> d
+
+, Bd = 64 
+
+δ2 . (12.12) Call a vertex exceptional if its decomposition uses at least αd∆ lines, and ordinary otherwise; write Se 
+
+> ij
+
+for the exceptional set. 38 LARSEN AND VDOVINA 
+
+Lemma 12.4 (Spectral line estimates) . Suppose that the representation attains ν(y), is locally line-minimal at all four types, and satisfies ν(y) < a dM . Then 
+
+|Se 
+
+> ij
+
+| ≤ Ad
+
+∆2 |S¯i¯j |, ¯i = 1 − i, ¯j = 1 − j. (12.13) 
+
+If every t ∈ T ⊆ V00 shares a nonzero C0-column with an ordinary vertex of S10 , then 
+
+T ⊆ S00 and 
+
+|T | ≤ Bd
+
+∆ |S01 |. (12.14) 
+
+The corresponding statements hold for rows and after relabelling the corner types. Proof. At an exceptional vertex, local minimality and (12.5) give weight at least κα d∆2. Its nonzero squares have active opposite corners, using y or y′ as appropriate. With E = Se
+
+> ij
+
+and W = S¯i¯j , (12.4) therefore gives 
+
+κα d∆2|E| ≤ ∆2|E|| W |
+
+M + 4∆ √︂ |E|| W |.
+
+Since |W | < a dM = κα dM/ 2, this implies 
+
+κα d
+
+2 ∆2|E| ≤ 4∆ √︂ |E|| W |,
+
+and squaring proves (12.13). For each t ∈ T , choose a shared nonzero column whose other endpoint w ∈ S10 is ordinary. Local minimality at t gives T ⊆ S00 . The column has at least δ∆ nonzero entries. Fewer than αd∆ transverse rows meet it at w, so at least ( δ − αd)∆ ≥ δ∆/2 entries survive in the local field at w. They give distinct A-sides from t to S01 . Consequently 
+
+δ∆2 |T | ≤ e(T, S 01 ) ≤ ∆|T || S01 |
+
+M + 2 √∆√︂ |T || S01 |.
+
+Here |S01 | < a dM ≤ δM/ 4, and hence 
+
+δ∆4 |T | ≤ 2√∆√︂ |T || S01 |.
+
+Squaring gives (12.14). □
+
+Lemma 12.5 (Exactness below the line threshold) . Under the hypotheses of Theorem 12.2, if y ∈ S⊥ 
+
+> Z
+
+admits a representation (12.10) with fewer than adM nonzero lines in total, then y ∈ SX . The dual statement holds after interchanging the diagonal classes and the component pairs. Proof. Minimise line norm in y + SX and choose a minimum representation; the resulting norm remains below adM . Suppose that the resulting vector is nonzero. Lemma 12.3 gives local minimality at all four types, so Lemma 12.4 applies. Both S0 and S1 are nonempty: if either were empty, local minimality would force all four line fields to vanish. The following argument uses only local minimality and the estimates in Lemma 12.4, which are invariant under corner and direction relabelling. Arrange 
+
+|S1| ≥ | S0|, |S10 | ≥ | S01 |.QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 39 
+
+This requires no new coset minimisation. The degree conditions (12.6) imply ∆2 ≥ 4Ad, ∆ > 32 Ad
+
+3αd
+
+. (12.15) Thus at most |S10 |/4 vertices of S10 are exceptional. Select one nonzero line at each ordinary vertex, and retain a direction selected at least half the time, say columns. There are 
+
+m ≥ 3|S10 |/8 distinct selected columns. Their other endpoints form a set T ⊆ S00 . Each vertex supports at most ∆ columns, so 
+
+|T | ≥ m
+
+∆ ≥ 316∆ |S0|. (12.16) Lemma 12.4 also gives |T | ≤ Bd|S01 |/∆ ≤ Bd|S10 |/∆. Therefore 
+
+m
+
+|T | ≥ 3∆ 8Bd
+
+= 32 αd∆.
+
+If θ is the exceptional proportion of T , ordinary vertices support fewer than αd∆ lines and any vertex supports at most ∆ selected columns. Hence m/ |T | ≤ αd∆ + θ∆, giving 
+
+θ ≥ αd/2. Together with (12.16), this yields 
+
+|Se00 | ≥ 3αd
+
+32∆ |S0|.
+
+But (12.13) gives |Se00 | ≤ Ad|S0|/∆2, contrary to (12.15). The row case is identical after reflection. The minimum representative is therefore zero, proving y ∈ SX . The dual argument is the same. □
+
+If x ∈ S⊥ 
+
+> Z
+
+, product-expansion at each odd type gives 
+
+ν(x) ≤ 2 wt( x)
+
+κ∆ .
+
+Since n = M ∆2, the bound wt( x) < κa d
+
+2∆ n = δ2κ2
+
+1024∆ n
+
+implies ν(x) < a dM . Lemma 12.5 therefore proves the distance assertion (12.7), including its dual form. 12.3. A local reduction for a small mismatch. A representable mismatch is a vector 
+
+ζ = C0 + C1 + R0 + R1
+
+whose fields are sums of compatible component-code lines. Define 
+
+μ(ζ) = min (︁ ∥C0∥ + ∥C1∥ + ∥R0∥ + ∥R1∥)︁ 
+
+over these representations. Retain α, A from (12.6) and put 
+
+a = κα 
+
+8 , B = 1024 
+
+δ2 . (12.17) 
+
+Lemma 12.6 (Spectral mismatch reduction) . Under the hypotheses of Theorem 12.2, if 
+
+ζ̸ = 0 and μ(ζ) < aM , there exist a vertex v and u ∈ Σv, extended by zero outside Q(v),such that 
+
+wt( ζ) − wt( ζ + u) > 12 wt( u). (12.18) 40 LARSEN AND VDOVINA 
+
+Proof. Take a representation attaining μ(ζ) and put uv = ( Cj + Ri)|Q(v) for v ∈ Vij . Each decomposition is line-minimal: a shorter decomposition changes both parts by the same tensor-codeword, preserving ζ and reducing the total line count. Thus a zero local field has no incident nonzero lines. For Sij = {v ∈ Vij : uv̸ = 0 } we have |Sij | ≤ μ(ζ) < aM .Suppose that no reduction (12.18) exists. Write 
+
+ov = ( C¯j + R¯i)|Q(v), ζ|Q(v) = uv + ov.
+
+Extending uv by zero, the stalled inequality is wt( ζ) − wt( ζ + uv) = wt( uv + ov) − wt( ov)= wt( uv) − 2| supp( uv) ∩ supp( ov)|≤ 12 wt( uv).
+
+Hence the intersection has at least wt( uv)/4 elements. Call a vertex exceptional if it uses at least α∆ lines. At such a vertex product-expansion gives wt( uv) ≥ κα ∆2. The marked intersection squares have active opposite corners. With E = Se 
+
+> ij
+
+and W = S¯i¯j , mixing gives 
+
+κα 
+
+4 ∆2|E| ≤ ∆2|E|| W |
+
+M + 4∆ √︂ |E|| W |.
+
+Since |W | < aM = καM/ 8, we obtain 
+
+|Se 
+
+> ij
+
+| ≤ A
+
+∆2 |S¯i¯j |. (12.19) Let T ⊆ V00 consist of endpoints of selected nonzero C0-columns with ordinary other endpoints in S10 . Local minimality gives T ⊆ S00 . For each t ∈ T , choose one such column 
+
+c, with other endpoint w ∈ S10 . The stalled inequality for c ∈ Σw, extended by zero, reads wt( ζ) − wt( ζ + c) = wt( c) − 2| supp( c) \ supp( ζ)| ≤ 12 wt( c).
+
+Thus at least wt( c)/4 ≥ δ∆/4 entries of c lie outside the support of ζ. On this column, 
+
+ζ = c + R1 + ( C1 + R0), while fewer than α∆ rows of R1 meet it at w. At least ( δ/ 4 − α)∆ ≥
+
+δ∆/8 squares therefore have nonzero C1 + R0-field. They give distinct A-sides from t to 
+
+S01 . Since |S01 | < aM ≤ δM/ 16, (12.3) yields 
+
+δ∆8 |T | ≤ ∆|T || S01 |
+
+M + 2 √∆√︂ |T || S01 |, δ∆16 |T | ≤ 2√∆√︂ |T || S01 |.
+
+Consequently 
+
+|T | ≤ B
+
+∆ |S01 |. (12.20) The same argument applies to rows and to every relabelling of the corner types. Both S0 = S00 ⊔ S11 and S1 = S01 ⊔ S10 are nonempty, since otherwise local minimality makes all fields zero. Relabel so that |S1| ≥ | S0| and |S10 | ≥ | S01 |. By (12.19) and ∆ 2 ≥ 4A,at most |S10 |/4 vertices of S10 are exceptional. Select a nonzero line at each ordinary vertex and retain a direction selected at least half the time, say columns. There are m ≥ 3|S10 |/8distinct selected columns, with other endpoints in a set T ⊆ S00 satisfying 
+
+|T | ≥ m
+
+∆ ≥ 316∆ |S0|, |T | ≤ B
+
+∆ |S10 |.QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 41 
+
+Thus m
+
+|T | ≥ 3∆ 8B = 32 α∆.
+
+If θ is the exceptional proportion of T , the same mean is at most α∆ + θ∆. Hence θ ≥ α/ 2, and 
+
+|Se00 | ≥ 3α
+
+32∆ |S0|.
+
+This contradicts (12.19), which bounds the same quantity by A|S0|/∆2, since ∆ > 32 A/ (3 α). The row case is the reflected argument. □
+
+12.4. Sequential decoding and confinement. We use the sequential mismatch decoder of [9, Sections 4–5], with a half-weight improvement threshold. Its inputs are the exact local syndrome blocks and the incidence and coordinate tables; its moves are found by searches in the fixed local sum-codes. For an X-error, at every v ∈ V01 ⊔ V10 choose a minimum-Hamming-weight representative 
+
+ϵv of its local syndrome, using a fixed-size search. Extend local vectors by zero and put 
+
+e′ 
+
+> 01
+
+=∑︂ 
+
+> v∈V01
+
+ϵv, e′ 
+
+> 10
+
+=∑︂ 
+
+> v∈V10
+
+ϵv, ζ0 = e′ 
+
+> 01
+
++ e′
+
+> 10
+
+.
+
+Initialise ζ = ζ0 and ˆ︁ C0 =ˆ︁ C1 =ˆ︁ R0 =ˆ︁ R1 = 0. While ζ̸ = 0, find v ∈ Vij and u ∈ Σv
+
+satisfying (12.18), choose a minimum-line decomposition u = c + r, and update 
+
+ζ ← ζ + u, ˆ︁ Cj ←ˆ︁ Cj + c, ˆ︁ Ri ←ˆ︁ Ri + r. 
+
+If no such vector exists, declare failure. At ζ = 0, return ˆ︁ 
+
+e = e′ 
+
+> 01
+
++ˆ︁ C1 +ˆ︁ R0. (12.21) 
+
+Completion of the proof of Theorem 12.2. The distance assertion was proved above. For decoding, replace the unknown error e in the analysis by a minimum-weight representative of e + SX , of weight t = wt SX (e) and with the same syndrome. At each odd vertex, 
+
+e|Q(v) + ϵv ∈ Σv, wt( ϵv) ≤ wt( e|Q(v)).
+
+Product-expansion gives a decomposition of this sum using at most 2 wt( e|Q(v))/(κ∆) lines. Summing over the two odd types produces four initial fields representing ζ0, with total line count at most 4 t/ (κ∆). Also wt( ζ0) ≤ 2t.For any prefix of flips, the mismatch-weight decrease gives ∑︂ 
+
+> u
+
+wt( u) ≤ 2 wt( ζ0) ≤ 4t. 
+
+Each minimum-line flip decomposition uses at most wt( u)/(κ∆) lines. Adding these decom-positions to the initial representation shows that throughout the procedure 
+
+μ(ζ) ≤ 4tκ∆ + 1
+
+κ∆∑︂ u
+
+wt( u) ≤ 8tκ∆ < aM (t < γn ). (12.22) The last inequality follows from γ = κa/ (8∆) = δ2κ2/(2 18 ∆). Lemma 12.6 prevents failure. Every move decreases the integer mismatch weight, so the procedure terminates after at most wt( ζ0) moves. 42 LARSEN AND VDOVINA 
+
+At termination, 
+
+ζ0 =ˆ︁ C0 +ˆ︁ C1 +ˆ︁ R0 +ˆ︁ R1,
+
+and the output also equals e′ 
+
+> 10
+
++ˆ︁ C0 +ˆ︁ R1. At each odd vertex it therefore differs from ϵv by a local vector in Σ v, and has the prescribed syndrome. To prove logical correctness, add the accumulated fields to the initial decompositions of e|Q(v) + ϵv. Their two odd-type partial sums both equal e +ˆ︁ e, and their total line count satisfies the strict bound in (12.22). Since 
+
+a < a d, Lemma 12.5 gives e +ˆ︁ e ∈ SX .Only local searches are performed. For fixed local data, precompute minimum syndrome representatives, minimum-line decompositions, and the possible reducing moves. Initialise local mismatch views and a queue of vertices admitting a move in O(n) indexed word operations. A flip changes at most ∆ 2 qubits and affects at most 4∆ 2 local stars; only these local tests need refreshing. There are O(n) moves, giving the asserted running time. Duality proves the corresponding guarantee for Z-errors. A Pauli error of weight less than γn has both components in range. For confinement, let B0 count the nonzero local syndrome blocks and put W0 =∑︁ v wt( ϵv). A zero syndrome block has zero minimum representative, while every representative has weight at most ∆ 2. Hence 
+
+W0 ≤ ∆2B0 ≤ ∆2 wt( HZ eT ), wt( ζ0) ≤ W0.
+
+Decoder success gives ∑︁ u wt( u) ≤ 2W0. For a minimum-line flip decomposition, product-expansion gives wt( c) + wt( r) ≤ ∆(︁ ℓ(c) + ℓ(r))︁ ≤ wt( u)
+
+κ .
+
+The output (12.21) therefore has weight at most 
+
+W0 + 1
+
+κ∑︂ u
+
+wt( u) ≤ (1 + 2 /κ )W0.
+
+Since ˆ︁ e lies in the original error coset, wt SX (e) ≤ wt( ˆ︁ e). This proves (12.9); the dual argument is identical. □
+
+The confinement estimate uses the prescribed matrices formed by concatenating a basis of every local check space, retaining any dependencies between different vertices. With these matrices, (12.9) holds throughout the stated range of reduced weights. 12.5. Direct quaternionic spectral input. Quaternionic congruence quotients supply finite groups with directional Ramanujan estimates in every positive characteristic. We establish the arithmetic input and then use the directional generators to form strictly framed left–right square complexes. Fix a prime p, a power q = pe, and distinct elements S0 = {τ1, . . . , τ d} ⊆ F× 
+
+> q
+
+, where d ≥ 2. Put ∆ = q + 1, K = Fq(t), and 
+
+L = Fq2 (t), D = ( L/K, , t ) = L{F }/(F 2 = t, F α = ¯ αF ).
+
+For τ ∈ S0 let 
+
+Aτ = {[1 + αF ] : α ∈ Fq2 , N Fq2 /Fq (α) = τ −1}, ΓS = ⟨A τ : τ ∈ S0⟩.QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 43 
+
+The brackets denote projective classes. The sets Aτ are inverse closed and have cardinality ∆. The interchange formula (8.2) holds in every characteristic. 
+
+Theorem 12.7 (Direct quaternionic congruence spectra) . Set 
+
+B0(t) = t∏︂  
+
+> τ∈S0
+
+(t − τ ).
+
+There is m0 such that every even m ≥ m0 admits a monic irreducible polynomial P of degree 
+
+m with P ≡ 1 (mod B0). For every such P , let ΓS (P ) be the kernel of projective reduction and put GP = Γ S /ΓS (P ). Then 
+
+GP ∼= PSL 2(Fqm ), NP := |GP | = qm(q2m − 1) gcd(2 , q m − 1) .
+
+Each Aτi maps injectively to a generating set of GP . The quotient 
+
+XP = Γ S (P )\T d
+
+> ∆
+
+is a directional product cube complex with NP vertices. Its directional adjacency matrices Mi
+
+are commuting real symmetric matrices, and every directional graph is simple, connected, nonbipartite, and Ramanujan: 
+
+Mi1 = ∆ 1,⃦⃦⃦ Mi⃓⃓ 1⊥⃦⃦⃦ ≤ 2√q. 
+
+For every nonempty J ⊆ [d], the biadjacency matrix between fixed types ϵ and ϵ +∑︁ i∈J ei in the full type lift, with one edge for each J-cube, is 
+
+PJ =∏︂ 
+
+> i∈J
+
+Mi, PJ 1 = ∆ |J|1,⃦⃦⃦ PJ⃓⃓ 1⊥⃦⃦⃦ ≤ (2 √q)|J|.
+
+These assertions include p = 2 . For fixed p and d, the power q = pe can be taken arbitrarily large before the level P varies. Proof. The quaternion algebra is ramified precisely at 0 and ∞. The generators and the simply transitive vertex action on T d
+
+> ∆
+
+, including characteristic two, are described in [12, Section 2.7]. Prime levels and the finite image. For the fixed modulus B0, the prime-polynomial estimate gives #{P monic irreducible : deg P = m, P ≡ 1 (mod B0)} = qm
+
+mφ (B0) + Oq,B 0(︄ 
+
+qm/ 2
+
+m)︄ ;see [21, Section 2.2, equation (3)]. Thus the required primes exist in every sufficiently large even degree. Write E = Fq[t]/(P ) and θ = t mod P . Choose a constant-field generator 
+
+Z, with Z2 = c0 in odd characteristic and Z2 + Z = c0 in characteristic two. The defining quadratic is irreducible over Fq and has a root z in E, since m is even. The order 
+
+Fq[t, B −10 ]⟨Z, F ⟩ reduces to M2(E) under 
+
+Z ↦ −→ {︄ diag( z, −z), p̸ = 2 ,
+
+diag( z, z + 1) , p = 2 , F ↦ −→ (︃ 0 θ
+
+1 0)︃ .
+
+The four basis elements 1 , Z, F, ZF remain independent. The determinant of 1 + αF , for 
+
+N (α) = τ −1, is 1 − θ/τ ̸ = 0. 44 LARSEN AND VDOVINA 
+
+For the single-direction subgroup Γ τ = ⟨A τ ⟩, strong approximation, with its fixed congruence condition at 0, gives PSL 2(E) ≤ im(Γ τ ) ≤ PGL 2(E); see [12, Section 6.5]. In odd characteristic, 
+
+NE/ Fq (1 − θ/τ ) = τ −mP (τ ) = τ −m
+
+is a square. An element of E× is a square precisely when its norm to Fq is a square, so the directional image lies in PSL 2(E). In characteristic two PGL 2(E) = PSL 2(E). Consequently each directional image, and the full image GP , is PSL 2(E). Local incidence and cell stabilizers. Increase m0 so that m > 2d. A word of length at most 2d is represented by a product of factors 1 ± αF whose coordinates in 1 , Z, F, ZF have degree at most d in t. Two projectively distinct such products have a nonzero coordinate minor of degree at most 2 d. Their reductions therefore remain distinct. This preserves the directional generators and all mixed factorisation tables. The action of Γ S (P ) is free on vertices. If a nonidentity element stabilized a cube, it would send a corner to a different corner. Vertex transitivity conjugates it to a mixed word of length at most d, while normality keeps that word in Γ S (P ). Short-word injectivity excludes this possibility. Thus the prime kernel acts freely on cells, also in characteristic two, and XP has the asserted local product structure. Directional Ramanujan bounds. The graph in direction τ is also the tree quotient associated with Γ τ (P ). Its reduction image is GP , so it is connected. Short-word injectivity makes it simple. For |E| > 3, the group PSL 2(E) is perfect. Indeed, commutators of diag( a, a −1), with a2̸ = 1, and upper unipotents give all upper unipotents; conjugation gives the lower ones, and these generate SL 2(E). A connected bipartite Cayley graph would give a nontrivial homomorphism GP → Z/2Z. Hence each directional graph is nonbipartite. For completeness, the automorphic argument works also in characteristic two. Fix 
+
+v = t − τ , put Hv = PGL 2(Kv) and K0 
+
+> v
+
+= PGL 2(Ov), and let H = PGL 1(D). At 0, let m0
+
+be the radical of the local maximal order and let U0 be the kernel of conjugation on m0/m20;equivalently, U0 is the image of 1 + m0 in H(K0). For split places w, take the maximal compacts K0 
+
+> w
+
+determined by the maximal order of [12, Section 2.2]. Put 
+
+UP = ker (︁ K0 
+
+> P
+
+→ PGL 2(E))︁ , U v = U0 × H(K∞) × UP ×∏︂  
+
+> w / ∈{ 0,∞,v,P }
+
+K0
+
+> w
+
+.
+
+The group H(K∞) is compact, and the congruence description in [12, Sections 2.6–2.7 and 6.5] gives H(K) ∩ (HvU v) = Γ τ (P ). Thus Γ τ (P )\Hv is the summand indexed by the identity double coset in 
+
+H(K)\H(AK )/U v =∐︂ 
+
+> α
+
+Λα\Hv.
+
+There are finitely many summands: the adelic quotient is compact because D is division, and its quotient by HvU v is discrete. Extension by zero intertwines the Hv-action. The 
+
+K0 
+
+> v
+
+-invariant functions on the required summand are graph vertex functions, with Haar measure proportional to counting measure. Global Jacquet–Langlands in positive characteristic identifies each automorphic con-stituent with a reduced-norm character or a cuspidal GL 2 transfer, with the same local QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 45 
+
+representation at v; see [22, Theorem 3.2] and [12, Section 6.6.4]. In degree two the noncus-pidal discrete transfers are the character case. A spherical character of PGL 2(Kv) is trivial or g ↦ → (−1) v(det g), since it factors through 
+
+K× 
+
+> v
+
+/(︁ O× 
+
+> v
+
+(K× 
+
+> v
+
+)2)︁ ∼= Z/2Z.
+
+This description remains valid in characteristic two. The corresponding adjacency eigenvalues are ±(q + 1). For a cuspidal constituent, Drinfeld’s theorem [23] gives the eigenvalue 
+
+√q(α + α−1), with |α| = 1. Connectivity and nonbipartiteness leave only the constant eigenvector among the trivial eigenvalues. This proves the bound 2 √q.Mixed directions. The inverse-closed generating sets give real symmetric matrices. Unique square completion gives MiMj = Mj Mi. The fixed-type diagonal is the product PJ by the mixed-path count in Section 10. Since every Mi preserves 1⊥,⃦⃦⃦ 
+
+PJ⃓⃓ 1⊥⃦⃦⃦ ≤∏︂ 
+
+> i∈J⃦⃦⃦
+
+Mi⃓⃓ 1⊥⃦⃦⃦ ≤ (2 √q)|J|.
+
+Finally, powers q = pe are unbounded, so all prescribed lower bounds on q, including 
+
+q − 1 ≥ d, can be met before fixing the local data. □
+
+Remark 12.8 (Type signs) . The estimates in Theorem 12.7 are between fixed type classes. On the whole full type lift, the direction-i operator is Mi ⊗ Fi, where Fi flips the ith type coordinate. Type characters, extended constantly over GP , give eigenvalues ±∆. Similarly the J-diagonal has type-sign eigenvalues ±∆|J|. The spectrum therefore consists of these type-sign modes and the eigenvalues controlled on 1⊥ in the base group coordinate. In particular, the four-type square lift has two opposite-type bipartite diagonal graphs; each has degree ∆ 2, trivial eigenvalues ±∆2, and all remaining eigenvalues of absolute value at most 4 q.12.6. Strictly framed left–right square complexes. Let G be a finite group and A, B 
+
+inverse-closed generator families. Put ∆ A = |A| and ∆ B = |B|. The left and right actions define the following four-type square complex. Generator occurrences are retained as labels, even if their images in G coincide; in formulas we also write a, b for these images. Take four vertex classes G00 , G 01 , G 10 , G 11 and one square q(g, a, b ) for every ( g, a, b ) ∈
+
+G × A × B, with corners 
+
+g00 , (ag )01 , (gb )10 , (agb )11 . (12.23) The A-sides are 
+
+g00 ←→ (ag )01 , h10 ←→ (ah )11 ,
+
+and the B-sides are 
+
+g00 ←→ (gb )10 , h01 ←→ (hb )11 .
+
+Each displayed side is indexed by its initial group element and its generator label. The boundary of q(g, a, b ) uses the bottom and top A-sides indexed by ( g, a ) and ( gb, a ), and the left and right B-sides indexed by ( g, b ) and ( ag, b ). Squares remain distinct when their vertex images happen to agree. Denote the resulting square complex by X lr (G; A, B ). 
+
+Proposition 12.9 (Cartesian charts and strict framing) . Every vertex has a Cartesian square neighbourhood A × B. The generator labels define a strict Cartesian framing, and 
+
+|Gij | = |G|, |Q| = |G|∆A∆B .46 LARSEN AND VDOVINA 
+
+Consequently every fixed pair of component codes defines a compatible datum on this complex. Proof. The inverse local charts at a vertex with group coordinate h are vertex (a, b ) ↦ −→ incident square 
+
+h00 q(h, a, b )
+
+h01 q(a−1h, a, b )
+
+h10 q(hb −1, a, b )
+
+h11 q(a−1hb −1, a, b ).
+
+(12.24) Each is a bijection because its corner equation uniquely determines the first entry of q. The chart label of an incoming A-side is a, although reversing its Cayley orientation would use 
+
+a−1; the analogous convention applies to b. Thus the labels in (12.24) refer to the typed sides themselves. Along an A-side, the common squares have fixed label a and varying label b at both endpoints. Along a B-side they have fixed b and varying a. All transverse label transitions are therefore the identity. This proves strictness and compatibility. The count follows from the indexing of Q. The four types make the corners of every square distinct, also when generator labels represent involutions. □
+
+Proposition 12.10 (A product-quotient description) . The complex X lr (G; A, B ) is the quotient of a Cartesian product of two bipartite Cayley graphs by a free diagonal G-action. The product is a cubical cover of degree |G|.Proof. Let YA have vertices ( x, i ) ∈ G × { 0, 1} and edges ( x, 0) ←→ (ax, 1) labelled a. Let 
+
+YB have vertices ( y, j ) and edges ( y, 0) ←→ (b−1y, 1) labelled b. These are bipartite doubles of left Cayley graphs; inversion closure permits the second indexing convention. Right diagonal multiplication (( x, i ), (y, j )) · h = (( xh, i ), (yh, j )) preserves the labelled graphs and their product. Its vertex orbits are identified by (( x, i ), (y, j )) ↦ −→ (xy −1)ji .
+
+The four corners of a product of the displayed edges consequently map to (12.23), with 
+
+g = xy −1, and its sides have the prescribed indices. This identifies the cubical quotient. The action is free on vertices and preserves types; a stabilizer of a cell fixes its unique corner of any given type and is trivial. The quotient map is therefore a cubical cover of the stated degree. □
+
+Directional spectra. Write 
+
+LAf (g) = ∑︂ 
+
+> a∈A
+
+f (ag ), RB f (g) = ∑︂ 
+
+> b∈B
+
+f (gb ).
+
+The adjacent-type biadjacency matrices are LA and RB . Inversion identifies each left Cayley graph with the corresponding right Cayley graph. If their mean-zero norms are at most λA, λ B , the same bounds hold here. Left and right actions commute, and the two opposite-type biadjacency matrices are 
+
+P0 = LARB , P1 = LT
+
+> A
+
+RB = LARB .QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 47 
+
+Both preserve 1⊥, so their norms there are at most λAλB . The equality for P1 uses inversion closure of A, with multiplicities retained. Apply this construction with G = GP , A = AP , and B = BP . Theorem 12.7 gives ∆A = ∆ B = q + 1 and λA, λ B ≤ 2√q. The square complex has type classes of size |GP | and 
+
+nP = |GP |(q + 1) 2 squares, directional mean-zero norm at most 2 √q, and opposite-type norm at most 4 q. Strict framing allows the two-sided robust component pairs to be chosen independently of the arithmetic level. Their tensor checks commute by Theorem 5.1, and the spectral transfer theorem applies once its local degree conditions are met. The advantage of this realization is that the quaternionic generators supply the spectral bounds while the strict Cartesian framing permits a freely chosen fixed robust component pair. The square coordinates are explicit group products, and the same local codes and decoder tables apply at every congruence level. This realizes the four-type left–right quantum Tanner incidence of Leverrier–Zémor [8, 9] using the specified quaternionic quotient and generators. 12.7. Robust component codes and prescribed rates. All transverse transports are the identity, so every fixed component pair is holonomy invariant. We now make the choice of a robust pair effective and fix the local data before the congruence level varies. 
+
+Lemma 12.11 (Effective selection of the local datum) . Fix a prime p and a rational 
+
+0 < ρ < 1/2. There exist a fixed power q = pe, ∆ = q + 1 , positive rational δ, κ , and binary component codes with 
+
+k := dim CA = ⌊ρ∆⌋, dim CB = ∆ − k, 
+
+such that both component pairs are κ-product expanding, all four component codes have distance at least δ∆, and (12.6) holds. Such a choice can be found by a terminating determin-istic finite search over independently chosen component codes of the stated complementary dimensions. Proof. Put ε = ρ/ 2. Let H2 denote binary entropy and H−12 its inverse with values in [0 , 1/2]. The proof of [4, Theorem 1, equation (7)] permits the fixed positive constant 
+
+κ0 = 12 min {︃ 14[︁ H−12 (ε/ 8) ]︁ 2, H −12 (ε2/8) }︃ .
+
+Choose rational 0 < κ < κ 0 and set δ = κ. For ∆ ≥ 2/ρ , both dimensions and both codimensions are at least ε∆. The theorem, applied to independent random codes of the displayed dimensions, gives product expansion with probability tending to one. Their duals are again independent uniform codes of complementary dimensions. A union bound gives the property for both pairs simultaneously at every sufficiently large length; this is the argument in the proof of [4, Corollary 1]. Putting any nonzero component word on one matrix line in the appropriate sum-code shows that product expansion implies distance at least κ∆ for all four codes. The constants δ, κ were fixed before choosing the degree. Powers pe are unbounded, so some ∆ = pe + 1 lies beyond the existence threshold and satisfies both degree inequalities. We also require q − 1 ≥ 2 for the two arithmetic directions. For effectiveness, enumerate these powers in increasing order. At each degree satisfying the numerical gates, enumerate pairs of row-reduced binary generator matrices with dimensions 48 LARSEN AND VDOVINA 
+
+k, ∆ − k. Compute the four codeword spaces and their distances. For each of the two sum-codes, enumerate all column–row decompositions and record the minimum line count for each resulting vector. The product-expansion inequalities with rational κ are then exact finite tests. Every degree requires a finite computation, and the existence result guarantees eventual success. Fix the first successful pair, its bases, dual bases, and local decoder tables. □
+
+This finite preprocessing is performed once, after the characteristic and target component rate are fixed and before the congruence level varies. The chosen component codes are installed through the four charts (12.24); their compatibility then holds at every level. 
+
+Corollary 12.12 (Quaternionic quantum Tanner families) . Fix a prime p and 0 < R < 1.There exist a power q = pe, fixed binary component codes, constants η, γ, χ > 0, a fixed polynomial B0, and m0 such that every admissible prime P of even degree m ≥ m0 gives a binary square code on X lr (GP ; AP , B P ) with 
+
+nP = ( q + 1) 2 qm(q2m − 1) gcd(2 , q m − 1) , KP ≥ Rn P , dP ≥ ηn P .
+
+Every row and column of either prescribed check matrix has weight at most ∆2, where 
+
+∆ = q + 1 . The sequential decoder corrects each Pauli component of reduced weight less than 
+
+γn P in O(nP ) indexed word operations, from exact syndromes, and the small-set syndrome bound holds with constant χ. One may take 
+
+η = δ2κ2
+
+1024∆ , γ = δ2κ2
+
+218 ∆ , χ = κ
+
+∆2(κ + 2) .
+
+All local data are fixed before the level varies. Proof. Choose rational 0 < ρ < 1/2 with (1 − 2ρ)2 > R , and apply Lemma 12.11. Choose two distinct nonzero arithmetic directions and the modulus B0 of Theorem 12.7. At every admissible level, Proposition 12.9 gives the compatible component datum. The checks are 
+
+SX =∑︂ 
+
+> v∈V00 ⊔V11
+
+ιv(CA ⊗ CB ),SZ =∑︂ 
+
+> v∈V01 ⊔V10
+
+ιv(C⊥ 
+
+> A
+
+⊗ C⊥ 
+
+> B
+
+).
+
+Along a common side, the two restrictions are scalar multiples of words in a component code and its dual, in the same coordinates. Their dot product vanishes, proving SX ⊥ SZ .There are 2 |GP |k(∆ − k) prescribed checks of either Pauli type. Hence 
+
+KP ≥ | GP |(︁ ∆2 − 4k(∆ − k))︁ = |GP |(∆ − 2k)2,
+
+and KP
+
+nP
+
+≥ (1 − 2k/ ∆) 2 ≥ (1 − 2ρ)2 > R. 
+
+A check is supported on one star of size ∆ 2. Each qubit belongs to two stars of each Pauli type and therefore to at most 2 k(∆ − k) ≤ ∆2/2 checks in either matrix. This proves the claimed sparsity. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 49 
+
+The directional bounds are 2 √q ≤ 2√∆, and the opposite-type bound is 4 q ≤ 4∆. Thus all hypotheses of Theorem 12.2, including its degree conditions, are verified. That theorem supplies the displayed distance, decoding, and syndrome constants. Finally, the group order in Theorem 12.7 gives the block length, which tends to infinity with m. □
+
+The two inputs to the family are the product-expansion theorem for random component codes and the quaternionic directional Ramanujan theorem. Their combination gives every prescribed rate R ∈ (0 , 1) in every positive arithmetic characteristic, together with fixed local data, positive relative distance, and the stated linear-time decoding guarantee. 13. Output-linear construction of the check matrices 
+
+We describe the cost of assembling the sparse check matrices from indexed incidence tables and given component codes. Section 14 constructs these tables from the arithmetic congruence data. We count operations on indexed adjacency and incidence tables. For fixed local parameters, an index fits in a word of O(log n) bits, and one table lookup, index operation, or binary-field operation counts as one word operation. Under this convention the procedures below take 
+
+O(n) operations. The explicit binary output has O(n log n) bits, since each nonzero entry carries row and column indices. Charging a polynomial in the index length for indexed access and arithmetic gives an O(n polylog n) bit bound. Section 14 includes the cost of constructing the finite arithmetic complex itself. 13.1. The two-colour square code. Suppose the two-coloured digraph is given by indexed adjacency lists for EA, E B , a factorisation table, and bases for the component codes. An oracle may replace the table, provided its evaluation cost is added to the bounds below. Put 
+
+N = |V | and n = N ∆A∆B .(1) For every composable A-then-B path ab , look up φ(ab ) = b′a′. Create its square qubit and record its four lifted corners and four lifted sides. Each square has exactly one such path, so this creates precisely n qubits. (2) Group the square records at each lifted vertex according to the Cartesian chart (3.4). The same records give the transition permutations (3.6). (3) At every x ∈ V0, take tensor products of the chosen bases of Ax and Bx, place them on Q(x), and extend them by zero. These are the displayed rows of HX .(4) Compute bases of A⊥ 
+
+> y
+
+and B⊥ 
+
+> y
+
+by Gaussian elimination in the component spaces. At every y ∈ V1, extend their tensor products by zero to obtain the displayed rows of 
+
+HZ .
+
+Proposition 13.1 (Square-code complexity) . With constant-time access to the factorisation table, the square procedure uses 
+
+O(︁ N (∆ A∆B )2 + N poly(∆ A + ∆ B ))︁ 
+
+word operations in a direct sparse implementation. For fixed colour degrees and fixed component-code descriptions, it uses O(n) word operations and writes O(n) sparse entries, or O(n log n) bits when the indices are recorded in binary. 50 LARSEN AND VDOVINA 
+
+Proof. There are n squares to enumerate. The number of displayed rows is at most 2N(︁ kAkB + (∆ A − kA)(∆ B − kB ))︁ ,
+
+and each row has at most ∆ A∆B nonzero entries. The linear algebra for the dual bases takes place only in component spaces of dimensions at most ∆ A and ∆ B . These observations give the claimed bound. For fixed local parameters, every output index uses O(log n) bits. □
+
+Compatibility can also be checked locally: transport a component generator matrix across each lifted side and compare its row space with the component code at the other endpoint. For fixed degrees this adds only O(n) word operations. 13.2. The top-dimensional cubical code. Suppose the directional edge lists and square-completion tables of X are given. The cube containing a prescribed tuple of edge germs is recovered by adjacent factorisations. Cubic compatibility makes the result independent of the sequence of swaps. Retain N = |X0|, D =∏︁ i ∆i, and n = N D .(1) Fix the type 0 d. For every base vertex v and tuple (a1, . . . , a d) ∈
+
+> d∏︂
+> i=1
+
+Ai(v),
+
+create the unique top cube at v0d with these edge germs. Store its 2 d typed corners, its edge incidences, and the two-faces needed for the transition tables. Each top cube has a unique 0 d-corner, so each of the n qubits is created once. (2) Group the cube records at their vertices to obtain the local bijections κx of (7.1). Their two-faces give the transition permutations τ ie.(3) At every selected X-vertex, form a pure-tensor basis of ⨂︁ i Ci,x and extend it by zero to Ω d(X). At every selected Z-vertex, do the same for ⨂︁ i C⊥ 
+
+> i,z
+
+.The output is the complete prescribed list of local tensor-basis checks. Its row count gives the dimension bound of Section 7. 
+
+Proposition 13.2 (Cubical-code complexity) . Put 
+
+κX =∏︂ 
+
+> i
+
+ki, κZ =∏︂ 
+
+> i
+
+(∆ i − ki).
+
+With indexed square-completion tables, the cubical procedure for the prescribed local check lists uses 
+
+O(︂ n2dd2 + N D (sX κX + sZ κZ )+ 2 dN∑︂ 
+
+> i
+
+poly(∆ i))︂ . (13.1) 
+
+word operations. For fixed dimension, directional degrees, and component codes, this is O(n)
+
+word operations, with O(n) sparse entries and an O(n polylog n) bit implementation. Proof. Each of the n top cubes has 2 d corners, O(2 dd) edge incidences, and O(2 dd2) two-face incidences. At most N (sX κX + sZ κZ ) tensor-basis rows are displayed, each with support at most D. The remaining local linear algebra computes dual component bases. Summing these costs proves (13.1). The fixed-data bit bound includes the cost of the binary indices and indexed access. □QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 51 
+
+For the function-field quaternionic complexes, the square interchange is given by (8.2). With q and the local directions fixed, this finite table can be computed once. The same is true of fixed local component bases and their duals. Thus, once the finite quotient GI and its directional Cayley lists have been enumerated, the check matrices are assembled in the complexity just stated. 14. Construction from congruence data 
+
+We bound the bit cost of producing the finite complexes and prescribed check matrices used above. The arithmetic data for the square family are the directional generating sets and their left–right realization on the finite quotient. For the top-dimensional examples, the local incidence is specified by the quaternionic factorisation tables. 14.1. Fixed data and the output representation. The output consists of qubit and check labels and the nonzero entries of both binary matrices, with binary row and column indices. Dependent rows are retained. The constant field, dimension, directional degrees, and fixed component-code bases are chosen before the level varies. The square-family local selection is the terminating procedure of Lemma 12.11. Its tensor-basis supports, syndrome minimizers, line decompositions, and reducing moves are precomputed once. The quaternionic factorisation tables are also precomputed for the top-dimensional construction. For a monic irreducible P ∈ Fq[t], put 
+
+m = deg P, FP = Fq[t]/(P ).
+
+At the prime levels of Section 12, the quaternionic quotient is GP = PSL 2(FP ), so 
+
+|GP | = qm(q2m − 1) gcd(2 , q m − 1) , log |GP | = Θ( m). (14.1) 
+
+Lemma 14.1 (Enumeration of the finite quotient) . Given P , one can list GP without repetition in O(|GP | poly( m)) bit operations, using O(m)-bit labels. Multiplication, inversion, and conversion to consecutive integer indices then cost poly( m) bit operations each. Proof. Represent field elements by polynomials of degree below m. Polynomial arithmetic and extended Euclid have polynomial bit cost. Enumerate SL 2(FP ) by the disjoint families (︃ 
+
+a bc (1 + bc )/a )︃ (a̸ = 0 , b, c ∈ FP ),(︃ 0 b
+
+−b−1 d)︃ (b̸ = 0 , d ∈ FP ).
+
+These contain qm(q2m − 1) matrices. In odd characteristic retain the smaller of A, −A under a fixed ordering. In characteristic two the centre is trivial. Multiplication and inversion followed by this normalization have polynomial bit cost. Sorting and binary search provide integer indices within the same total bound. □
+
+14.2. Direct square enumeration. Fix two quaternionic directions, with reduced gen-erating sets AP , B P , each of size ∆ = q + 1. For the unconditional family, enumerate (g, a, b ) ∈ GP × AP × BP and write the four corners 
+
+g00 , (ag )01 , (gb )10 , (agb )11 .
+
+The local charts are (12.24); their transverse transitions are the identity. Thus group multiplication directly indexes the qubits by GP × AP × BP , with nP = ∆ 2|GP |.52 LARSEN AND VDOVINA 
+
+For a quaternionic chamber with ab = b′a′, the corresponding typed corners are 
+
+g00 , (ga )01 , (gb ′)10 , (gab )11 .
+
+The fixed interchange table and supplied compatible local bases give the same direct incidence-and-check assembly. 
+
+Proposition 14.2 (Construction of the square checks) . For fixed local degrees, the square incidence tables and coordinate transitions are constructed with O(|GP |) group operations. On the left–right realization, fixed component codes give sparse check matrices in O(nP poly( m)) 
+
+bit operations. The same bound holds for quaternionic chambers with compatible local bases supplied or generated within that bound. Proof. Each index ( g, a, b ) requires a bounded number of group multiplications and fixed-table lookups. The corner and side records give the local Cartesian charts. Section 13 then writes the tensor-basis checks in bounded work per qubit for fixed local parameters. Lemma 14.1 gives the bit cost. For quaternionic chambers, the fixed interchange table computes the incidences and the supplied compatible local bases give the tensor-basis checks. □
+
+14.3. The arithmetic construction bound. Let B0 be the fixed modulus of the arithmetic spectral construction in Section 12, enlarged by any fixed excluded factors. Require deg P = m, m even , P ≡ 1 (mod B0). (14.2) The fixed-modulus prime-polynomial estimate supplies these levels for every sufficiently large even m.
+
+Theorem 14.3 (Sparse construction at a growing congruence level) . Fix the local data of the left–right square family in Theorem B, or the top-dimensional function-field family of Section 8. A deterministic algorithm writes its prescribed sparse binary check matrices in 
+
+O(nP polylog nP )
+
+bit operations, given either an admissible P or a sufficiently large even degree m. In either family nP = Θ( q3m). Finding P , splitting, and reducing the fixed quaternionic data take at most 
+
+O(qm poly( m)) = O(n1/3 
+
+> P
+
+polylog nP )
+
+bit operations. The same assembly bound holds for quaternionic square chambers with compatible local data supplied or generated within that bound. Proof. Enumerate the qm monic degree-m polynomials, testing the congruence and irre-ducibility. Modular powering and polynomial gcds give polynomial cost per test; existence guarantees termination within O(qm poly( m)) bit operations. Since m is even, Fq2 embeds in FP . Find a root of a fixed defining polynomial by enumerating FP . In characteristic two an irreducible polynomial Z2 + Z + c0, c0 ∈ Fq, gives the quadratic constant extension, with conjugation sending a root z to z + 1. In either characteristic use the splitting 
+
+α ↦ −→ (︃ α 00 ¯α)︃ , F ↦ −→ (︃ 0 ξ
+
+1 0)︃ , ξ = t mod P. QUANTUM CODES FROM CUBE COMPLEXES AND LATTICES 53 
+
+These satisfy F 2 = ξ and F α = ¯ αF . Evaluate the fixed generators and normalize their projective matrices. At the selected levels their determinants are squares. The fixed number of square-root searches and reductions also costs O(qm poly( m)) bit operations; in characteristic two the square roots are unique. Enumerate GP by Lemma 14.1 and form the directional Cayley lists. For the square family use Proposition 14.2. For the top-dimensional family, the precomputed interchange table (8.2) and Section 13.2 give the full type lift and its checks, with nP = ( q + 1) d|GP |.Both enumeration costs are O(|GP | poly( m)). Equation (14.1) gives m = Θ(log nP ) and proves the bounds. □
+
+14.4. Finite covers with effective quotient data. For a regular cover of a fixed finite complex with several vertex orbits, choose lifts of the base faces and attaching elements γbf 
+
+for facet incidences f < b . A finite quotient θ : Γ 0 ↠ G gives lifted incidences (g, b ) ↦ −→ (gθ (γbf ), f ).
+
+Suppose that the attaching images are supplied, G is enumerable in O(|G| polylog |G|) bit operations, and its operations and label conversions have polylogarithmic cost. Copying the fixed base incidences and compatible local matrices then gives the same bound. This includes the Hurwitz construction of Section 8.2 with quotients and directional images in such an effective representation. For the prime-level square families, the characteristic, target rate, local degrees, and com-ponent codes are fixed first. Lemma 12.11 gives their finite preprocessing. The construction then outputs the complete prescribed sparse check lists in O(nP polylog nP ) bit operations as the level grows. The same incidence tables and fixed local data support the sequential decoder of Theorem A. 
+
+Acknowledgements 
+
+Nadia S. Larsen was supported by the Research Council of Norway (RCN), grants nos. 324944, 345433 and 361617. Part of this research was carried out during a visit of the second-named author to the Department of Mathematics at the University of Oslo in June 2026. She thanks her hosts for their hospitality. 
+
+Use of AI assistance 
+
+An AI assistant (ChatGPT) was used for bibliographic research, manuscript editing, assistance with developing a notion of strict Cartesian framing and the decoding algorithms in section 12. 
+
+References        
+
+> [1] A. R. Calderbank and P. W. Shor, Good quantum error-correcting codes exist , Phys. Rev. A 54 (1996), 1098–1105. [2] I. Dinur, M.-H. Hsieh, T.-C. Lin, and T. Vidick, Good quantum LDPC codes with linear time decoders ,in: Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC 2023), ACM, 2023, 905–918. [3] I. Dinur, T.-C. Lin, and T. Vidick, Expansion of higher-dimensional cubical complexes with application to quantum locally testable codes , arXiv:2402.07476v3, 2025. [4] G. Kalachev and P. Panteleev, Two-sided robustly testable codes , arXiv:2206.09973v3, 2023. 54 LARSEN AND VDOVINA
+
+[5] R. G. Gallager, Low-density parity-check codes , I.R.E. Transactions on Information Theory, 1962-01, Vol.8(1), 21–28. [6] D. Gottesman, Stabilizer codes and quantum error correction , Ph.D. thesis, California Institute of Technology, 1997; arXiv:quant-ph/9705052. [7] N. S. Larsen and A. Vdovina, Higher-dimensional digraphs from cube complexes and their spectral theory ,Groups Geom. Dyn. 18 (2024), no. 4, 1427–1467. [8] A. Leverrier and G. Zémor, Quantum Tanner codes , in: 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS), IEEE, 2022, 872–883. [9] A. Leverrier and G. Zémor, Decoding quantum Tanner codes , IEEE Trans. Inform. Theory 69 (2023), no. 8, 5100–5115. [10] O. Å. Mostad, E. Rosnes, and H.-Y. Lin, Asymptotically good generalized quantum Tanner codes , IEEE J. Sel. Areas Inf. Theory 6 (2025), 367–382. doi:10.1109/JSAIT.2025.3594310. [11] P. Panteleev and G. Kalachev, Asymptotically good quantum and locally testable classical LDPC codes ,in: Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing (STOC 2022), ACM, 2022, 375–388. [12] N. Rungtanapirom, J. Stix, and A. Vdovina, Infinite series of quaternionic 1-vertex cube complexes, the doubling construction, and explicit cubical Ramanujan complexes , Internat. J. Algebra Comput. 29 
+
+(2019), no. 6, 951–1007. [13] A. Vdovina, Drinfeld–Manin solutions of the Yang–Baxter equation coming from cube complexes , Internat. J. Algebra Comput. 31 (2021), no. 4, 775–788. [14] A. M. Steane, Multiple-particle interference and quantum error correction , Proc. Roy. Soc. London Ser. A 452 (1996), 2551–2577. [15] R. M. Tanner, A recursive approach to low complexity codes , IEEE Trans. Inform. Theory 27 (1981), no. 5, 533–547. [16] O. Å. Mostad, E. Rosnes, and H.-Y. Lin, Improved construction of generalized quantum Tanner codes ,International Symposium on Topics in Coding (ISTC), 2025, 1–5. doi:10.1109/ISTC65386.2025.11154489. [17] M. Bafna, A. Li, and Q. T. Nguyen, Good quantum locally testable codes from product expansion ,arXiv:2609.26735, 2026. [18] W. Gay and F. Granha Jeronimo, Asymptotically good quantum locally testable codes , arXiv:2609.20780v2, 2026. [19] M. Sipser and D. A. Spielman, Expander codes , IEEE Trans. Inform. Theory 42 (1996), no. 6, 1710–1722. doi:10.1109/18.556667. [20] Y. Chen, M. M.-Y. Huang, Y. Liu, and E.-C. Tang, Cubical sheaf complexes with constant expansion with applications to asymptotically good qLTCs , arXiv:2609.28028v1, 2026. [21] E. Bank, L. Bary-Soroker, and L. Rosenzweig, Prime polynomials in short intervals and in arithmetic progressions , Duke Math. J. 164 (2015), no. 2, 277–295. arXiv:1302.0625. [22] A. I. Badulescu and Ph. Roche, Global Jacquet–Langlands correspondence for division algebras in characteristic p, Int. Math. Res. Not. IMRN 2017 , no. 7, 2172–2206. doi:10.1093/imrn/rnw094. [23] V. G. Drinfeld, The proof of Peterson’s conjecture for GL (2) over a global field of characteristic p, Funct. Anal. Appl. 22 (1988), no. 1, 28–43. doi:10.1007/BF01077720. 
+
+Department of Mathematics, University of Oslo, Norway 
+
+Email address : nadiasl@math.uio.no 
+
+CUNY Graduate Centre and City College, USA 
+
+Email address : avdovina@ccny.cuny.edu

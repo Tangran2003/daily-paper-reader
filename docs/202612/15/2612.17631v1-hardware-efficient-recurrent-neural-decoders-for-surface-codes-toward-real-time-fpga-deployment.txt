@@ -1,0 +1,1098 @@
+Title: Hardware-Efficient Recurrent Neural Decoders for Surface Codes: Toward Real-Time FPGA Deployment
+
+URL Source: https://arxiv.org/pdf/2612.17631v1
+
+Published Time: Mon, 14 Dec 2026 01:19:33 GMT
+
+Number of Pages: 24
+
+Markdown Content:
+FERMILAB-PUB-26-0908-ETD-STUDENT 
+
+## Hardware-Efficient Recurrent Neural Decoders for Surface Codes: Toward Real-Time FPGA Deployment 
+
+Karrie Kah Yee Chey, 1, 2 Giuseppe Di Guglielmo, 1 Vince Kurtz, 2 Andy C. Y. Li, 1 and Gabriel N. Perdue 1
+
+> 1
+
+Fermi National Accelerator Laboratory, Batavia, IL 60510, USA 
+
+> 2
+
+School of Computing, DePaul University, Chicago, IL 60604, USA 
+
+(Dated: December 14, 2026) Real-time surface-code quantum error correction requires accurate decoders that operate within the resource and timing constraints of classical hardware. There may be scaling advantages to running decoding algorithms on edge hardware, with the possibility of co-locating in the cryogenics offering even further savings. This motivates studies of efficient decoders that may be translated to hardware. We study neural-network decoders based on gated recurrent units (GRUs) for rotated surface codes at distances d = 5 , 7, 9 under simulated circuit-level noise. Across the tested physical error rates of 0 .3%, 0 .4%, and 0 .5%, single-basis Z-memory GRU decoders reduce logical error probabilities by 14.3–41.8% relative to uncorrelated minimum-weight perfect matching (MWPM). At 
+
+p = 0 .4%, sharing recurrent layers between X- and Z-memory decoders reduces the total parameter count by 31–50% while retaining an advantage over uncorrelated MWPM in both bases. Distilled student models achieve 3.68-fold and 3.31-fold parameter reductions at d = 5 and d = 7, respectively, while retaining a decoding advantage over uncorrelated MWPM after quantization. At d = 9, mixed-precision quantization preserves the performance of the full teacher with no statistically detectable degradation on the evaluated samples. Correlated MWPM outperforms the joint GRU decoders at d = 7 and d = 9. FPGA synthesis shows that reducing numerical precision can shift resource usage from digital signal processing (DSP) blocks to lookup tables (LUTs) with comparable inference latency. At d = 5, the estimated initiation interval of 5.44 μs at 200 MHz is shorter than the nominal shot duration of 5.5 μs. These findings demonstrate the complementary roles of architectural and numerical compression and motivate the joint optimization of decoding accuracy, model complexity, and hardware efficiency for scalable quantum error correction. 
+
+I. INTRODUCTION 
+
+Quantum error correction (QEC) enables reliable quantum computation by encoding logical information across multiple physical qubits and repeatedly measuring stabilizers to detect errors without collapsing the encoded quantum state. Among the proposed QEC schemes, the surface code is particularly promising because of its lo-cality and relatively high error threshold [1–3]. Recent experimental demonstrations of logical error suppression below the surface-code threshold [4] highlight the im-portance of developing classical processing systems ca-pable of supporting fault-tolerant quantum computation at scale. As quantum systems increase in size, classical decoders must process an increasing volume of syndrome information while satisfying the throughput and latency requirements imposed by quantum operations [5]. Minimum-weight perfect matching (MWPM) remains a widely used approach to surface-code decoding [3, 6–8]. Neural-network decoders offer an alternative by learning statistical relationships between syndrome information and logical errors directly from training data [9–12]. Re-cent advances demonstrated high decoding accuracy on experimental quantum processors [13], as well as real-time decoding on commercial computing accelerators [14]. Dedicated hardware implementations using field-programmable gate arrays (FPGAs) and application-specific integrated circuits (ASICs) provide further op-portunities to address the computational requirements of QEC [15–18], with experimental demonstrations of FPGA-based real-time quantum error correction [19, 20]. For neural decoders, however, translating decoding ac-curacy into hardware efficiency requires consideration of several interacting design choices. The computational requirements of a neural decoder are determined not only by the underlying quantum error correction code, but also by how the decoding function is represented and executed. Networks with comparable parameter counts may exhibit different decoding capabilities, while reducing numerical precision does not necessarily lead to proportional reductions in hardware resource require-ments or inference latency. Knowledge distillation [21] and quantization-aware training [22, 23] provide com-plementary mechanisms for reducing computational re-quirements, but their effectiveness depends on the char-acteristics of the network architecture and its numerical representation. Treating architectural design, numerical precision, and hardware implementation as independent optimization problems may therefore obscure opportuni-ties for more efficient decoding. In this work, we investigate these interactions using gated recurrent unit (GRU) decoders for rotated sur-face codes at code distances d = 5 , 7, 9 under simulated circuit-level noise. We examine how recurrent depth and hidden width influence decoding performance, and in-vestigate the trade-off between decoding accuracy and parameter sharing in joint X/Z memory-basis decoders. Knowledge distillation and fixed-point quantization are subsequently used to explore the complementary roles of architectural and numerical compression. Using hls4ml arXiv:2612.17631v1 [quant-ph] 10 Dec 2026 2[24–26], we evaluate FPGA resource utilization and esti-mated inference timing across different numerical preci-sions, reuse factors, and synthesis configurations. Our results show that architectural compression can retain a decoding advantage over uncorrelated MWPM at smaller code distances, while numerical compression pro-vides an alternative at d = 9, where reducing model ca-pacity compromises decoding performance. FPGA syn-thesis further demonstrates that numerical precision pro-vides an additional degree of freedom for balancing digi-tal signal processing (DSP) and lookup table (LUT) uti-lization while maintaining comparable inference latency. At d = 5, the estimated initiation interval indicates that the synthesized decoder can potentially keep pace with the nominal shot arrival rate.   
+
+> II. BACKGROUND, RELATED WORK, AND OUR CONTRIBUTIONS A. Surface-code QEC and syndrome measurements
+
+In this work, we evaluate the performance of the pro-posed neural decoder architecture on the surface code [1], which is one of the best-studied QEC architectures and the standard against which new approaches are judged. Each surface code is governed by an accuracy threshold [2]: below a critical error rate, encoded information can be protected arbitrarily well as the code grows. Here we study the rotated surface code [27] for significant qubit-count savings over the original layout. Figure 1 illustrates the rotated surface-code layouts and how physical errors give rise to detection events. A canonical pedagogical in-troduction to the surface code can be found in Ref. [3]. We use Stim [28] as a fast stabilizer-circuit simulator to generate our training and test data. Hardware demon-strations have shown a distance-5 code outperforming a distance-3 code [29] and distance-5 and distance-7 codes running memory experiments below threshold [4].  
+
+> B. Minimum-weight perfect matching
+
+MWPM, based on the blossom algorithm [6], is a widely used decoder for the surface code [2]. PyMatch-ing [7] is an open-source package for MWPM decoding. Its implementation of the sparse blossom algorithm [8] provides an efficient exact MWPM solver. Standard or uncorrelated MWPM assumes indepen-dent graphlike error mechanisms, each producing at most two detection events. However, a single physical fault can introduce correlations between error mechanisms, such as the X and Z components of a Y error. Support for correlated matching was introduced in PyMatching v2.3. The correlated decoder uses two matching passes, with the errors inferred in the first pass used to reweight the matching graph for the second pass [30]. A detailed re-view of state-of-the-art decoding algorithms for surface codes can be found in Ref. [31]. Uncorrelated MWPM was used as the benchmark dur-ing model development and optimization. We evaluate decoding performance against both uncorrelated and cor-related MWPM.  
+
+> C. Neural-network (NN) decoders
+
+Neural networks can learn error correlations that matching must have specified manually, and recurrent networks are a natural fit for a stream of syndrome rounds. Small surface codes have been decoded with classification by feedforward networks [9], and the same work discussed the time such a decoder needs in hard-ware. A recurrent network with long short-term memory (LSTM) layers outperformed uncorrelated MWPM [10] by detecting correlations between bit-flip and phase-flip errors. A follow-up [32] applied the LSTM decoder to color codes under circuit-level noise. Reference [11] ap-plied an NN decoder to surface codes of arbitrary size, up to code distances over 1,000, under depolarizing noise. An NN decoder was found to beat correlated and uncor-related MWPMs on small surface codes with distances d=3 and d=5 by handling correlated defects better [12]. AlphaQubit [13], a recurrent, transformer-based decoder using analog readout information as input, outperformed correlated and uncorrelated MWPMs and tensor-network decoders. AlphaQubit 2 [14] reaches near-optimal logi-cal error rates for surface and color codes under realistic noise, and decodes surface codes up to distance 11 in real time, under 1 μs per cycle, on commercial accelerators. The AlphaQubit and AlphaQubit 2 results, while promis-ing, use a network too large to deploy on an FPGA.  
+
+> D. Knowledge distillation and quantization
+
+The knowledge in a large model or an ensemble can be distilled into a single smaller model that is easier to deploy, by training the small model on the large one’s softened outputs [21]. MWPM was distilled into a graph-attention decoder trained on Google’s experi-mental data [33]. They found no gain in accuracy, with training about five times slower. Some of us used distilla-tion to fold a mixture-of-experts model for qudit control into a single network for deployment on programmable logic [34]. In Ref. [22], they introduced a quantization scheme for inference with integer arithmetic only, with a training procedure that simulates quantization so the network keeps its accuracy. The QKeras library [23] used in this work introduces automatic per-layer, heteroge-neous quantization of deep networks, reaching nanosec-ond inference on FPGAs for event selection at the Large Hadron Collider. 3d = 3       
+
+> 9 data, 8 checks
+> d= 5
+> 25 data, 24 checks
+> d= 7
+> 49 data, 48 checks
+> d= 9
+> 81 data, 80 checks
+> X-type check
+> Z-type check data qubit
+> Xerror detection event flipped Zcheck
+> XX
+
+(a) (b)                      
+
+> FIG. 1. (a) Rotated surface-code layouts at d= 3 ,5,7,9. Each code consists of d2data qubits (dots) and d2−1 stabilizer checks, equally divided between X- and Z-type checks. The stabilizer checks act on four data qubits in the interior (squares) and two at the boundaries (half-disks). Each check is measured once per syndrome-extraction round using an associated ancilla qubit, not explicitly shown. (b) A single Xerror on the central data qubit of the d= 5 code produces two detection events at the adjacent Z-type checks in an otherwise error-free circuit. The adjacent X-type checks are unaffected. Both panels use the rotated surface-code geometry generated by Stim.
+> E. FPGA motivation
+
+A decoder must be accurate, keep pace with the QEC cycle (about a microsecond for superconducting qubits), and integrate with the control system in hard real time to support logical operations [5]. For example, Ref. [15] explored the hardware cost of fully connected feedfor-ward neural-network decoders for small surface codes, and found performance competitive with the state of the art under 30 ns as ASICs and under 90 ns on FPGAs. Some of us trained a neural network to infer control-pulse coefficients for single-qubit rotations [35], as an accelerator for quantum control on programmable logic, and later extended the work to arbitrary single-qubit ro-tations on an embedded device [36]. Further, in Ref. [34], some of us used machine-learning models to set control-pulse parameters for selective number-dependent arbi-trary phase (SNAP) gates on microwave-cavity qudits, reaching gate trace infidelity near 10 −3. The Quantum Instrumentation Control Kit (QICK) [37] is an open-source qubit controller built on Xilinx radio-frequency system-on-chip (RFSoC) FPGAs. Some of us [38] embed-ded a neural network for transmon readout in the QICK with hls4ml and quantization-aware training, reaching 96% single-shot fidelity with a latency of 32.25 ns and under 16% of the FPGA’s lookup tables. For readout on FPGAs, HERQULES [39] combines matched filters with a small neural network to detect relaxation errors, us-ing under 8% of an FPGA’s lookup tables. Multiplexed readout of five qubits was achieved in under 50 ns on an RFSoC with a quantization-aware network, losing 0.9% of fidelity relative to floating point [40]. QubiCML [41] combines real-time readout signal processing with neural-network inference on an FPGA for mid-circuit measure-ment, reaching 98.5% fidelity within a 500 ns readout window and 54 ns of inference latency.  
+
+> F. FPGA-based real-time decoding and hls4ml
+
+Several decoders already run on FPGAs or ASICs. For example, Ref. [16] implemented a distributed union-find decoder, Helios, on an FPGA. In Ref. [17], the Collision Clustering decoder was introduced and implemented on an FPGA and an ASIC. In Ref. [19], an FPGA decoder was integrated into the control system of a supercon-ducting processor. Micro Blossom [18] accelerates exact MWPM on an FPGA. Neural decoders have also reached FPGAs [20, 42, 43]. Our FPGA workflow uses hls4ml, introduced to use high-level synthesis to build neural networks into FP-GAs, and map resource use and latency against network hyperparameters [24]. The package was subsequently ex-tended toward low-power FPGA and ASIC implementa-tions, with new Python APIs, quantization-aware prun-ing, and end-to-end FPGA workflows [25].  
+
+> G. Our Contributions
+
+The main contributions of this work are: 
+
+• A GRU-based surface-code decoder architecture that achieves 14.3–41.8% lower logical error proba-bilities than uncorrelated MWPM on held-out test shots for single-basis Z-memory experiments at 
+
+d = 5 , 7, 9 and physical error rates of 0.3%, 0.4%, and 0.5%. 
+
+• A joint GRU decoder architecture that supports both X- and Z-memory experiments through 4shared recurrent layers, reducing the total parame-ter count relative to separate single-basis decoders. 
+
+• A study of how recurrent depth and hidden width affect decoding performance and parameter effi-ciency at d = 5 , 7, 9. 
+
+• An evaluation of model compression at differ-ent code distances using knowledge distillation, post-training quantization, and quantization-aware training. 
+
+• FPGA synthesis of GRU decoders at different nu-merical precisions, with estimates of hardware re-source usage, latency, and throughput.   
+
+> III. METHODOLOGY A. Dataset Generation and Evaluation
+
+We simulate rotated surface-code memory experiments [3, 27] using Stim 1.16.0 [28] under circuit-level noise. A common physical error probability p is assigned to data-qubit depolarization before syndrome-extraction rounds, depolarization after Clifford gates, and basis-dependent Pauli errors after resets and before measurements. The neural decoders are studied at code distances 
+
+d ∈ { 5, 7, 9} with r = d syndrome-extraction rounds, yielding Ndet = ( d2 − 1) d detectors per shot. The Z-and X-memory experiments initialize the logical qubit in |0⟩L and |+⟩L, respectively, and measure the corre-sponding logical observables. The decoding task is to predict logical observable flips from detection events. All neural decoders are studied at p = 0 .004, with ad-ditional single-basis Z-memory experiments at p = 0 .003 and 0 .005. Evaluation pools are partitioned into validation, se-lection, evaluation, and held-out test blocks. The valida-tion block is used to monitor training, the selection block for checkpoint selection, and the evaluation block for ex-ploratory model comparisons. The held-out test blocks are used for final performance assessment. Comparisons specified in advance are distinguished from exploratory comparisons throughout this work. The evaluation pro-tocol is detailed in Appendix A. Decoding performance is quantified by the logical er-ror probability pL, defined as the fraction of incorrectly decoded shots over the full r-round memory experiment. We benchmark against MWPM using PyMatching 2.4.0 [7, 8] on detector error models generated from the corre-sponding Stim circuits with error decomposition enabled. Both uncorrelated and correlated MWPM [30] are con-sidered; unless stated otherwise, MWPM refers to the uncorrelated decoder. We report pL and the normalized logical error probabil-ity pL/p MWPM  
+
+> L
+
+, with both decoders evaluated on identi-cal shots. For comparison with per-round results, we also report the effective logical error probability per round, 
+
+εL = 12[︂ 1 − (1 − 2pL)1/r ]︂ , (1) assuming independent logical flips with constant proba-bility per round. We also report the logical error sup-pression factor [4], Λd/ (d+2) = εL(d)
+
+εL(d + 2) . (2) At a fixed physical error rate, Λ d/ (d+2) measures how much the logical error probability per round decreases when the code distance increases by two. A value greater than 1 indicates error suppression. This allows us to com-pare how well different decoders scale with code distance. For experiments with multiple training seeds, we re-port the mean and sample standard deviation. Error bars are defined in the corresponding figure captions. De-coders are compared using an exact two-sided McNemar test [44] on identical shots, with a per-comparison sig-nificance level of α = 0 .01 for confirmatory comparisons, without multiple-comparison correction. For logical error ratios, paired 99% confidence intervals are estimated using the delta method. Let eGRU and 
+
+eMWPM denote the respective logical error counts and b
+
+and c the discordant counts used in the McNemar test. For the error ratio R = eGRU /e MWPM , the confidence interval is given by 
+
+R exp (︄ ±2.576 √︃ b + ceGRU eMWPM )︄ . (3)  
+
+> B. Neural Decoder Architecture
+
+We employ GRU networks [45] to process sequences of detection events throughout surface-code memory exper-iments. Both the single-basis and joint decoders receive detection events from both stabilizer types. The joint 
+
+X/Z decoder shares recurrent layers between X- and Z-memory experiments, allowing a single network to sup-port both memory bases (Fig. 2). For each shot, the decoder predicts the flip of the logical observable associ-ated with its memory basis. Detection events are mapped onto a common spatial detector layout containing d2 − 1 detector positions and organized into r + 1 temporal slices, where r = d in this study. The first and final slices are zero-padded at absent detector positions to maintain a consistent input dimen-sionality. A binary memory-basis indicator, encoded as 0 for Z memory and 1 for X memory, is appended to the input at each timestep to condition the shared recurrent layers on the memory basis. The resulting input tensor for each shot has dimensions (r + 1) × [( d2 − 1) + 1] = ( d + 1) × d2, (4) 5corresponding to 6 × 25, 8 × 49, and 10 × 81 at code distances d = 5, 7, and 9, respectively. The input sequence is processed by stacked GRU lay-ers using the reset-before formulation, in which the reset gate is applied to the previous hidden state before the recurrent linear transformation: ˜ht = tanh ( Whxt + Uh(rt ⊙ ht−1) + bh) , (5) where rt is the reset gate and ⊙ denotes element-wise multiplication. A GRU layer with input dimension D and hidden dimension H therefore contains 3 H(D + H + 1) trainable parameters, accounting for the input weights, recurrent weights, and biases of the update gate, reset gate, and candidate state. Intermediate layers return the full output sequence, while the final layer returns its final hidden state hfinal .A dense readout layer produces two logits, 
+
+ℓ =[︃ ℓZ
+
+ℓX]︃ = Wout hfinal + bout , (6) where ℓZ and ℓX predict flips of the measured logical ob-servables ZL and XL, respectively. The dense readout layer contains 2( H + 1) trainable parameters for joint de-coders and H + 1 for single-basis decoders. The total parameter count is obtained by summing over all recur-rent layers and the dense readout layer. During supervised training, a basis-dependent mask restricts the binary cross-entropy loss to the logit cor-responding to each shot’s memory basis. The loss is av-eraged independently over shots in each basis and then across bases represented in the batch. During inference, the corresponding logit is selected and thresholded at zero to predict the logical observable flip. We denote an architecture with L recurrent layers and 
+
+H hidden units per layer as L × H. The joint teacher models use 1 × 280, 2 × 280, and 4 × 280 architectures at d = 5 , 7, 9, respectively, corresponding to 257,602, 749,002, and 1,718,362 trainable parameters. At d = 9, a fourth recurrent layer was introduced after the three-layer joint model failed to meet a predefined performance criterion. Single-basis decoders use the same detector layout and reset-before GRU formulation, but omit the memory-basis indicator and employ a single linear readout out-put. We evaluate single-basis architectures with varying recurrent widths and depths to investigate the relation-ship between model capacity and decoding performance. Compact joint students are trained through knowledge distillation (Sec. III D).  
+
+> C. Training and Learning-Rate Selection
+
+The floating-point GRU models are implemented and trained using TensorFlow 2.15 [46] (Keras 2.15). For the joint teacher and primary single-basis decoders, 10 8 fresh shots are generated on the fly per memory basis per epoch, with a batch size of 10 4 shots per basis. The joint teacher models are trained for 80 epochs at d = 5 , 7and 240 epochs at d = 9. Models are trained using the Adam optimizer [47] with global gradient-norm clipping at 0.64 and cosine learning-rate decay [48] to 3 × 10 −5. The primary decoder models use three warmup epochs at d = 7 and d = 9, with no warmup at d = 5. Peak learning rates are selected through preliminary training experiments, with values of 3 × 10 −3, 10 −3, and 5 × 10 −4 at d = 5, 7, and 9, respectively. Additional experiments examining learning-rate sen-sitivity across recurrent depths are presented in Ap-pendix C. The training configurations, including the number of epochs, shots per epoch, and training seeds for each model family, are summarized in Table VII.  
+
+> D. Knowledge Distillation
+
+We use knowledge distillation [21] to train com-pact student decoders using predictions from pretrained teacher models, whose parameters remain fixed during distillation. The student training objective is 
+
+LKD = αLhard + (1 − α)Lsoft , (7) where α controls the contribution of the binary cross-entropy (BCE) loss against ground-truth labels, Lhard .The soft-label loss is defined as 
+
+Lsoft = T 2 BCE ( σ(zt/T ), σ (zs/T )) , (8) where zt and zs are the teacher and student logits, respec-tively, T is the temperature, and σ denotes the sigmoid function. Both loss terms follow the basis-dependent masking and averaging procedure described in Sec. III B. The distillation hyperparameters are selected through preliminary single-basis experiments at d = 5. All joint students use α = 0 and T = 1, with teacher probabilities computed on each freshly generated training batch. The joint student architectures are selected based on preliminary decoding experiments and FPGA resource estimates. The students use 1 × 140, 4 × 100, and 3 × 200 GRU configurations at d = 5, 7, and 9, respectively, con-taining 70,002, 226,102, and 650,802 trainable parame-ters. Students inherit the peak learning rate and warmup configuration of their corresponding teachers and are trained for 160 epochs at d = 5 and d = 7, and 240 epochs at d = 9. Checkpoints are selected by minimiz-ing the combined logical error count across both memory bases on the selection block over the second half of train-ing. Each student is trained with one seed. The distilled students at d = 5 and d = 7 outperform MWPM and are selected for FPGA implementation. At 
+
+d = 9, the distilled student does not outperform MWPM, and the 4 × 280 GRU teacher is retained for FPGA im-plementation. 6layer 1 layer 2 layer L    
+
+> ⋮
+> input xt
+> (d2entries)
+> detection events, slice tt= 0
+> b
+
+h(1) 0
+
+h(2) 0
+
+h(L)0 
+
+> ⋮
+> t= 1
+
+h(1) 1
+
+h(2) 1
+
+h(L)1
+
+> ⋮
+
+⋯⋯⋯⋯⋯  
+
+> t=r
+
+h(1) 
+
+> r
+
+h(2) 
+
+> r
+
+h(L)     
+
+> r
+> ⋮
+> h−1 =0
+> h−1 =0
+> h−1 =0
+> h(1) 0
+> h(L)
+> rDense
+> H→ 2
+
+ℓZ
+
+> Z memory
+
+ℓX                         
+
+> X memory
+> Shot of memory basis b:only ℓbis used
+> training: BCEWithLogits( ℓb,y)decoding: flip if ℓb> 0
+> y: logical observable flipped (0 or 1) last layer: only h(L)
+> ris read out; each GRU layer has Hunits detection event (0 or 1) zero padding (no detector) basis indicator b(Z: 0, X: 1) hidden state, t→t+ 1 layer ℓ→ℓ+ 1, every th(ℓ)
+> t: state after input xt
+> Z-memory example, d= 3
+
+FIG. 2. Architecture of the joint X/Z GRU decoder, illustrated using a d = 3 Z-memory experiment. Detection events are mapped into r + 1 temporal slices, with zero padding at absent detector positions in the first and final slices. A memory-basis indicator b is appended to each input vector. Horizontal arrows represent recurrent connections through time, while vertical arrows represent connections between successive GRU layers. The network consists of L recurrent layers with H hidden units per layer. The final hidden state h(L) 
+
+> r
+
+is mapped to two logits predicting flips of ZL and XL, respectively. Only the logit corresponding to the input memory basis contributes to the training loss and decoding decision. Single-basis decoders follow the same recurrent architecture but omit the memory-basis indicator and use a single-output dense readout ( H → 1). 
+
+E. Quantization 
+
+Post-training quantization (PTQ) is performed us-ing hls4ml with signed fixed-point arithmetic, round-ing ( AP RND ), and saturation ( AP SAT ). Total bit widths are uniform across layers for each numerical quantity, while integer bit widths are determined through layer-wise range profiling using a float64 replay of the floating-point model on calibration samples: 
+
+I = max (1 , ⌊log 2 max |v|⌋ + 2) , (9) where v denotes the profiled numerical values, with I = 1 when all values are zero. The input and activation-table ranges are fixed at 1 and 1 − 10 −6, respectively. The re-maining bits are allocated to fractional precision. As an exception, for the 8-bit QAT model at d = 5, weight and bias integer widths are determined using the 99.9th per-centile of their absolute values. Calibration samples are disjoint from those used to evaluate quantized decoding performance. Quantization-aware training (QAT) [22, 23] is per-formed using a custom GRU implementation in Tensor-Flow that emulates the fixed-point arithmetic and 4096-entry sigmoid and tanh lookup tables of the hls4ml GRU kernel, with straight-through gradients [49]. We denote quantization configurations with a shared arithmetic bit width by W xAy, where x specifies the bit width of weights and biases and y specifies the common bit width of inputs, recurrent states, activation tables, accumulators, and output logits. For mixed-precision configurations, we use W xSyCz, where x, y, and z spec-ify the bit widths of weights and biases; inputs, recur-rent states, and activation tables; and accumulators and output logits, respectively. The accumulator precision is fixed at 24 bits in the W xSyCz configurations. QAT initializes from the selected floating-point stu-dents and continues knowledge distillation with α = 0 and T = 1 for 25 epochs, using 2 × 10 7 freshly generated shots per memory basis per epoch. The learning rate follows cosine decay from 3 × 10 −5 to 3 × 10 −7. Check-points are selected by minimizing the combined logical error count across both memory bases on the selection block using the TensorFlow emulator. Quantized decoding performance is evaluated using hls4ml C-simulation. 7 
+
+> F. FPGA Implementation Workflow
+
+The trained GRU models are converted using hls4ml [24–26] (commit 1259e2b25 ), with modifications to the recurrent layer implementation. All models use the Resource strategy with parallel I/O ( io parallel )and non-stateful GRU layers. Reuse factors (RFs) are varied to investigate the trade-off between resource utilization and inference latency. The GRU layers use the requested RF, while the out-put dense layer requests max(RF , 35). When this value is invalid for the dense layer, hls4ml selects the nearest valid reuse factor. The resulting dense-layer RFs are 35 or 70 at d = 5, 100 at d = 7, and 560 at d = 9. All designs target a clock frequency of 200 MHz. The sigmoid and tanh activation functions use 4096-entry lookup tables over the intervals [ −8, 8) and [ −4, 4), respectively. FPGA implementations target the AMD Virtex Ultra-Scale+ VU13P and VU19P devices. The VU13P designs use the Vivado backend of hls4ml with Vivado HLS and Vivado 2020.1, while the VU19P designs use the Vitis backend with Vitis HLS and Vivado 2024.1. Resource utilization and timing slack are obtained from out-of-context Vivado logic synthesis. Worst-case inference latency and initiation interval (II) are obtained from HLS synthesis reports and converted to time using the target clock period of 5 ns. Latency measures the time required to decode a complete shot, while II deter-mines the rate at which successive shots can be accepted. The designs process complete syndrome sequences and do not perform round-by-round streaming decoding.   
+
+> IV. RESULTS A. GRU Decoding Performance
+
+A finite-size scaling collapse of the uncorrelated MWPM data (Appendix E) yields a threshold estimate of pth ≈ 0.70%. All physical error rates considered in the GRU experiments ( p ≤ 0.005) lie below the threshold es-timates obtained across the investigated fitting domains [Fig. 3(a)]. Across the investigated code distances and physical er-ror rates, the single-basis Z-memory GRU decoders out-perform MWPM in all nine configurations [Fig. 3(b)], with reductions in logical error probability ranging from 14.3% to 41.8%. The smaller improvement at d = 9 and p = 0 .003 may reflect incomplete convergence, as the logical error ratio on the checkpoint-selection block continues to decrease from 0.94 at epoch 200 to 0.87 at epoch 240. The decoding advantage also extends to networks that share recurrent layers between memory bases. At p =0.004, the joint X/Z GRU models achieve lower mean logical error probabilities than uncorrelated MWPM at all three code distances in both memory bases (Fig. 4). Across three training seeds, the mean reduction in logical error probability ranges from 11.8% to 34.8% (Table I). All 18 seed–basis comparisons yield lower observed log-ical error probabilities than MWPM, with 17 compar-isons yielding McNemar P < 0.01. The increased seed-to-seed variability at d = 9, particularly in Z memory, suggests greater sensitivity to the training procedure at larger code distances. The statistical scope of these com-parisons is described in Appendix A. The noise characteristics of the underlying syndrome-extraction circuit also influence decoding performance. The asymmetry in MWPM logical error probabilities be-tween X and Z memory is consistent with the additional depolarizing noise following Hadamard gates on the X-stabilizer ancillas in Stim’s generated surface-code cir-cuits. Removing this noise contribution reduces the X-memory logical error probability by approximately 12% and 18% at d = 5 and d = 7, respectively, with the remaining differences between memory bases consistent with statistical uncertainty (Appendix B). The relative advantage of neural decoding depends on the treatment of error correlations in the classical bench-mark. Compared with correlated MWPM, the floating-point joint GRU models retain their decoding advantage at d = 5, while correlated MWPM achieves lower logical error probabilities at d = 7 and d = 9. The single-basis Z-memory GRU decoders consistently outperform uncorrelated MWPM across three training seeds at p = 0 .004. Their mean logical error ratios remain approximately constant across the investigated code dis-tances, with the largest seed-to-seed variation observed at d = 7 (Fig. 4). The effective logical error proba-bilities per round and corresponding suppression factors (Table II) further indicate that the single-basis GRU de-coders achieve error suppression comparable to that of uncorrelated MWPM in both memory bases. The joint GRU exhibits weaker suppression, particularly between 
+
+d = 7 and d = 9. Sharing recurrent layers between memory bases intro-duces a trade-off between decoding performance and to-tal parameter count (Fig. 4). Although the single-basis decoders achieve lower logical error probabilities in both memory bases, joint decoding reduces the total param-eter count required to support both bases by 49.8% at 
+
+d = 5, 49.9% at d = 7, and 31.0% at d = 9 [Fig. 4(e)]. The smaller reduction at d = 9 reflects the additional recurrent layer used by the joint model. This trade-off is relevant to hardware-constrained implementations in which multiple decoding functions must share limited computational resources.  
+
+> B. Architecture Scaling
+
+We investigate how the allocation of model capac-ity between recurrent depth and hidden width influ-ences decoding performance for single-basis Z-memory experiments at p = 0 .004. Results are obtained on the 80.001 0.002 0.004 0.008 0.015                    
+
+> Physical error rate p
+> 10 −5
+> 10 −4
+> 10 −3
+> 10 −2
+> 10 −1
+> Logical error probability  pL
+> p= 0.004
+> d= 3
+> d= 5
+> d= 7
+> d= 9 d= 11
+> (a) MWPM
+> 0.006 0.008 10 −2
+> 10 −1 pth ≈ 0.7%
+> 0.003 0.004 0.005
+> Physical error rate p
+> 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0
+> Error ratio (decoder / MWPM)
+> MWPM
+> d= 5
+> d= 7
+> d= 9
+> (b) Single-basis GRU
+> GRU correlated MWPM
+
+FIG. 3. (a) Uncorrelated MWPM logical error probability pL versus physical error rate p for Z-memory experiments ( r = d,
+
+d = 3–11, where r counts the number of rounds of error correction and d is the code distance). Lines connect simulated points; points with fewer than 100 logical errors are omitted. The dotted line marks p = 0 .004. The inset shows the threshold crossing region, with the shaded band indicating the variation in threshold estimates across retained fitting windows and minimum code distances (Appendix E). (b) Logical error ratios of single-basis Z-memory GRU decoders and correlated MWPM relative to uncorrelated MWPM on the held-out test sets. Filled markers connected by dash-dotted lines represent correlated MWPM. Error bars represent paired 99% confidence intervals. GRU results at p = 0 .004 and all correlated MWPM comparisons are exploratory. Markers are offset horizontally for clarity. 
+
+evaluation block, predominantly using one training seed per configuration. The comparisons characterize perfor-mance under finite training budgets rather than at con-vergence. The relationship between recurrent depth and decod-ing performance depends on the code distance. Figure 5 compares architectures with hidden widths fixed at 3.5 times the number of detectors per round. 1
+
+Learning rates and training budgets are adjusted for each code distance. Adding a second recurrent layer sub-stantially improves decoding performance at all three in-vestigated code distances. Beyond two layers, perfor-mance largely saturates at d = 5, improves further at 
+
+d = 7, and exhibits a nonmonotonic dependence on depth at d = 9. The observed depth dependence is also influenced by the optimization procedure. At d = 9, changing the peak learning rate alters both the relative performance of dif-ferent recurrent depths and the best-performing architec-ture (Appendix C). Consequently, architecture compar-isons under a common training configuration may reflect differences in optimization dynamics as well as differences in representational capacity. Total parameter count alone does not characterize the decoding performance of a recurrent network. Figure 6 examines the allocation of model capacity between recur-rent depth and hidden width at d = 7. Comparisons be-       
+
+> 1The ratio of 3.5 corresponds to the 280-unit width at d= 9, which gave the best performance among the widths tested in preliminary three-layer GRU experiments. The same ratio gives 84 and 168 hidden units at d= 5 and d= 7, respectively.
+
+tween architectures with similar parameter counts show that deeper networks outperform single-layer networks within the investigated training budgets. Among multi-layer architectures, however, performance differences are generally smaller, suggesting greater flexibility in the al-location of parameters between depth and width. Increasing recurrent depth can partially compensate for a narrower hidden representation. Within the tested architectures, the 70-unit GRU first outperforms MWPM at four recurrent layers, whereas the 168-unit GRU achieves this with two layers. The best observed per-formance is achieved by the largest architecture tested, a five-layer GRU with 168 hidden units per layer and approximately 7 .9 × 10 5 parameters, which reduces the logical error probability by 42.4% relative to MWPM. These results motivate considering recurrent depth and hidden width as distinct architectural design variables rather than using total parameter count as the sole mea-sure of model capacity. For hardware-constrained de-coding, different allocations of a comparable parameter budget may provide opportunities to balance decoding performance against hardware execution requirements. 
+
+C. Knowledge Distillation and Model Compression 
+
+The architectural scaling results motivate the use of knowledge distillation to mitigate the performance loss associated with reducing model capacity. To isolate the contribution of distillation, we compare single-basis Z-memory students trained with soft and hard labels under otherwise identical training conditions (Table III). At d = 5, distillation partially compensates for the per-90.001 0.002 0.005 0.01                  
+
+> Logical error probability  pL
+> (a)
+> Z-memory
+> d= 5 d= 7 d= 9 0.4 0.6 0.8 1.0
+> Error ratio (decoder / MWPM)
+> MWPM (c)
+> 0.001 0.002 0.005 0.01 (b)
+> single-basis: seed 0 only
+> X-memory
+> d= 5 d= 7 d= 9 0.4 0.6 0.8 1.0 MWPM (d)
+> d= 5 d= 7 d= 9 01M 2M 3M
+> Trainable parameters, both bases
+> ZX−49.8% ZX−49.9% ZX−31.0%
+> (e)
+> Model size
+> Two single-basis GRUs (Z + X) One joint X/Z GRU
+> MWPM Correlated MWPM Joint X/Z GRU (mean ± seed SD) Single-basis GRU Individual seeds
+
+FIG. 4. Logical error probabilities (a,b) and corresponding ratios relative to uncorrelated MWPM (c,d) for joint and single-basis GRU decoders and correlated MWPM at p = 0 .004 on the held-out test sets. Left and right panels correspond to Z
+
+and X memory, respectively. For the joint X/Z and single-basis Z GRU decoders, markers and thick error bars represent the mean and sample standard deviation across three training seeds. Small markers indicate individual seed results. Single-basis 
+
+X results correspond to one training seed per configuration. Thin error bars represent 99% sampling intervals, binomial for 
+
+pL and paired for the error ratios. All GRU comparisons are exploratory except the d = 9 joint seed-0 comparisons against uncorrelated MWPM, which were specified in advance. The single-basis X result at d = 9 was obtained from a subsequent evaluation of the test block. Panel (e) compares the total trainable parameter count for supporting both memory bases using two separate single-basis GRUs or one joint GRU. Percentages indicate the reduction in parameter count achieved by joint decoding. 
+
+formance loss associated with reducing the hidden width to 70 units, whereas its benefit is negligible for the larger 140-unit student. This suggests that the usefulness of teacher-provided information may depend on the repre-sentational capacity of the student. However, the re-sults at d = 7 indicate that this benefit does not extend uniformly across architectures: distillation slightly de-grades performance for the larger student and improves the smaller student, but not sufficiently to recover an advantage over MWPM. Overall, distillation only par-tially offsets the performance loss associated with re-duced model capacity, although these comparisons are limited to individual training seeds. For joint X/Z decoding, we achieve substantial archi-tectural compression while preserving an advantage over MWPM at d = 5 and d = 7 in both memory bases (Ta-ble IV). The corresponding compression factors are 3.68 and 3.31, respectively. Despite comparable compression factors, the smaller performance margin over MWPM at 
+
+d = 7 illustrates the increasing difficulty of preserving decoding performance under architectural compression. The students at both distances are trained for twice as many epochs as their teachers, and the contribution of distillation is not isolated in these joint-model experi-ments. At d = 9, reducing both recurrent depth and hid-den width degrades decoding performance below that of MWPM, even with a smaller compression factor of 2.64. Taken together with the architecture scaling results, this finding points to more stringent model capacity require-ments at larger code distances. Given the sensitivity to reduced model capacity at d = 9, we turn to numerical precision reduction as a means of improving hardware efficiency while preserving the full network architecture. 
+
+D. Quantization Results 
+
+Initial PTQ experiments, together with the profiled value ranges, indicate that decoding performance de-pends not only on the total bit width but also on the allocation of integer and fractional bits. Figure 7 illus-trates the sensitivity of decoding performance to weight and shared arithmetic precision at d = 5. While reducing 10 
+
+TABLE I. Test results of the FP32 joint X/Z GRU at p = 0 .004, three training seeds. pL in units of 10 −3; ratios are GRU errors divided by MWPM errors on the same shots, with a paired 99% sampling interval from the discordant counts; P is the exact two-sided McNemar test against uncorrelated MWPM. Only the d = 9 seed-0 comparisons with uncorrelated MWPM were specified in advance; all other P values are exploratory and not corrected for multiple comparisons. “Mean”: mean ±
+
+sample standard deviation over the three seeds (variation between training seeds). “99% sampling”: the same mean with its 99% interval from resampling the test shots jointly for all seeds and both MWPM decoders (sampling uncertainty only). Shots per basis: 2 × 10 6 at d = 5 , 7; 6 × 10 6 (Z) and 2 × 10 6 (X) at d = 9. 
+
+pL (10 −3) pL / MWPM pL / correlated MWPM P vs MWPM 
+
+d Decoder Z X Z X Z X Z X
+
+5 MWPM 7.421 8.593 Correlated MWPM 5.579 6.200 Joint X/Z , seed 0 5.116 5.682 0.689 +0 .015  
+
+> −0.015
+
+0.661 +0 .014  
+
+> −0.014
+
+0.92 +0 .02  
+
+> −0.02
+
+0.92 +0 .02  
+
+> −0.02
+
+< 10 −300 < 10 −300 
+
+Joint X/Z , seed 1 4.968 5.542 0.670 +0 .015  
+
+> −0.015
+
+0.645 +0 .014  
+
+> −0.014
+
+0.89 +0 .02  
+
+> −0.02
+
+0.89 +0 .02  
+
+> −0.02
+
+< 10 −300 < 10 −300 
+
+Joint X/Z , seed 2 5.027 5.590 0.677 +0 .015  
+
+> −0.015
+
+0.651 +0 .014  
+
+> −0.014
+
+0.90 +0 .02  
+
+> −0.02
+
+0.90 +0 .02  
+
+> −0.02
+
+< 10 −300 < 10 −300 
+
+Joint X/Z , mean 5.04 ± 0.07 5.60 ± 0.07 0.679 ± 0.010 0.652 ± 0.008 0.903 ± 0.013 0.904 ± 0.011 99% sampling 5.037 +0 .122  
+
+> −0.120
+
+5.605 +0 .126  
+
+> −0.126
+
+0.679 +0 .013  
+
+> −0.013
+
+0.652 +0 .012  
+
+> −0.012
+
+0.90 +0 .02  
+
+> −0.02
+
+0.90 +0 .02 
+
+> −0.02
+
+7 MWPM 4.354 5.123 Correlated MWPM 2.461 2.645 Joint X/Z , seed 0 3.106 3.501 0.713 +0 .023  
+
+> −0.022
+
+0.683 +0 .021  
+
+> −0.020
+
+1.26 +0 .05  
+
+> −0.04
+
+1.32 +0 .05  
+
+> −0.05
+
+3 × 10 −173 4 × 10 −241 
+
+Joint X/Z , seed 1 3.079 3.622 0.707 +0 .023  
+
+> −0.022
+
+0.707 +0 .021  
+
+> −0.021
+
+1.25 +0 .05  
+
+> −0.04
+
+1.37 +0 .05  
+
+> −0.05
+
+7 × 10 −182 4 × 10 −204 
+
+Joint X/Z , seed 2 3.119 3.452 0.716 +0 .023  
+
+> −0.022
+
+0.674 +0 .021  
+
+> −0.020
+
+1.27 +0 .05  
+
+> −0.04
+
+1.31 +0 .05  
+
+> −0.04
+
+1 × 10 −170 5 × 10 −259 
+
+Joint X/Z , mean 3.102 ± 0.021 3.52 ± 0.09 0.712 ± 0.005 0.688 ± 0.017 1.261 ± 0.008 1.33 ± 0.03 99% sampling 3.102 +0 .091  
+
+> −0.090
+
+3.525 +0 .095  
+
+> −0.094
+
+0.712 +0 .020  
+
+> −0.019
+
+0.688 +0 .018  
+
+> −0.017
+
+1.26 +0 .04  
+
+> −0.04
+
+1.33 +0 .04 
+
+> −0.04
+
+9 MWPM 2.304 2.974 Correlated MWPM 0.907 1.127 Joint X/Z , seed 0 1.966 2.444 0.853 +0 .022  
+
+> −0.021
+
+0.822 +0 .033  
+
+> −0.032
+
+2.17 +0 .08  
+
+> −0.07
+
+2.17 +0 .12  
+
+> −0.11
+
+2 × 10 −59 2 × 10 −37 
+
+Joint X/Z , seed 1 2.258 2.139 0.980 +0 .024  
+
+> −0.024
+
+0.719 +0 .030  
+
+> −0.029
+
+2.49 +0 .09  
+
+> −0.09
+
+1.90 +0 .11  
+
+> −0.10
+
+0.035 9 × 10 −98 
+
+Joint X/Z , seed 2 1.875 2.047 0.814 +0 .021  
+
+> −0.021
+
+0.689 +0 .029  
+
+> −0.028
+
+2.07 +0 .07  
+
+> −0.07
+
+1.82 +0 .10  
+
+> −0.10
+
+7 × 10 −95 1 × 10 −121 
+
+Joint X/Z , mean 2.03 ± 0.20 2.21 ± 0.21 0.88 ± 0.09 0.74 ± 0.07 2.24 ± 0.22 1.96 ± 0.18 99% sampling 2.033 +0 .040  
+
+> −0.039
+
+2.210 +0 .072  
+
+> −0.071
+
+0.882 +0 .019  
+
+> −0.019
+
+0.743 +0 .025  
+
+> −0.025
+
+2.24 +0 .07  
+
+> −0.07
+
+1.96 +0 .10 
+
+> −0.10
+
+weight precision to 12 bits preserves an advantage over MWPM, the same reduction in shared arithmetic preci-sion results in substantial performance degradation, even with 16-bit weights. The distributions of learned weights provide insight into this sensitivity. Figure 8 shows the empirical cu-mulative distributions of absolute weight magnitudes for the d = 5 and d = 7 students. Despite its smaller pa-rameter count, the d = 5 student exhibits more extreme weight values. Under maximum-based range allocation, representing these values in an 8-bit format leaves no fractional bits, causing approximately 77% of the input weights and 68% of the recurrent weights to round to zero. This loss of numerical resolution is consistent with the degradation observed in the 8-bit weight PTQ exper-iment. At d = 7, the corresponding fractions are 26% and 35% when pooled across recurrent layers. However, the first-layer input kernel alone has approximately 79% of its weights rounded to zero. These differences across models and layers motivate numerical profiling at both the model and layer levels when selecting fixed-point formats. The profiled numerical ranges also reveal substantial differences in dynamic range between intermediate com-putations (Appendix D). At d = 5, the accumulators require nine integer bits, whereas the recurrent states re-quire only two. Assigning the same total bit width to both quantities therefore provides substantially different fractional resolutions. These differences motivate mixed-precision arithmetic with independently specified weight and recurrent-state precisions and wider accumulators. At d = 5, W16A16 PTQ preserves the distilled stu-dent’s advantage over MWPM with a small but statis-tically significant degradation relative to floating-point performance (Table IV). Combining percentile-based weight-range allocation with QAT enables further preci-sion reduction to W8S8C24. Although this configuration increases the logical error probability by approximately 18–19% relative to the floating-point student, it retains an advantage over MWPM in both memory bases. At d = 7, the combination of QAT and wider accu-mulators recovers the performance lost through uniform 16-bit PTQ, yielding logical error probabilities compara-ble to those of the floating-point student. This illustrates how precision allocation and further training can jointly mitigate quantization-induced degradation. At d = 9, PTQ of the full joint teacher using W16S16C24 achieves logical error ratios of 0.766 and 11 
+
+TABLE II. Per-round logical error εL = [1 −(1 −2pL)1/r ]/2 with r = d rounds, and suppression factor Λ d/ (d+2) = εL(d)/ε L(d+2), on the test shots of Table I at p = 0 .004. A different model is trained at each d. Joint X/Z and single-basis Z GRUs: εL is the mean over three training seeds ± the sample standard deviation over seeds ± the sampling standard error of the mean; Λ is the ratio of seed means ± the standard errors of the seed means propagated in quadrature (a propagated uncertainty, not a standard deviation of Λ over seeds, since seeds are not paired across d). Other rows: one model, ± sampling standard error. Brackets (below each Λ): 99% sampling interval of Λ from resampling the test shots, independently at each d.
+
+εL (10 −3)Decoder Basis d = 5 d = 7 d = 9 Λ5/7 Λ7/9
+
+MWPM Z 1.493 ± 0.012 0.624 ± 0.007 0.2566 ± 0.0022 2.39 [2 .31 , 2.48] 2.43 [2 .35 , 2.52] 
+
+X 1.731 ± 0.013 0.735 ± 0.007 0.331 ± 0.004 2.35 [2 .28 , 2.43] 2.22 [2 .13 , 2.32] Correlated MWPM Z 1.121 ± 0.011 0.352 ± 0.005 0.1008 ± 0.0014 3.18 [3 .04 , 3.32] 3.49 [3 .32 , 3.67] 
+
+X 1.246 ± 0.011 0.379 ± 0.005 0.1253 ± 0.0026 3.29 [3 .15 , 3.43] 3.02 [2 .84 , 3.23] Joint X/Z GRU Z 1.012 ± 0.015 ± 0.009 0.4443 ± 0.0030 ± 0.0049 0.2263 ± 0.0223 ± 0.0017 2.28 ± 0.02 [2 .19 , 2.36] 1.96 ± 0.11 [1 .89 , 2.03] 
+
+X 1.126 ± 0.014 ± 0.010 0.505 ± 0.013 ± 0.005 0.246 ± 0.023 ± 0.003 2.23 ± 0.04 [2 .15 , 2.31] 2.05 ± 0.12 [1 .97 , 2.14] Single-basis Z GRU Z 0.963 ± 0.009 ± 0.009 0.385 ± 0.020 ± 0.005 0.1577 ± 0.0008 ± 0.0015 2.50 ± 0.08 [2 .41 , 2.61] 2.44 ± 0.08 [2 .35 , 2.53] Single-basis X GRU a X 1.076 ± 0.010 0.427 ± 0.006 0.200 ± 0.003 2.52 [2 .41 , 2.62] 2.14 [2 .03 , 2.26] Distilled student, FP32 b Z 1.168 ± 0.011 0.574 ± 0.006 0.3305 ± 0.0025 2.03 [1 .96 , 2.11] 1.74 [1 .68 , 1.80] 
+
+X 1.271 ± 0.011 0.672 ± 0.007 0.478 ± 0.005 1.89 [1 .83 , 1.96] 1.41 [1 .35 , 1.46]  
+
+> a
+
+Seed 0 only; at d = 9 scored in a second read of the d = 9 X test block. Exploratory: not specified in advance.  
+
+> b
+
+At d = 5 and 7, scored in the first read of the same test shots; no per-shot outcomes were saved, so their sampling uncertainty comes from binomial resampling of the error counts. 
+
+TABLE III. Distilled ( α = 0, T = 1) versus hard-label single-basis Z students of identical architecture at p = 0 .004, trained on the same shots with the same schedule and initialization (one seed each). Ratios are GRU errors divided by MWPM errors on the evaluation block (1 .8 × 10 6 shots); P is the exact two-sided McNemar test between the two students. Each ratio carries a paired 99% sampling interval from the shots on which only one of the two decoders fails. Architecture is GRU layers × units. Exploratory comparisons on a development block. 
+
+pL/p MWPM 
+
+> L
+
+d Student Params Epochs Hard-label Distilled Distilled / hard-label P
+
+5 1 × 140 69,441 80 0.684 +0 .016  
+
+> −0.015
+
+0.680 +0 .015  
+
+> −0.015
+
+0.995 +0 .017  
+
+> −0.016
+
+0.41 1 × 70 20,021 80 0.875 +0 .018  
+
+> −0.018
+
+0.810 +0 .017  
+
+> −0.017
+
+0.926 +0 .017  
+
+> −0.016
+
+1 × 10 −28 
+
+1 × 70 20,021 160 0.852 +0 .018  
+
+> −0.018
+
+0.787 +0 .017  
+
+> −0.017
+
+0.923 +0 .017  
+
+> −0.017
+
+5 × 10 −30 
+
+7 2 × 140 197,541 80 0.764 +0 .025  
+
+> −0.024
+
+0.785 +0 .025  
+
+> −0.025
+
+1.028 +0 .029  
+
+> −0.028
+
+0.0099 2 × 70 54,671 80 1.266 +0 .038  
+
+> −0.037
+
+1.218 +0 .037  
+
+> −0.036
+
+0.962 +0 .022  
+
+> −0.022
+
+1 × 10 −5
+
+0.843 relative to uncorrelated MWPM in Z and X mem-ory, respectively. No statistically detectable degrada-tion relative to floating-point performance is observed on 2 × 10 5 selection-block shots per memory basis, disjoint from the calibration samples. These results motivate retaining the full recurrent ar-chitecture for the subsequent FPGA study at this dis-tance, with compression achieved through reduced nu-merical precision. 12 1 2 3 4 5        
+
+> GRU layers L
+> 0.6 0.8 123
+> Logical error ratio (GRU / MWPM)
+> MWPM
+> d= 5
+> d= 7
+> d= 9 ring: minimum observed depth beating MWPM star: d= 9, L= 3 from an earlier run
+
+(a)       
+
+> 30k 100k 300k 1M
+> Trainable parameters
+> MWPM
+> d= 5 (84 units)
+> d= 7 (168 units)
+> d= 9 (280 units)
+
+(b) width = 3.5 × detectors per round 
+
+FIG. 5. Logical error ratios relative to uncorrelated MWPM as a function of (a) recurrent depth and (b) trainable parameter count for single-basis Z-memory GRUs at p = 0 .004. Hidden widths are 84, 168, and 280 units, with peak learning rates of 3 × 10 −3, 10 −3, and 5 × 10 −4 at d = 5 , 7, 9, respectively. Training budgets are 80 epochs at d = 5 , 7 and 160 epochs at d = 9. Rings identify the shallowest architecture outperforming MWPM within each tested width. The star denotes an earlier d = 9, 
+
+L = 3 configuration trained using a different training-shot stream and checkpoint-selection procedure. Error bars are paired 99% confidence intervals on the ratio, from the shots on which exactly one of the GRU and MWPM fails. 30k 100k 300k 1M     
+
+> Trainable parameters
+> 0.6 0.8 123
+> Logical error ratio (GRU / MWPM)
+> MWPM
+> 70 units/layer, L= 1-10 168 units/layer, L= 1-5 1 × 172 2 × 140 1 × 255 frontier
+
+(a)              
+
+> d= 7, p= 0.004
+> 12345678910
+> GRU layers L
+> MWPM
+> 70 units/layer 168 units/layer
+
+(b) 
+
+FIG. 6. The same model comparisons are shown as a function of (a) trainable parameter count and (b) recurrent depth for single-basis Z-memory GRUs at d = 7 and p = 0 .004. The vertical axis shows logical error ratios relative to uncorrelated MWPM. The solid and dashed purple lines connect architectures with 70 and 168 hidden units per recurrent layer, respectively. The dotted gray line traces the best observed performance within increasing parameter budgets, using one training run per architecture. Faint markers indicate additional training seeds, and diamond markers denote architectures outside the two width families. Error bars are paired 99% confidence intervals on the ratio, from the shots on which exactly one of the GRU and MWPM fails; additional seeds are shown without error bars. 
+
+E. FPGA Resource Utilization and Latency 
+
+Figure 9 summarizes decoding performance, FPGA re-source utilization, and estimated inference latency for the fastest synthesized VU19P configurations at each code distance. All three quantized decoders retain an advantage over uncorrelated MWPM in both memory bases. While correlated MWPM achieves lower logical error probabilities for these configurations, the present optimization focuses on uncorrelated MWPM as the pri-mary benchmark, with correlated MWPM providing a more stringent target for further optimization. The distilled students at d = 5 and d = 7 require substantially fewer parameters than their corresponding teachers, whereas the full teacher architecture is retained at d = 9. Across these configurations, which differ in both model architecture and reuse factor, DSP utiliza-tion and inference latency increase. In particular, the fastest d = 9 implementation uses approximately 96% of the available DSP resources, leaving limited capacity for further computational parallelization using DSPs. Inference latency and initiation interval impose dis-tinct constraints on real-time decoding. While latency determines the time required to produce a decoding deci-sion, the initiation interval determines the rate at which successive inputs can be accepted. For the shot-based decoding approach considered here, an initiation inter-val no greater than the nominal shot duration allows the decoder to sustain the nominal input rate, even if the inference latency exceeds this duration. 13 
+
+TABLE IV. Decoding performance of the distilled joint students at p = 0 .004 on the held-out test sets of Table I. Architecture denotes GRU layers × hidden units. Quantized models are evaluated using hls4ml C simulation. W, A, S, and C denote the bit widths of weights, shared arithmetic, recurrent-state arithmetic, and accumulators, respectively. Logical error probabilities 
+
+pL are in units of 10 −3. Error ratios are reported with paired 99% confidence intervals where discordant counts are available. The final two rows report the d = 9 joint teacher (seed 0) evaluated on 2 × 10 5 selection-block shots per memory basis, separate from the held-out test results. 
+
+pL (10 −3) pL / MWPM pL / correlated MWPM 
+
+d Model Params Arithmetic Z X Z X Z X
+
+5 1 × 140 70,002 FP32 5.811 6.324 0.783 +0 .016  
+
+> −0.016
+
+0.736 +0 .015  
+
+> −0.015
+
+1.04 1.02 PTQ W16A16 5.933 6.395 0.799 +0 .017  
+
+> −0.016
+
+0.744 +0 .015  
+
+> −0.015
+
+1.06 1.03 QAT W8S8C24 6.940 7.452 0.935 +0 .019  
+
+> −0.019
+
+0.867 +0 .017  
+
+> −0.017
+
+1.24 1.20 7 4 × 100 226,102 FP32 4.007 4.683 0.920 +0 .027  
+
+> −0.026
+
+0.914 +0 .025  
+
+> −0.025
+
+1.63 1.77 PTQ W16A16 4.141 4.729 0.951 +0 .028  
+
+> −0.027
+
+0.923 +0 .025  
+
+> −0.025
+
+1.68 1.79 QAT W16S16C24 3.970 4.682 0.912 +0 .027  
+
+> −0.026
+
+0.914 +0 .025  
+
+> −0.025
+
+1.61 1.77 9 3 × 200 650,802 FP32 2.966 4.285 1.287 +0 .030  
+
+> −0.029
+
+1.441 +0 .052  
+
+> −0.050
+
+3.27 +0 .12  
+
+> −0.11
+
+3.80 +0 .21 
+
+> −0.20
+
+Selection-block shots, 2 × 10 5 per basis (not test shots) 
+
+9 4 × 280 teacher 1,718,362 FP32 1.965 2.440 0.766 +0 .109  
+
+> −0.095
+
+0.844 +0 .113  
+
+> −0.099
+
+2.16 1.99 PTQ W16S16C24 1.965 2.435 0.766 +0 .109  
+
+> −0.095
+
+0.843 +0 .112  
+
+> −0.099
+
+2.16 +0 .45  
+
+> −0.37
+
+1.99 +0 .35     
+
+> −0.30 812 14 16
+> Weight bits W
+> 0.5 110 100
+> Logical error ratio (GRU / MWPM)
+> MWPM
+
+(a) A = 16     
+
+> 810 12 16
+> Shared arithmetic bits A
+> MWPM
+
+(b) W = 16 Z memory X memory FP32 
+
+FIG. 7. Sensitivity of the logical error ratio to (a) weight precision W at fixed A = 16 and (b) shared arithmetic precision A
+
+at fixed W = 16 for the joint d = 5 GRU student at p = 0 .004. Results are obtained from hls4ml C simulation on 2 × 10 5
+
+selection-block shots per memory basis. Ratios are relative to uncorrelated MWPM on identical shots. The gray dashed line marks MWPM, and horizontal dotted lines indicate FP32 performance. Connecting lines are guides to the eye. 
+
+Assuming a syndrome-extraction cycle time of 1.1 μs [4], the nominal duration of an r-round memory experiment is 1 .1r μ s. At d = 5, the estimated initiation interval of 5.44 μs falls within the nominal shot duration of 5.5 μs, while the inference latency of 5.64 μs slightly exceeds it. At d = 7 and d = 9, the initiation intervals increase to 11.45 and 61.7 μs, respectively, with corresponding inference latencies of 46.2 and 249.6 μs. Both quantities exceed the corresponding nominal shot durations. These results motivate further optimization of computational parallelism and network architecture. All 12 synthesized configurations exhibit positive worst negative slack (WNS), ranging from 0.38 to 1.69 ns at the target clock frequency of 200 MHz. These timing results are obtained from out-of-context logic synthesis; post-route timing remains to be evaluated. Detailed timing estimates are provided in Appendix F. The reuse factor controls the trade-off between com-putational parallelism and hardware resource utilization in hls4ml [26]. We examine this trade-off while pre-serving the network architecture and numerical precision (Fig. 10). At d = 9, reducing the reuse factor from 1120 to 560 decreases the estimated inference latency by approx-imately 46%, while DSP utilization increases from 49% to 96% and LUT utilization increases from 16% to 23%. In contrast, FF utilization remains relatively stable, and BRAM utilization exhibits a nonmonotonic dependence on the reuse factor. These results demonstrate that increasing computa-tional parallelism affects different hardware resources un-14 10 −4 10 −3 10 −2 10 −1 10 0 10 1 10 2
+
+|w|
+
+> 0.0 0.2 0.4 0.6 0.8 1.0
+> Cumulative fraction
+> W8 step W16 step W8 rounds to 0: input 77%, recurrent 68%
+
+(a) d = 5       
+
+> median 99.9th percentile max 10 −4 10 −3 10 −2 10 −1 10 010 110 2
+
+|w|
+
+> W8 step W16 step W8 rounds to 0: input 26%, recurrent 35%
+
+(b) d = 7, 4 layers pooled 
+
+> Input kernel Recurrent kernel
+
+FIG. 8. Empirical cumulative distributions of absolute weight magnitudes for the floating-point joint GRU students at (a) 
+
+d = 5 and (b) d = 7. The d = 7 distributions are pooled across four recurrent layers. Markers indicate the median, 99.9th percentile, and maximum absolute weight. Vertical lines indicate the quantization step sizes for 16-bit (W16) and 8-bit (W8) weight representations under maximum-based range allocation, with shaded regions representing variation across layers. The quantization step size is the spacing between adjacent representable weight values. Larger step sizes reduce numerical resolution, causing weights with magnitudes below half the step size to round to zero, as quantified by the annotated percentages for W8. d = 5 d = 7 d = 9 0.0 0.5 1.0 
+
+> Ratio to MWPM
+
+MWPM   
+
+> 0.80 0.74 0.91 0.91 0.77 0.84
+
+(a) Accuracy 
+
+Z X corr. MWPM 
+
+d = 5 d = 7 d = 9 050 100  
+
+> Utilization (%)
+> 352 1659 38 23 96 50 VU19P, 200 MHz
+
+(b) FPGA resources 
+
+LUT DSP BRAM 
+
+d = 5 d = 7 d = 9 10 100 1000 
+
+> Estimated time (μs)
+> 5.63 5.44 46.2 11.4 250 61.7
+
+(c) Latency 
+
+latency II nominal shot duration 
+
+Model configurations    
+
+> d= 5 1×140 GRU, 70k params, RF 35 distilled student 16-bit PTQ (W16A16)
+> d= 7 4×100 GRU, 226k params, RF 100 distilled student 16-bit QAT (W16S16C24)
+> d= 9 4×280 GRU, 1.72M params, RF 560 full teacher 16-bit PTQ (W16S16C24)
+
+FIG. 9. (a) Logical error ratios relative to uncorrelated MWPM, (b) FPGA resource utilization, and (c) estimated worst-case inference latency and initiation interval (II) for the fastest synthesized VU19P configurations at p = 0 .004. Reuse factors are 35, 100, and 560 at d = 5 , 7, 9, respectively. Black horizontal lines in (a) indicate correlated MWPM performance on identical shots. Decoding performance is evaluated on the held-out test sets at d = 5 , 7 and on 2 × 10 5 selection-block shots per memory basis at d = 9. Resource utilization is obtained from out-of-context logic synthesis targeting the VU19P at 200 MHz. Timing estimates are obtained from HLS synthesis. Black horizontal lines in (c) indicate nominal shot durations assuming a syndrome-extraction cycle of 1.1 μs, consistent with the cycle duration reported in Ref. [4]. 
+
+equally. Consequently, reuse-factor selection requires consideration of multiple resource constraints rather than a single measure of hardware utilization. Numerical precision also influences the distribution of hardware resource requirements. At d = 5, reducing the precision from W16A16 to W8S8C24 at a fixed reuse fac-tor of 70 reduces DSP usage on the VU19P from 1,002 to 6 blocks, while increasing LUT usage by approximately 60%, with an unchanged estimated inference latency of 1,581 clock cycles (Fig. 11). A similar redistribution of resources is observed on the VU13P. These results illus-trate that numerical compression can shift arithmetic re-source requirements from DSPs toward LUTs without necessarily reducing inference latency. Furthermore, resource utilization is sensitive to the FPGA target and synthesis configuration. For the d = 5 W16A16 model at a reuse factor of 70, absolute BRAM utilization differs by more than an order of magnitude 15 025 50 75 100            
+
+> Utilization (%)
+> 16 18 23 LUT
+> 910 10 FF
+> 49 65 96 DSP
+> 52 35 50 BRAM
+> (a) VU19P, 200 MHz
+> RF 1120 RF 840 RF 560 0100 200 300 400 500
+> Estimated time (μs)  464 356 250 max latency
+> 115 88 62 II
+> (b) HLS, 200 MHz
+> Reuse factor study ( d= 9, 4×280 GRU, W16S16C24)
+
+FIG. 10. Effect of the recurrent-layer reuse factor on (a) FPGA resource utilization and (b) estimated worst-case in-ference latency and initiation interval for the d = 9 joint GRU teacher quantized using W16S16C24. The output dense-layer reuse factor is fixed at 560. All configurations target the VU19P at 200 MHz. Resources are obtained from out-of-context logic synthesis, and timing estimates are obtained from HLS synthesis. 
+
+between the two FPGA implementations, despite com-parable estimated inference latencies. Because both the FPGA target and synthesis toolchain change, their indi-vidual contributions cannot be isolated in this compari-son. Taken together, these results highlight the importance of jointly considering network architecture, numerical precision, and synthesis configuration in the design of hardware-efficient neural decoders. Hardware resource requirements cannot be inferred solely from model pa-rameter count or numerical bit width. 
+
+V. DISCUSSION AND CONCLUSIONS 
+
+In this work, we investigate the interplay between de-coding performance, model capacity, numerical precision, and hardware efficiency in recurrent neural decoders for surface-code quantum error correction. Joint X/Z GRU decoders outperform uncorrelated MWPM at all three investigated code distances. Sharing recurrent layers be-tween memory bases reduces the total parameter count relative to separate decoders by approximately 50% at 
+
+d = 5 , 7 and 31% at d = 9, at the cost of higher logical error probabilities than the single-basis decoders. Our architecture scaling experiments indicate that pa-rameter count alone is insufficient to characterize the decoding capabilities of a recurrent network. The allo-cation of parameters between recurrent depth and hid-den width influences decoding performance. At d =7, deeper architectures achieve better decoding perfor-mance than single-layer architectures with comparable parameter counts. However, these comparisons reflect fi-nite training budgets rather than convergence, and the sensitivity to learning rate at d = 9 highlights the in-teraction between network architecture and training dy-namics. Architectural and numerical compression provide com-plementary approaches to hardware-efficient decoding. At d = 5 and d = 7, model compression factors of 3.68 and 3.31 are achieved while preserving an advantage over uncorrelated MWPM. The controlled single-basis exper-iments indicate that knowledge distillation can partially compensate for the performance loss associated with re-duced model capacity, although its effectiveness varies across architectures. At d = 9, where the investigated ar-chitectural compression degrades decoding performance below that of MWPM, numerical precision reduction pre-serves the performance of the full teacher with no sta-tistically detectable degradation on the selection block. The sensitivity to weight distributions and intermediate numerical ranges motivates precision allocation based on the numerical characteristics of different network compo-nents. Previous studies have investigated the trade-offs be-tween decoding accuracy and hardware cost [15]. Our synthesis results further illustrate that hardware effi-ciency depends on the interaction between network archi-tecture, numerical precision, computational parallelism, and synthesis configuration. Numerical precision re-duction can redistribute resource requirements between DSPs and LUTs, while increasing computational par-allelism affects different hardware resources unequally. These observations motivate incorporating hardware re-source and timing estimates into the model optimization process. Real-time quantum error correction requires both suf-ficient decoding throughput and low response latency [4, 5]. At d = 5, the estimated initiation interval of 5.44 μsindicates the potential to sustain the nominal input rate of the shot-based decoding scheme considered here. The increasing computational requirements at larger code distances motivate further investigation of architectures and hardware implementations that exploit the temporal structure of syndrome information. While correlated MWPM achieves lower logical error probabilities than the quantized decoders at all three code distances, the present study focuses on the trade-off between decoding performance and hardware efficiency rather than maximizing decoding accuracy alone. The observed performance gains from architectural and train-ing optimization and the remaining FPGA resources in several synthesized configurations suggest room for fur-ther improvement within the GRU architecture. Closing the gap with correlated MWPM while meeting real-time decoding requirements remains an important direction 16 0 20 40 60 
+
+Utilization (%) 
+
+> VU13P, Vivado 2020.1, RF 70 VU19P, Vitis 2024.1, RF 70 VU19P, Vitis 2024.1, RF 35 VU13P, Vivado 2020.1, RF 70 VU19P, Vitis 2024.1, RF 70 VU13P, Vivado 2020.1, RF 140 VU19P, Vitis 2024.1, RF 140 VU19P, Vitis 2024.1, RF 100
+
+(a)       
+
+> d= 5, 1×140, PTQ (W16A16)
+> d= 5, 1×140, QAT (W8S8C24)
+> d= 7, 4×100, QAT (W16S16C24)
+> 110 100 1000
+
+BRAM (36 Kb tiles) 
+
+> 19.5 (0.73%) 410 (18.98%) 14.5 (0.67%) 4.5 (0.17%) 32 (1.48%) 568.5 (21.15%) 627 (29.03%) 821 (38.01%)
+
+(b)     
+
+> 510 20 50 100
+
+Estimated time (μs) 
+
+> 7.88 7.91 5.63 8.14 7.91 49.5 50.4 46.2
+
+(c)        
+
+> 7.51 7.54 5.44 7.78 7.54 12.2 12.5 11.4
+> LUT FF DSP BRAM max latency II nominal shot duration VU13P
+
+FIG. 11. Comparison of FPGA synthesis configurations for the quantized joint GRU students at d = 5 and d = 7. Panels show (a) relative resource utilization, (b) absolute BRAM utilization in equivalent 36-Kb tiles, and (c) estimated worst-case inference latency and initiation interval. Shaded rows correspond to VU13P implementations. All designs target 200 MHz. Comparisons between shaded and unshaded rows at fixed reuse factors involve simultaneous changes in the FPGA target and synthesis toolchain. Dashed vertical lines indicate nominal shot durations assuming 1.1 μs per syndrome-extraction round [4]. 
+
+for future work. The compression and hardware studies in this work fo-cus on simulated circuit-level noise at p = 0 .004 with 
+
+r = d syndrome-extraction rounds per shot. Future work could extend these studies to continuous syndrome streams and experimentally characterized noise, and pro-ceed with FPGA place-and-route, timing closure, and on-hardware validation. More broadly, this work illustrates the value of cross-layer optimization in quantum error correction. Distin-guishing constraints imposed by the underlying physi-cal system from those introduced by algorithmic and hardware design choices may reveal new opportunities for scalable quantum computation. The development of practical quantum error correction systems therefore benefits from reconsidering the traditional abstraction boundaries between algorithms, numerical representa-tions, and hardware execution. 
+
+ACKNOWLEDGMENTS 
+
+K.K.Y.C. acknowledges the Open Quantum Initiative Undergraduate Fellowship 2, organized by the Chicago Quantum Exchange, for financial support during a por-tion of this research. This work was produced by Fermi Forward Discovery Group, LLC under Contract No. 89243024CSC000002 with the U.S. Department of Energy, Office of Science, Office of High Energy Physics. The United States Gov-ernment retains and the publisher, by accepting the work for publication, acknowledges that the United States Government retains a non-exclusive, paid-up, irrevoca-ble, world-wide license to publish or reproduce the pub-lished form of this work, or allow others to do so, for United States Government purposes. The Department of Energy will provide public access to these results of fed-erally sponsored research in accordance with the DOE Public Access Plan (http://energy.gov/downloads/doe-public-access-plan). The authors used generative AI tools, Claude Opus 5.5 and Claude Fable 5.2 (Anthropic), to assist with search-ing the literature, drafting text, preparing figures and ta-bles, checking references against publishers’ records, and reviewing, proofreading, and organizing the manuscript. Each author takes full responsibility for all contents of this paper. 
+
+DATA AVAILABILITY 
+
+The data and code that support the findings of this article are available upon reasonable request from the authors.  
+
+> 2https://chicagoquantum.org/oqi-undergraduate-fellowship
+
+17 
+
+[1] A. Y. Kitaev, Fault-tolerant quantum computation by anyons, Ann. Phys. 303 , 2 (2003). [2] E. Dennis, A. Kitaev, A. Landahl, and J. Preskill, Topo-logical quantum memory, J. Math. Phys. 43 , 4452 (2002). [3] A. G. Fowler, M. Mariantoni, J. M. Martinis, and A. N. Cleland, Surface codes: Towards practical large-scale quantum computation, Phys. Rev. A 86 , 032324 (2012). [4] Google Quantum AI and Collaborators, Quantum error correction below the surface code threshold, Nature 638 ,920 (2025). [5] F. Battistel, C. Chamberland, K. Johar, R. W. J. Over-water, F. Sebastiano, L. Skoric, Y. Ueno, and M. Usman, Real-time decoding for fault-tolerant quantum comput-ing: progress, challenges and outlook, Nano Futures 7,032003 (2023). [6] J. Edmonds, Paths, Trees, and Flowers, Can. J. Math. 
+
+17 , 449 (1965). [7] O. Higgott, PyMatching: A Python Package for De-coding Quantum Codes with Minimum-Weight Perfect Matching, ACM Trans. Quantum Comput. 3, 16 (2022). [8] O. Higgott and C. Gidney, Sparse Blossom: correcting a million errors per core second with minimum-weight matching, Quantum 9, 1600 (2025). [9] S. Varsamopoulos, B. Criger, and K. Bertels, Decoding small surface codes with feedforward neural networks, Quantum Sci. Technol. 3, 015004 (2018). [10] P. Baireuther, T. E. O’Brien, B. Tarasinski, and C. W. J. Beenakker, Machine-learning-assisted correction of corre-lated qubit errors in a topological code, Quantum 2, 48 (2018). [11] S. Gicev, L. C. L. Hollenberg, and M. Usman, A scalable and fast artificial neural network syndrome decoder for surface codes, Quantum 7, 1058 (2023). [12] B. M. Varbanov, M. Serra-Peralta, D. Byfield, and B. M. Terhal, Neural network decoder for near-term surface-code experiments, Phys. Rev. Research 7, 013029 (2025). [13] J. Bausch, A. W. Senior, F. J. H. Heras, T. Edlich, A. Davies, M. Newman, C. Jones, K. Satzinger, M. Y. Niu, S. Blackwell, G. Holland, D. Kafri, J. Atalaya, C. Gidney, D. Hassabis, S. Boixo, H. Neven, and P. Kohli, Learning high-accuracy error decoding for quantum pro-cessors, Nature 635 , 834 (2024). [14] A. W. Senior, T. Edlich, F. J. H. Heras, L. M. Zhang, O. Higgott, J. S. Spencer, T. Applebaum, S. Blackwell, J. Ledford, A. ˇZemgulyt˙ e, A. ˇZ´ ıdek, N. Shutty, A. Cowie, Y. Li, G. Holland, P. Brooks, C. Beattie, M. Newman, A. Davies, C. Jones, S. Boixo, H. Neven, P. Kohli, and J. Bausch, A scalable and real-time neural decoder for topological quantum codes (2025), arXiv:2512.07737. [15] R. W. J. Overwater, M. Babaie, and F. Sebastiano, Neural-Network Decoders for Quantum Error Correction Using Surface Codes: A Space Exploration of the Hard-ware Cost-Performance Tradeoffs, IEEE Trans. Quantum Eng. 3, 3101719 (2022). [16] N. Liyanage, Y. Wu, A. Deters, and L. Zhong, Scal-able Quantum Error Correction for Surface Codes Us-ing FPGA, in 2023 IEEE International Conference on Quantum Computing and Engineering (QCE) (2023) pp. 916–927. [17] B. Barber, K. M. Barnes, T. Bialas, O. Bu˘ gdaycı, E. T. Campbell, N. I. Gillespie, K. Johar, R. Rajan, A. W. Richardson, L. Skoric, C. Topal, M. L. Turner, and A. B. Ziad, A real-time, scalable, fast and resource-efficient decoder for a quantum computer, Nat. Electron. 8, 84 (2025). [18] Y. Wu, N. Liyanage, and L. Zhong, Micro Blossom: Ac-celerated Minimum-Weight Perfect Matching Decoding for Quantum Error Correction, in Proceedings of the 30th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Vol-ume 2 (2025) pp. 639–654. [19] L. Caune, L. Skoric, N. S. Blunt, A. Ruban, J. McDaniel, J. A. Valery, A. D. Patterson, A. V. Gramolin, J. Ma-janiemi, K. M. Barnes, T. Bialas, O. Bu˘ gdaycı, O. Craw-ford, G. P. Geh´ er, H. Krovi, E. Matekole, C. Topal, S. Po-letto, M. Bryant, K. Snyder, N. I. Gillespie, G. Jones, K. Johar, E. T. Campbell, and A. D. Hill, Demonstrat-ing real-time and low-latency quantum error correction with superconducting qubits, Nat. Commun. 17 , 7383 (2026). [20] X. Yang, X. Sun, Z. Wu, J. Zhang, J. Jiang, X. Lin-peng, Y. Zhou, J. Chu, J. Niu, Y. Zhong, S. Liu, and D. Yu, Real-time Surface-Code Error Correction Us-ing an FPGA-based Neural-Network Decoder (2026), arXiv:2605.04892. [21] G. Hinton, O. Vinyals, and J. Dean, Distilling the Knowl-edge in a Neural Network (2015), arXiv:1503.02531. [22] B. Jacob, S. Kligys, B. Chen, M. Zhu, M. Tang, A. Howard, H. Adam, and D. Kalenichenko, Quanti-zation and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference, in 2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition 
+
+(2018) pp. 2704–2713. [23] C. N. Coelho, A. Kuusela, S. Li, H. Zhuang, J. Nga-diuba, T. K. Aarrestad, V. Loncar, M. Pierini, A. A. Pol, and S. Summers, Automatic heterogeneous quanti-zation of deep neural networks for low-latency inference on the edge for particle detectors, Nat. Mach. Intell. 3,675 (2021). [24] J. Duarte, S. Han, P. Harris, S. Jindariani, E. Kreinar, B. Kreis, J. Ngadiuba, M. Pierini, R. Rivera, N. Tran, and Z. Wu, Fast inference of deep neural networks in FP-GAs for particle physics, J. Instrum. 13 , P07027 (2018). [25] F. Fahim, B. Hawks, C. Herwig, J. Hirschauer, S. Jindar-iani, N. Tran, L. P. Carloni, G. Di Guglielmo, P. Harris, J. Krupa, D. Rankin, M. B. Valentin, J. Hester, Y. Luo, J. Mamish, S. Ogrenci-Memik, T. Aarrestad, H. Javed, V. Loncar, M. Pierini, A. A. Pol, S. Summers, J. Duarte, S. Hauck, S.-C. Hsu, J. Ngadiuba, M. Liu, D. Hoang, E. Kreinar, and Z. Wu, hls4ml: An Open-Source Code-sign Workflow to Empower Scientific Low-Power Machine Learning Devices (2021), arXiv:2103.05579. [26] E. E. Khoda, D. Rankin, R. Teixeira de Lima, P. Harris, S. Hauck, S.-C. Hsu, M. Kagan, V. Loncar, C. Paikara, R. Rao, S. Summers, C. Vernieri, and A. Wang, Ultra-low latency recurrent neural network inference on FPGAs for physics applications with hls4ml, Mach. Learn.: Sci. Technol. 4, 025004 (2023). [27] H. Bombin and M. A. Martin-Delgado, Optimal resources for topological two-dimensional stabilizer codes: Com-parative study, Phys. Rev. A 76 , 012305 (2007). 18 
+
+[28] C. Gidney, Stim: a fast stabilizer circuit simulator, Quan-tum 5, 497 (2021). [29] Google Quantum AI, Suppressing quantum errors by scaling a surface code logical qubit, Nature 614 , 676 (2023). [30] A. G. Fowler, Optimal complexity correction of corre-lated errors in the surface code (2013), arXiv:1310.0863. [31] A. deMarti iOlius, P. Fuentes, R. Or´ us, P. M. Crespo, and J. Etxezarreta Martinez, Decoding algorithms for surface codes, Quantum 8, 1498 (2024). [32] P. Baireuther, M. D. Caio, B. Criger, C. W. J. Beenakker, and T. E. O’Brien, Neural network decoder for topologi-cal color codes with circuit level noise, New J. Phys. 21 ,013003 (2019). [33] R. Ikeda, Do GNN-based QEC Decoders Require Clas-sical Knowledge? Evaluating the Efficacy of Knowledge Distillation from MWPM (2025), arXiv:2508.03782. [34] F. Sanders, G. Agarwal, L. Carloni, G. Di Guglielmo, A. C. Y. Li, and G. N. Perdue, Fast machine learning for quantum control of microwave qudits on edge hardware, Quantum Mach. Intell. 8, 116 (2026). [35] D. Xu, A. B. ¨Ozg¨ uler, G. Di Guglielmo, N. Tran, G. N. Perdue, L. Carloni, and F. Fahim, Neural network accel-erator for quantum control, in 2022 IEEE/ACM Third International Workshop on Quantum Computing Soft-ware (QCS) (2022) pp. 43–49. [36] M. N. Bhat, M. Russo, L. P. Carloni, G. Di Guglielmo, F. Fahim, A. C. Y. Li, and G. N. Perdue, Machine learn-ing for arbitrary single-qubit rotations on an embedded device, Quantum Mach. Intell. 7, 8 (2025). [37] L. Stefanazzi, K. Treptow, N. Wilcer, C. Stoughton, C. Bradford, S. Uemura, S. Zorzetti, S. Montella, G. Can-celo, S. Sussman, A. Houck, S. Saxena, H. Arnaldi, A. Agrawal, H. Zhang, C. Ding, and D. I. Schuster, The QICK (Quantum Instrumentation Control Kit): Read-out and control for qubits and detectors, Rev. Sci. In-strum. 93 , 044709 (2022). [38] G. Di Guglielmo, B. Du, J. Campos, A. Boltasseva, A. Dixit, F. Fahim, Z. Kudyshev, S. Lopez, R. Ma, G. N. Perdue, N. Tran, O. Yesilyurt, and D. Bowring, End-to-End Workflow for Machine-Learning-Based Qubit Read-out With QICK and hls4ml, IEEE Trans. Quantum Eng. 
+
+6, 5500512 (2025). [39] S. Maurya, C. N. Mude, W. D. Oliver, B. Lienhard, and S. Tannu, Scaling Qubit Readout with Hardware Effi-cient Machine Learning Architectures, in Proceedings of the 50th Annual International Symposium on Computer Architecture (2023) pp. 1–13. [40] P. K. Gautam, S. Kalipatnapu, Shankaranarayanan H, U. Singhal, B. Lienhard, V. Singh, and C. S. Thakur, Quantized NN Workflow for Low-Latency Multi-Qubit State Discrimination on FPGA, in Proceedings of the 16th International Symposium on Highly Efficient Accelera-tors and Reconfigurable Technologies (2026) pp. 140–145. [41] N. R. Vora, Y. Xu, A. Hasim, N. Fruitwala, N. Nguyen, H. Liao, J. Balewski, A. Rajagopala, K. Nowrouzi, Q. Ji, K. B. Whaley, I. Siddiqi, P. Nguyen, and G. Huang, QubiCML: ML-Powered Real-Time Quantum State Dis-crimination Enabling Mid-Circuit Measurements, in 2024 IEEE International Conference on Quantum Computing and Engineering (QCE) (2024) pp. 414–415. [42] M. Zhang, X. Ren, G. Xi, Z. Zhang, Q. Yu, F. Liu, H. Zhang, S. Zhang, and Y.-C. Zheng, A Scalable, Fast and Programmable Neural Decoder for Fault-Tolerant Quantum Computation Using Surface Codes (2023), arXiv:2305.15767. [43] A. Cicero, L. Altamura, M. Lange, M. Granath, and P. Trancoso, Low Latency GNN Accelerator for Quan-tum Error Correction (2026), arXiv:2603.22149. [44] Q. McNemar, Note on the Sampling Error of the Dif-ference Between Correlated Proportions or Percentages, Psychometrika 12 , 153 (1947). [45] K. Cho, B. van Merri¨ enboer, C. Gulcehre, D. Bah-danau, F. Bougares, H. Schwenk, and Y. Bengio, Learn-ing Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation, in Proceedings of the 2014 Conference on Empirical Methods in Natural Lan-guage Processing (EMNLP) (2014) pp. 1724–1734. [46] M. Abadi, P. Barham, J. Chen, Z. Chen, A. Davis, J. Dean, M. Devin, S. Ghemawat, G. Irving, M. Isard, M. Kudlur, J. Levenberg, R. Monga, S. Moore, D. G. Murray, B. Steiner, P. Tucker, V. Vasudevan, P. Warden, M. Wicke, Y. Yu, and X. Zheng, TensorFlow: A Sys-tem for Large-Scale Machine Learning, in 12th USENIX Symposium on Operating Systems Design and Implemen-tation (OSDI 16) (2016) pp. 265–283. [47] D. P. Kingma and J. Ba, Adam: A Method for Stochastic Optimization, in International Conference on Learning Representations (ICLR) (2015) arXiv:1412.6980. [48] I. Loshchilov and F. Hutter, SGDR: Stochastic Gra-dient Descent with Warm Restarts, in International Conference on Learning Representations (ICLR) (2017) arXiv:1608.03983. [49] Y. Bengio, N. L´ eonard, and A. Courville, Estimating or Propagating Gradients Through Stochastic Neurons for Conditional Computation (2013), arXiv:1308.3432. [50] P. Virtanen, R. Gommers, T. E. Oliphant, M. Haber-land, T. Reddy, D. Cournapeau, E. Burovski, P. Pe-terson, W. Weckesser, J. Bright, S. J. van der Walt, M. Brett, J. Wilson, K. J. Millman, N. Mayorov, A. R. J. Nelson, E. Jones, R. Kern, E. Larson, C. J. Carey, ˙I. Po-lat, Y. Feng, E. W. Moore, J. VanderPlas, D. Laxalde, J. Perktold, R. Cimrman, I. Henriksen, E. A. Quintero, C. R. Harris, A. M. Archibald, A. H. Ribeiro, F. Pe-dregosa, P. van Mulbregt, and SciPy 1.0 Contributors, SciPy 1.0: fundamental algorithms for scientific comput-ing in Python, Nat. Methods 17 , 261 (2020). 
+
+Appendix A: Evaluation Protocol 
+
+Evaluation pools are generated separately for each code distance, physical error rate, and memory basis, and partitioned into disjoint shot ranges (Table V). Ad-ditional separately seeded held-out samples are gener-ated where specified. Training seeds are disjoint from all evaluation-pool seeds. For the primary joint teacher models, checkpoints are selected by minimizing the combined logical error count across both memory bases on the selection block from epoch 40 onward. For the primary single-basis models at p = 0 .004, selection is restricted to the validation-best and final checkpoints. Distilled student checkpoints are selected from the second half of training, while QAT checkpoints are selected across the fine-tuning period us-19 ing the TensorFlow emulator. The training configurations of the primary single-basis models at p = 0 .004 are selected by comparing runs on the evaluation block. Consequently, evaluation-block re-sults for these models may be subject to optimistic se-lection bias. These configurations inform the joint mod-els, single-basis X models, and single-basis Z models at 
+
+p = 0 .003 and 0 .005. The architecture and learning-rate studies are conducted on the evaluation block. Held-out test blocks are disjoint from the validation, selection, and evaluation blocks and are reused to evalu-ate additional configurations at p = 0 .004. The comparisons specified in advance comprise the seed-0 joint decoder at d = 9 in both memory bases and the six single-basis Z decoder comparisons at p = 0 .003 and 0 .005 against uncorrelated MWPM. Acceptance cri-teria for the distilled students and their quantized config-urations at d = 5 , 7 were also specified before test evalu-ation. The held-out test blocks at p = 0 .004 were first used to evaluate the joint and distilled models. The single-basis decoders were evaluated on these blocks subsequently. These comparisons, along with additional training seeds, correlated MWPM comparisons, and evaluation-block studies, are classified as exploratory. Statistical significance is assessed at a per-comparison level of α = 0 .01, without multiple-comparison correc-tion. Separately, distilled students at d = 5 , 7 are evaluated against the acceptance criteria pL/p MWPM  
+
+> L
+
+≤ 0.97 and McNemar P < 0.01 in both memory bases. For fixed-point range profiling, calibration samples comprise 5 × 10 5 shots per memory basis from the se-lection block (indices [2 .0, 2.5) × 10 6) at d = 5 , 7, and 10 5 shots per basis from the validation block (indices [15 .0, 15 .1) × 10 6) at d = 9. Preliminary PTQ sensitivity experiments at d = 5 are evaluated on 2 × 10 5 selection-block shots per memory basis. The final quantized configurations at d = 5 , 7 are evaluated on the held-out test sets, while the quantized teacher at d = 9 is evaluated on 2 × 10 5 selection-block shots per basis. All quantization evaluation samples are disjoint from the calibration samples. The final d = 7 hardware configuration is selected after test evaluation and is therefore exploratory. Both uncorrelated and correlated MWPM are eval-uated on the same shots as the corresponding neu-ral decoders. Detector error models are gener-ated using decompose errors=True , with all other settings left at their defaults. Correlated MWPM uses enable correlations=True during both matching graph construction and decoding.                              
+
+> TABLE V. Evaluation data partitions for each code distance, physical error rate, and memory basis. Blocks consist of dis-joint shot ranges within a fixed pool, except where separately seeded held-out samples are used. At p= 0 .004, the d= 5 Z-memory test set is generated from a separate seed. The d= 9
+> Z-memory test set contains 6 ×10 6shots, of which 4 ×10 6
+> are generated from separate seeds. Block Shots per basis Purpose Validation 2×10 5Training monitoring Selection 10 7Checkpoint selection Evaluation 1.8×10 6Model development Test 2×10 6Final evaluation
+> Appendix B: Control Simulation for the X/Z
+> Memory Asymmetry
+
+Under the standard noise model, uncorrelated MWPM has a higher logical error probability in X memory than in Z memory at the same d and p (Table VI). In each syndrome round of our circuit, the X-stabilizer ancillas receive a Hadamard gate before and after their CNOT sequence; the Z-stabilizer ancillas receive none. Every Hadamard layer is followed by a single-qubit depolarizing channel of strength p on the same qubits. To test whether this noise accounts for the asymmetry, we repeated the simulation with only these channels removed. 
+
+a. Circuit modification. Starting from the standard circuit for each memory basis, we deleted the single-qubit depolarizing instruction that immediately follows each Hadamard layer. We verified on the generated circuits that every such instruction acts on exactly the qubits of the preceding Hadamard layer, that the Hadamard gates act only on the ( d2 − 1) /2 X-stabilizer ancillas, and that all other instructions, including all other noise channels and their strengths, are unchanged and in the same order. The modification removes 2 × (d2 − 1) /2 × d channels per circuit (120 at d = 5, 336 at d = 7, and 720 at d = 9) and is the same in Z and X memory. 
+
+b. Simulation conditions. Both noise models use 
+
+p = 0 .004, d syndrome rounds and the rotated surface code circuit of the main text. For each distance, noise model and memory basis we sampled 10 6 shots with the Stim detector sampler (seed 20261205 for every circuit) and decoded them with uncorrelated MWPM (PyMatch-ing 2.4.0) built from the detector error model of the cir-cuit being decoded, so that the decoder’s error model always matches the noise that generated the shots. 
+
+c. Statistical comparison. We report pL = E/N 
+
+with its binomial standard error, and a 95% interval on 
+
+pXL /p ZL from treating EX and EZ as independent Pois-son counts, SE[ln( pXL /p ZL )] = (1 /E X + 1 /E Z )1/2. With the standard noise model the ratio is 1 .157 [1 .121 , 1.193] at d = 5 and 1 .182 [1 .135 , 1.230] at d = 7, which are 9.2 and 8.1 standard errors above 1. Without the post-Hadamard depolarization the ratio is 0 .996 [0 .965 , 1.028] 20 at d = 5 and 1 .000 [0 .958 , 1.044] at d = 7, both consistent with 1. The change is confined to X memory: pXL falls by 12.2% at d = 5 and 17.7% at d = 7 ( z = −8.3 and −9.4), while pZL changes by +2 .0% and −2.8% ( |z| ≤ 1.3). The ratio of the two X/Z ratios, modified over standard, is 0.861 [0 .823 , 0.900] at d = 5 and 0 .847 [0 .798 , 0.898] at 
+
+d = 7. Because every circuit was sampled with the same seed, the Z and X samples are not strictly independent. A re-run of the same code that kept per-shot outcomes gave a correlation between Z and X failures of at most 0.025, which lowers the variance of ln( pXL /p ZL ) by about 2%; the intervals above are therefore slightly conserva-tive. Within the resolution of 10 6 shots per basis, removing the post-Hadamard depolarization on the X-stabilizer ancillas removes the X/Z asymmetry: the modified cir-cuit excludes an X/Z ratio above 1 .028 at d = 5 and above 1 .044 at d = 7 at 95% confidence, against 1.16 and 1.18 with the standard noise model. The same control at 
+
+d = 9 gives 1 .341 [1 .270 , 1.417] with the standard model and 1 .056 [0 .996 , 1.118] without the post-Hadamard de-polarization; pXL falls by 20.9% ( z = −8.5) while pZL
+
+changes by +0 .6%, and the ratio of the two X/Z ratios is 0 .787 [0 .727 , 0.852]. A residual asymmetry of a few percent cannot be excluded at d = 9. 
+
+> Appendix C: Learning-Rate Sensitivity
+
+To investigate the interaction between recurrent archi-tecture and learning-rate selection, we compare single-basis Z-memory GRU decoders at d = 9 and p = 0 .004, with recurrent depths L = 1 , . . . , 5 and 280 hidden units per layer. Two peak learning rates, η = 10 −3 and 
+
+η = 5 × 10 −4, are considered. All configurations use a training budget of 160 epochs with 10 8 freshly generated shots per epoch, a batch size of 10 4, three warmup epochs, cosine learning-rate decay to 3 × 10 −5, and global gradient-norm clipping at 0.64. Paired configurations use the same initialization seed and training-shot stream, except for the earlier three-layer configuration at η = 5 × 10 −4, which uses a different training-shot stream. For the nine sweep runs, check-points are selected by minimizing the logical error prob-ability on the selection block over epoch 20 and all epochs from 40 to 160. For the earlier three-layer configuration, only epochs 148 and 160 are saved, with the latter se-lected. Figure 12 illustrates the sensitivity of decoding perfor-mance to the peak learning rate across recurrent depths. At η = 10 −3, none of the investigated architectures out-perform MWPM. Reducing the peak learning rate to 
+
+η = 5 × 10 −4 enables all multilayer configurations to out-perform MWPM, but yields a higher logical error prob-ability for the single-layer configuration within the same training budget. The best-performing architecture also changes from two to four recurrent layers. These results suggest that the observed dependence of 1 2 3 4 5                       
+
+> Recurrent depth L(GRU layers)
+> 0.6 0.8 123
+> Logical error ratio to MWPM
+> uncorrelated MWPM
+> d= 9, p= 0.004 Peak learning rate 10 −3
+> 5 × 10 −4
+> FIG. 12. Logical error ratios pL/p MWPM
+> Lrelative to uncorre-lated MWPM as a function of recurrent depth Land peak learning rate for single-basis Z-memory GRU decoders at
+> d=9 and p=0.004. All architectures use 280 hidden units per layer and are trained for 160 epochs of 10 8freshly generated shots per epoch. Filled markers represent configu-rations trained with the same initialization seed and shared training-shot stream. The darker open diamond at L= 3 represents an earlier run with a different training-shot stream and checkpoint-selection procedure. The lighter open dia-mond represents a second training seed of that configuration. All other configurations use a single training seed. Results are evaluated on a common evaluation block (1 .8×10 6shots) and reflect performance under a fixed training budget rather than at convergence. Error bars represent paired 99% confidence intervals for the logical error ratios, accounting for shot-level disagreement between GRU and MWPM. The dashed hori-zontal line marks uncorrelated MWPM. Connecting lines are guides to the eye.
+
+decoding performance on recurrent depth is conditioned by the training procedure. Consequently, architecture comparisons using a common learning rate may not re-flect the best achievable performance of each architec-ture. Each configuration is trained with one seed. The selection-block logical error probability continues to de-crease over the final 20 epochs in all nine runs of the paired sweep, indicating incomplete convergence. For the earlier three-layer configuration, the final checkpoint is selected, although the same convergence diagnostic is unavailable. 
+
+> Appendix D: Numerical Range Profiling
+
+Table VIII summarizes the maximum absolute numer-ical values and corresponding fixed-point bit allocations for the floating-point joint GRU students at d = 5 and 
+
+d = 7. Numerical ranges are obtained through layer-wise profiling using a float64 replay of the models on the cal-ibration samples described in Appendix A. The recurrent state corresponds to the GRU output 
+
+ht, bounded by |ht,i | ≤ 1, whereas the accumulator 21 
+
+TABLE VI. Uncorrelated MWPM logical error probability in Z and X memory for the standard circuit-level noise model and for the same model with the single-qubit depolarizing channel after the Hadamard gates on the X-stabilizer ancillas removed, at p = 0 .004 with d rounds. N is the number of shots per memory basis; EZ and EX are the logical errors. pL is E/N in units of 10 −3 with its binomial standard error. The interval on pXL /p ZL is a 95% interval from independent Poisson counts on the logarithm of the ratio. 
+
+d p Noise model N EZ EX pZL pXL pXL /p ZL 95% interval 5 0.004 Standard 1 × 10 6 7471 8642 7.47 ± 0.09 8.64 ± 0.09 1.157 [1 .121 , 1.193] No depolarization after H 1 × 10 6 7618 7586 7.62 ± 0.09 7.59 ± 0.09 0.996 [0 .965 , 1.028] 7 0.004 Standard 1 × 10 6 4341 5129 4.34 ± 0.07 5.13 ± 0.07 1.182 [1 .135 , 1.230] No depolarization after H 1 × 10 6 4220 4221 4.22 ± 0.06 4.22 ± 0.06 1.000 [0 .958 , 1.044] 9 0.004 Standard 1 × 10 6 2220 2978 2.22 ± 0.05 2.98 ± 0.05 1.341 [1 .270 , 1.417] No depolarization after H 1 × 10 6 2233 2357 2.23 ± 0.05 2.36 ± 0.05 1.056 [0 .996 , 1.118] TABLE VII. Training configurations of the reported GRU model families at p = 0 .004 unless otherwise specified. Architecture denotes the number of recurrent layers and hidden units per layer ( L×H). Shots per epoch and batch sizes are given per memory basis; joint models train on 10 4 shots from each basis per update. Floating-point training uses Adam with global gradient-norm clipping at 0.64 and cosine learning-rate decay to 3 × 10 −5. QAT starts from the pretrained floating-point student and uses cosine decay to 3 × 10 −7. Test and Eval denote the held-out test and evaluation blocks, respectively. Checkpoint-selection criteria and data partitions are described in Appendix A. 
+
+Family Basis d Arch. Params Epochs Shots Batch Peak LR Warmup (ep.) Seeds Split Single-basis Z 5 1 × 280 256,481 80 10 8 10 4 3 × 10 −3 0 3 Test 7 2 × 280 747,881 80 10 8 10 4 10 −3 3 3 Test 9 3 × 280 1,246,001 240 10 8 10 4 5 × 10 −4 3 3 Test 
+
+p = 0 .003 , 0.005 Z 5, 7, 9 as above 1 per p Test 
+
+X 5, 7, 9 as above 1 Test Joint Z+X 5 1 × 280 257,602 80 10 8 10 4 3 × 10 −3 0 3 Test 7 2 × 280 749,002 80 10 8 10 4 10 −3 3 3 Test 9 4 × 280 1,718,362 240 10 8 10 4 5 × 10 −4 3 3 Test Distilled joint Z+X 5 1 × 140 70,002 160 10 8 10 4 3 × 10 −3 0 1 Test student (FP32) 7 4 × 100 226,102 160 10 8 10 4 10 −3 3 1 Test 9 3 × 200 650,802 240 10 8 10 4 5 × 10 −4 3 1 Test QAT student Z+X 5, 7 as FP32 25 2 × 10 7 10 4 3 × 10 −5 0 1 Test Distillation pairs Z 5 1 × 140, 1 × 70 69,441; 20,021 80; 160 a 10 8 10 4 3 × 10 −3 0 1 per arm Eval 7 2 × 140, 2 × 70 197,541; 54,671 80 10 8 10 4 10 −3 3 1 per arm Eval Depth, 70 units Z 7 L × 70, L = 1–10 25,061–291,551 80 10 8 10 4 10 −3 3 1 Eval matched width Z 7 1 × 172, 1 × 255 114,209; 232,816 80 10 8 10 4 10 −3 3 1 Eval Depth vs distance Z 5 L × 84, L = 1–5 27,553–197,905 80 10 8 10 4 3 × 10 −3 3 1b Eval 7 L × 168, L = 1–5 109,537–788,929 80 10 8 10 4 10 −3 3 1b Eval 9 L × 280, L = 1–5 303,521–2,188,481 160 10 8 10 4 5 × 10 −4c 3 1 Eval  
+
+> a
+
+The 1 × 70 pair was also trained for 160 epochs.  
+
+> b
+
+Second seed at L = 1 ( d = 5) and L = 1 , 2 ( d = 7).  
+
+> c
+
+10 −3 in the learning-rate appendix. The L = 3 point is an earlier run with the same recipe and a different fresh-shot stream and checkpoint-selection procedure. 
+
+stores intermediate pre-activation sums. The integer bit width I is determined using the maximum-based range-allocation procedure described in Sec. III E. The frac-tional bit width is F = 16 − I for 16-bit representations and F = 24 − I for the accumulators in C24 configura-tions. The tabulated weight allocations correspond to maximum-based profiling, rather than the percentile-based allocation used for the 8-bit QAT configuration at d = 5. Biases and the output dense layer are also profiled but are omitted from the table. 
+
+Appendix E: Finite-Size Scaling and Threshold Estimation 
+
+To establish the operating regime of the neural de-coders, we estimate the uncorrelated MWPM thresh-22 
+
+TABLE VIII. Profiled ranges and integer bits for post-training quantization of the joint X/Z students at d = 5 (1 × 140 GRU) and d = 7 (4 × 100 GRU). max |x| is the largest magnitude seen while replaying the FP32 model on 5 × 10 5
+
+selection-block shots per basis (indices [2 .0, 2.5) × 10 6), sep-arate from the scored shots; for the kernels it is the largest weight. I is the number of integer bits including the sign bit, 
+
+I = max(1 , ⌊log 2 max |x|⌋ + 2), and F = 16 − I is the number of fractional bits in the 16-bit fixed-point word. The recurrent state is the GRU output, bounded by 1; < 1 marks a maxi-mum just below 1, which takes one integer bit fewer than a maximum of exactly 1. 
+
+d Quantity Layer max |x| I F
+
+5 Input kernel 1 64.6 8 8Recurrent kernel 1 90.8 8 8Recurrent state 1 1 2 14 Accumulator 1 155 9 77 Input kernel 1 24.8 6 10 Input kernel 2 14.6 5 11 Input kernel 3 12.4 5 11 Input kernel 4 7.2 4 12 Recurrent kernel 1 21.8 6 10 Recurrent kernel 2 19.4 6 10 Recurrent kernel 3 18.4 6 10 Recurrent kernel 4 15.2 5 11 Recurrent state 1 < 1 1 15 Recurrent state 2 < 1 1 15 Recurrent state 3 1 2 14 Recurrent state 4 1 2 14 Accumulator 1 122 8 8Accumulator 2 62.1 7 9Accumulator 3 89.3 8 8Accumulator 4 42.5 7 9
+
+old using the circuit-level noise model described in the main text. Rotated surface-code Z-memory experiments are simulated at code distances d = 3 , 5, 7, 9, 11, with 
+
+r = d syndrome-extraction rounds and 12 logarithmi-cally spaced physical error rates between p = 0 .001 and 
+
+p = 0 .015. Sampling continues until approximately 10 3
+
+logical errors are observed or 10 8 shots are generated for each ( d, p ) configuration. Simulations use Stim 1.16.0 and Sinter 1.16.0, with uncorrelated MWPM decoding performed using PyMatching 2.4.0 and decomposed de-tector error models. Near the threshold, we approximate the finite-size scal-ing function using a second-order polynomial, 
+
+pL(p, d ) = a + bx + cx 2, x = ( p − pth )d1/ν , (E1) where pth is the threshold estimate, ν is the scaling ex-ponent, and a, b, and c are fitted coefficients. The five parameters are determined by nonlinear 
+
+TABLE IX. Sensitivity of the finite-size scaling fit to the phys-ical error-rate window and minimum code distance dmin . All fits use a maximum code distance of 11. Local fitting un-certainties are multiplied by √︁ χ2/N dof . The primary fit is indicated in bold.                                                       
+
+> prange (%) dmin pth (%) νχ2/N dof
+> 0.438–0.717 30.703 ±0.022 1.35 ±0.20 84.94/10 0.438–0.717 50.777 ±0.035 1.64 ±0.24 18.60/7
+> 0.560–0.917 30.704 ±0.014 1.17 ±0.13 65.36/10
+> 0.560–0.917 50.746 ±0.009 1.16 ±0.08 8.70/7 0.438–0.917 30.693 ±0.013 1.29 ±0.11 121.30/15 0.438–0.917 50.736 ±0.018 1.36 ±0.13 44.53/11
+
+weighted least squares, minimizing 
+
+χ2 =∑︂ 
+
+> i
+
+[ˆ pL,i − pL(pi, d i)] 2
+
+σ2
+
+> i
+
+, (E2) where ˆ pL,i is the observed logical error probability and 
+
+σi =√︄ ˆpL,i (1 − ˆpL,i )
+
+Ni
+
+(E3) is its estimated binomial standard error for Ni simulated shots. The fits use the trust-region reflective algorithm imple-mented in SciPy’s least squares [50], without parame-ter bounds, and with initial values (pth , ν, a, b, c ) = (0 .0072 , 1.0, 0.03 , 10 , 100) .
+
+Parameter uncertainties are obtained from the local co-variance approximation, 
+
+C = χ2
+
+Ndof 
+
+(JTJ)−1, (E4) where J is the Jacobian of the weighted residuals evalu-ated at the fitted parameters. The reported parameter uncertainties correspond to the square roots of the diag-onal elements of C.The primary fit uses all five code distances and three physical error rates, p ∈ { 0.005603 , 0.007167 , 0.009168 }.The resulting estimates are pth = 0 .007040 ± 0.000141 and ν = 1 .173 ± 0.127, with χ2/N dof = 65 .36 /10. The relatively large reduced chi-squared indicates that the quadratic scaling approximation does not fully capture the observed finite-size behavior. To assess the sensitivity of the threshold estimate to the fitting domain, we repeat the analysis over differ-ent contiguous physical error-rate windows and minimum code distances (Table IX). Only windows containing at least three distinct physical error rates are included in the reported variation range, since fits using two error rates are weakly constrained relative to the number of free parameters. 23 Excluding d = 3 systematically increases the estimated threshold and improves the goodness of fit across all re-tained error-rate windows. For the primary fitting win-dow, the reduced chi-squared decreases from 6.54 to 1.24 upon excluding d = 3. This behavior is consistent with finite-size corrections not captured by Eq. (E1), although explicit correction terms are not investigated here. The threshold estimates across the six retained fits span 0 .693%–0 .777%, while the fitted scaling exponent varies between 1.16 and 1.64. The threshold range is represented by the shaded band in the inset of Fig. 3 and reflects sensitivity to the fitting domain rather than a statistical confidence interval. The two simulation points with fewer than 100 logical errors, both at d = 11, are omitted from the figure and lie outside all fitting win-dows. Since the neural decoder experiments are conducted at physical error rates between 0 .3% and 0 .5%, the investi-gated operating points lie below the MWPM threshold estimates obtained across these fitting domains. 
+
+> Appendix F: FPGA Synthesis Timing
+
+Table X lists the schedule and timing of every syn-thesized design. Initiation interval and latency are the worst-case values from the HLS synthesis reports, con-verted to time with the 5 ns target clock period. The HLS timing column gives the C-synthesis estimate: an estimated clock period for Vivado HLS 2020.1 and for the d = 9 Vitis HLS 2024.1 builds, and a slack against the target for the d = 5 , 7 Vitis HLS 2024.1 builds. For the fastest d = 5 design, HLS reports a slack of −1.62 ns, while out-of-context Vivado logic synthesis meets the tar-get with a WNS of +0 .86 ns. All 12 designs have positive WNS (0.38–1.69 ns). No design was placed and routed, so post-route timing is not available. Each GRU layer is a single pipeline stage that processes the r+1 time steps of a shot in sequence, so the initiation interval is set by the slowest layer and the latency by the sum over layers. The synthesis reports for d = 5 and 7 list this loop directly, giving 0.91 and 1.43 μs per step for the fastest designs; at d = 9 the loop is not listed in the top-level report and the per-step time of 6.17 μs is inferred from the initiation interval. 24 
+
+TABLE X. Schedule and timing of every synthesized design, target clock 5 ns (200 MHz). II: initiation interval; II per step: II divided by the r + 1 time steps of one shot (6, 8, 10 at d = 5 , 7, 9), which assumes one GRU layer processes the steps in sequence; latency: one shot through every layer. Times are cycles × 5 ns. HLS: the C-synthesis timing estimate, an estimated clock period (Vivado HLS 2020.1, and Vitis HLS 2024.1 at d = 9) or a slack against the 5 ns target less the clock uncertainty (Vitis HLS 2024.1 at d = 5 , 7). WNS: worst negative slack of out-of-context Vivado logic synthesis at 5 ns, before placement and routing; f : the clock frequency that WNS implies, 1 /(5 ns − WNS). No design was placed and routed. 
+
+II Latency 
+
+d Precision Part HLS RF cycles μs μs/step cycles μs HLS timing WNS (ns) f (MHz) 5 FP32 VU13P 2020.1 70 3,401,306 17006 .53 2834 .42 3,401,735 17008 .7 5.78 ns est. 0.38 216 W16A16 VU13P 2020.1 70 1,502 7.51 1.25 1,575 7.9 4.33 ns est. 0.57 226 W16A16 VU19P 2024.1 70 1,508 7.54 1.26 1,581 7.9 +0 .00 ns slack 1.17 261 W16A16 VU19P 2024.1 35 1,088 5.44 0.91 1,127 5.6 −1.62 ns slack 0.86 242 W8S8C24 VU13P 2020.1 70 1,556 7.78 1.30 1,629 8.1 4.31 ns est. 1.29 270 W8S8C24 VU19P 2024.1 70 1,508 7.54 1.26 1,581 7.9 +0 .01 ns slack 1.55 290 7 W16S16C24 VU13P 2020.1 140 2,450 12 .25 1.53 9,903 49 .5 4.38 ns est. 1.22 264 W16S16C24 VU19P 2024.1 140 2,498 12 .49 1.56 10,071 50 .4 −0.07 ns slack 1.69 302 W16S16C24 VU19P 2024.1 100 2,290 11 .45 1.43 9,239 46 .2 −0.07 ns slack 1.43 280 9 W16S16C24 VU19P 2024.1 1120 23,082 115 .41 11 .54 92,881 464 .4 3.72 ns est. 1.59 293 W16S16C24 VU19P 2024.1 840 17,642 88 .21 8.82 71,121 355 .6 3.72 ns est. 1.59 293 W16S16C24 VU19P 2024.1 560 12,342 61 .71 6.17 49,921 249 .6 3.72 ns est. 1.59 293

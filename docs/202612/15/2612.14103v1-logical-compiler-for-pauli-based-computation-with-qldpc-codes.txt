@@ -1,0 +1,2133 @@
+Title: Logical Compiler for Pauli-based Computation with QLDPC Codes
+
+URL Source: https://arxiv.org/pdf/2612.14103v1
+
+Published Time: Fri, 11 Dec 2026 17:33:18 GMT
+
+Number of Pages: 31
+
+Markdown Content:
+Logical Compiler for Pauli-based Computation with QLDPC Codes 
+
+Pratyush Anand, 1, 2, 3, ∗ Dhruv Devulapalli, 3 Brendan Pankovich, 3 Dirk R. Englund, 1, 2 and Johannes Borregaard 3
+
+> 1
+
+Department of Electrical Engineering and Computer Science, Massachusetts Institute of Technology, Cambridge, Massachusetts 02139, USA 
+
+> 2
+
+Research Laboratory of Electronics, Massachusetts Institute of Technology, Cambridge, Massachusetts 02139, USA 
+
+> 3
+
+IonQ Inc., Boston, Massachusetts 02135, USA 
+
+(Dated: December 10, 2026) A fault-tolerant quantum compiler translates a high-level quantum algorithm into a logical instruc-tion set architecture (ISA) suited to the underlying error-correcting code and system architecture. For quantum low-density parity-check (QLDPC) codes, Pauli-based computation (PBC) is a natural logical ISA because multi-qubit Pauli product measurements (PPMs) can be executed natively via generalized code surgery. PBC decomposes a circuit into Clifford and non-Clifford operations, with the non-Clifford operations requiring external magic states supplied by dedicated, throughput-limited factories. In this work, we design a logical compiler for QLDPC codes that maximizes the parallel execution of commuting non-Clifford operations in PBC, reducing circuit depth while scheduling execution under magic-state factory supply constraints. Our compiler uses graph-based scheduling to group commuting operations into minimum-depth batches, then exploits the idle time between magic-state deliveries to lower their Pauli weights — shuffling measurement generators and selectively reintroducing Clifford gates to reduce QLDPC code-surgery space overhead with minimal change in total runtime. Our approach hence co-optimizes both the schedule and representation degrees of freedom of the circuit. Benchmarked across 63 QASMBench circuits and 11 FTCircuitBench Hamiltonian-simulation circuits, our compiler achieves average logical-depth reductions of 30–70% over a greedy parallelizer and further reduces space overhead by 18.6–25.0% through canonicaliza-tion for a representative factory and code configuration. Finally, to establish rigorous correctness guarantees for the core compiler stages, we formally verify key transformations of our pipeline in Lean 4. 
+
+I. INTRODUCTION 
+
+The fault-tolerant execution of a quantum algorithm on physical hardware descends through a deep hierarchy of scales, connecting high-level logical degrees of freedom down to the microscopic physical systems that support them [1, 2]. Drawing inspiration from classical computer architecture, the quantum computing stack manages this complexity by partitioning the problem into modular lay-ers of abstraction [1, 3, 4], ranging from algorithm/unitary synthesis and logical compilation down to quantum error correction (QEC) and physical control [2, 5]. While iso-lating and optimizing each layer independently provides a tractable first-order design strategy, rigid boundaries between layers prevent hardware constraints from inform-ing higher-level choices, with reduced performance gains. Increasingly, co-design across adjacent layers of the stack has proven effective in reducing space-time overheads and relaxing hardware demands, as demonstrated in recent ad-vances such as algorithmic fault tolerance [6], unified gate synthesis and magic-state distillation [7], QEC-aware com-pilation [8, 9], and hardware-tailored decoding [10, 11]. Within this stack, the logical compiler layer translates a target unitary operation, with a prescribed approxima-tion tolerance [12–15], into an abstract sequence of fault-tolerant logical primitives defined by a logical instruction set architecture (ISA), which are to be realized on physi- 
+
+> ∗anand43@mit.edu
+
+cal hardware as prescribed by the underlying QEC code. Pauli-based computation (PBC) [8, 16–19] has emerged as an attractive paradigm for this logical compilation layer, as it neatly decomposes a quantum circuit into alternating layers of Clifford and non-Clifford operations. In practice, Clifford operations are often commuted past the non-Cliffords, to be absorbed into final single-qubit measurements [8, 17] or classically tracked in software [20], reducing the logical program to a sequence of adaptive, multi-qubit Pauli product measurements (PPMs) with substantially lower active depth and gate count [8, 18]. However, in large, unstructured circuits, this naive com-mutation typically drives rapid growth in the Pauli weight of the remaining PPMs and demands broad, non-local con-nectivity across logical qubits. These burdens are passed directly down to the architecture and have motivated several recent compilation efforts [9, 18, 21–24]. Existing PBC compilation and scheduling frameworks address these overheads by exploiting structural degrees of freedom in the logical circuit and underlying layout, yet remain largely tailored to two-dimensional surface-code architectures [8, 21–24]. Across static tile-based layouts [8, 22] and dynamic routing or factory-allocation schemes [9, 23, 24], prior work optimizes metrics such as logical cycle depth [22, 24], space-time volume [8, 24], or algorithm-level logical error rate [23]. To manage execu-tion order, these compilers commonly organize sequences of Pauli operations using a directed acyclic graph (DAG) governed by pairwise commutation, unlocking a schedule freedom to reorder and parallelize compatible operations via, e.g., Steiner-tree routing [22–24] and clique reshuffling arXiv:2612.14103v1 [quant-ph] 8 Dec 2026 2$$\ket{q_{1}}$$  $$H$$                
+
+> $$\ket{q_{2}}$$ $$T$$
+> $$\ket{q_{3}}$$ $$T^{\dagger}$$ $$H$$
+> $$S$$ $$X$$
+> $$Z$$
+> $$\ket{q_{1}}$$
+> $$\ket{q_{2}}$$
+> $$\ket{q_{3}}$$
+> $$P^{'}$$
+> $$P^{''}$$
+> $$P^{'''}$$
+> $$P$$
+> $$P_{1}$$ $$\ket{q_{1}}$$
+> $$\ket{q_{2}}$$
+> $$\ket{q_{3}}$$
+> $$Z$$ $$\frac{\pi}{4}$$ $$X$$ $$Z$$ $$X$$ $$Z$$
+> $$Z$$
+> $$Z$$
+> $$-$$
+> $$Z$$ $$X$$ $$Z$$ $$Z$$
+> Step 2 Step 3: Clifford
+> Frame Update
+> $$c = \mathcal{C}(H,S,T,CNOT,..)$$ $$\mathcal{C}_{\text{PPR}}(c)$$ $$\mathcal{C}_{\text{PPR-terminal}}(c)$$
+> Step 1:
+> Transpilation
+> $$\frac{\pi}{4}$$ $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{2}$$
+> $$\frac{\pi}{4}$$
+> Arbitrary Quantum Circuit
+> $$\ket{q_{1}}$$
+> $$\ket{q_{2}}$$
+> $$\ket{q_{3}}$$
+> $$\mathcal{U}_{1}(\theta_{1})$$
+> $$\mathcal{U}_{2}(\theta_{2})$$
+> $$\mathcal{U}_{3}(\theta_{3})$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{2}$$ $$\frac{\pi}{4}$$ $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$
+
+Stage 1: Pauli Based Compilation  
+
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$ $$\frac{\pi}{2}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$
+> $$\frac{\pi}{8}$$
+
+Stage 2: Resource Scheduling                             
+
+> Step 4:
+> DAG
+> Construction
+> Step 5: Kahn's Topological
+> Sort + Scheduling
+> Magic State Factory Config
+> EC Cycle Config
+> QLDPC Surgery Model
+> x K
+> $$q_{1}$$
+> $$q_{2}$$
+> $$q_{3}$$
+> $$L_{1}$$ $$L_{m}$$
+> $$P_1$$ $$P_2$$ $$P_k$$ $$Q_1$$ $$Q_2$$ $$Q_l$$
+> $$q_{1}$$
+> $$q_{2}$$
+> $$q_{3}$$
+> $$L_{1}$$ $$L_{m}$$
+> $$P_1$$ $$P_2$$ $$P_k$$ $$Q_1$$ $$Q_2$$ $$Q_l$$
+> $$q_{1}$$
+> $$q_{2}$$
+> $$q_{3}$$
+> $$L_{1}$$ $$L_{m}$$
+> $$P_1$$ $$P_2$$ $$P_k$$ $$Q_1$$ $$Q_2$$ $$Q_l$$
+> $$q_{1}$$
+> $$q_{2}$$
+> $$q_{3}$$
+> $$L_{1}$$ $$L_{m}$$
+> $$P_1$$ $$P_2$$ $$P_k$$ $$Q_1$$ $$Q_2$$ $$Q_l$$
+> $$Z_{P1}$$ $$q_{1}$$
+> $$q_{2}$$
+> $$q_{3}$$
+> $$q_{k+3}$$
+> $$\mathcal{C}_{1}^{\dagger}$$ $$\mathcal{C}_{2}$$ $$\mathcal{C}_{2}^{\dagger}$$ $$\mathcal{C}_{1}$$ $$Z_{P2}$$
+> $$Z_{Pk}$$
+> $$Z_{Q1}$$
+> $$Z_{Q2}$$
+> $$Z_{Ql}$$
+> $$\text{Depth}(\mathcal{C}_{1}^{\dagger}\mathcal{C}_{2}) < \text{D}_{budget}$$
+
+Stage 3: Generator restructuring and Canonicalization 
+
+> Step 6: Multi-seed
+> Greedy Generator reduction
+
+Figure 1. Compiler pipeline: six steps in three stages (Table I). Stage 1 (Steps 1 to 3, Section II A) rewrites a Clifford+ T circuit as T-like rotations followed by a Clifford tail. Stage 2 (Steps 4 and 5, Section II B) builds the graph and packs minimum-depth schedules. Stage 3 (Step 6, Section II C) canonicalizes each schedule within a Clifford depth budget and keeps the lowest-cost representation and schedule. 
+
+[21]. Complementarily, algebraic optimization techniques exploit representation freedom by rewriting commuting sets of PPMs into equivalent generating sets or canonical forms [20] via generator restructuring [21], to reduce oper-ator weights [25] and relieve per-qubit port pressure [21]. However, because these approaches target surface codes on planar architectures, where routing and boundary ac-cess are the primary obstacles, they treat magic-state supply as a resource constraint to schedule around rather than an opening for circuit transformation [22–24]. Moving beyond planar nearest-neighbor layouts toward modular architectures with flexible connectivity — such as those supported on trapped-ion [26–29], neutral-atom [30–33], and photonic platforms [34–37] — relaxes the local routing bottlenecks and unlocks high-rate quantum low-density parity-check (QLDPC) encodings [38–40]. In this non-planar setting, however, the growth in PPM weight and cross-module support induced by commuting Clifford operations to the end of the circuit becomes par-ticularly acute. While QLDPC codes can dramatically reduce the physical qubit overhead required to store log-ical information, executing ISA-level logical entangling operations across encoded blocks typically relies on gener-alized code surgery [41–46], an extension of lattice surgery [47, 48] to arbitrary QLDPC codes, to realize joint logical PPMs [49]. The space-time cost of these surgery protocols depends heavily on operator weight and the inter-module operations required when a measurement touches multiple modules [41, 45, 46]. At the same time, implementing the non-Clifford PPMs central to PBC requires magic states [16, 50] supplied by dedicated factories [51–56], which are resource-intensive and throughput-limited. Magic state generation is a common bottleneck in runtime execution [8, 54, 56], and when this is the case, the factory cycle sets the tempo for the quantum processor. Consequently, logi-cal code blocks and surgery routing resources frequently sit idle while waiting for magic states to become available. In this work, we turn this architectural bottleneck into an optimization opportunity by co-designing PBC com-pilation with QLDPC-ISA scheduling, as illustrated in Fig. 1. Our framework first follows the established tran-spilation [8, 18] of a target computation into a sequence of non-Clifford and Clifford PPMs, which sets the magic state demand and fixes the execution cadence of the fac-tories. By representing pairwise commutation constraints on a DAG and exploring valid topological orderings [57] alongside clique reshuffling [21], the scheduler exploits the circuit’s schedule freedom to group commuting non-Clifford PPMs into concurrent execution batches. To leverage the latent periods dictated by magic state gen-eration, the compiler exploits representation freedom — applying Clifford conjugations, generator restructuring [21], and stabilizer diagonalization (canonicalization) [20] — to transform the PPMs into equivalent representations of lower weight. Finally, a hardware-aware cost function balances competing execution metrics by accounting for QLDPC code surgery costs, inter-module operations na-tive to the target ISA, and factory-driven delays, to select schedules that minimize overall overhead. We find that across 63 QASMBench [58] circuits (2–433 qubits) and 11 Hamiltonian simulation circuits from FTCircuitBench [59], our graph-based scheduling achieves average depth reductions of 30–70% over a greedy parallelizer, while gen-erator restructuring and canonicalization further reduce space overhead by 18 .6–25 .0% for a representative factory and code configuration. The complete set of benchmark circuits and their corresponding results are provided in Appendix D. 
+
+II. COMPILER FRAMEWORK 
+
+Our compiler takes a Clifford+ T circuit as input and outputs a schedule of Pauli product measurements 3(PPMs), grouped into batches that QLDPC code surgery measures together. We initially assume all-to-all connec-tivity between logical qubits and that magic states can be supplied to any logical qubit without additional routing overhead. These assumptions are relaxed later when we extend the compiler to modular architectures. We care about two costs: how long the schedule is (its logical depth), and how much space-overhead the code-surgery needs. The compiler has six steps in three stages (Figure 1 and Table I). Stage 1 is standard Pauli-based compilation [8], which turns the input circuit into a list of T-like rotations fol-lowed by Clifford gates at the end. Next, Stage 2 schedules the T-like rotations. Each of these rotations requires a magic state, which are delivered by factories at fixed inter-vals. Between factory deliveries, the quantum processor is often idle. Stage 3 is our main contribution, where we use this idle time to make each batch cheaper to measure, by reducing the Pauli weight of these batches. The compiler then picks the batch with cheapest surgery cost, among several equally short schedules.                 
+
+> Table I. Stages and steps of the compiler. Stage 1 is standard Pauli-based compilation; Stage 2 is Magic-state aware graph-based scheduler, Stage 3 contains the new optimizations.
+> Stage Step Operation 1. Pauli-based 1Transpile to Clifford+ T(gridsynth) compilation 2Expand gates into PPRs 3Move Cliffords to the end 2. Scheduling and 4Graph based scheduling resource allocation 5Magic-state aware resource allocation 3. Slack-aware 6Generator restructuring and optimization canonicalization
+> A. Stage 1: Pauli-Based Compilation
+
+In Step 1, we remove the final measurements and use Qiskit [60] to transpile the circuit into Clifford+ T gates only. This step is based on the Gridsynth (Ross-Selinger synthesis) algorithm [15]. Step 2 then consists of writing each gate as a Pauli product rotations (PPRs), which is a rotation whose axis is a multi-qubit Pauli operator P ∈ { I, X, Y, Z }⊗n:
+
+Pθ ≡ RP (θ) = exp( −iθP ) = cos θ I − i sin θ P. (1) We use the convention of Litinski [8], where the Clifford+ T
+
+gates are products of PPRs [8, 17–19, 61]: 
+
+H = Zπ/ 4Xπ/ 4Zπ/ 4, S = Zπ/ 4, T = Zπ/ 8,CN OT = ( Z ⊗ X)π/ 4(I ⊗ X)−π/ 4(Z ⊗ I)−π/ 4. (2) We call a PPR T-like if |θ| = π/ 8. These are the expensive operations, as each one consumes a magic state. PPRs with |θ| = π/ 4 ( Clifford quarter-turns ) or |θ| = π/ 2 ( Pauli rotations ) are Clifford gates. Step 2 gives NT T-like PPRs and NC Clifford PPRs. Next, all Clifford PPRs are moved to the end of the circuit in Step 3. A Clifford quarter-turn can be moved past another PPR thereby changing its axis (Figure 2(c.i)). With products read in time order, left factor first, 
+
+Pπ/ 4 P ′ 
+
+> ϕ
+
+= P ′′  
+
+> ϕ
+
+Pπ/ 4, P ′′ ={︄ P ′ if [ P, P ′] = 0 ,iP P ′ if {P, P ′} = 0 .
+
+(3) If P and P ′ commute, nothing changes, while if they anticommute, the axis becomes iP P ′. When all moves are done, the circuit is a list of T-like PPRs followed by Clifford gates. This ordering affords a more uniform and flexible scheduling of the T-gates in the presence of magic-state factory supply constraints. The final Cliffords can be absorbed into the final measurements [8]. We do this in a single pass over the circuit [20], in O(NC n2 + NT n)time. Further details of Steps 1 to 3 can be found in Appendix B. We implement each T-like PPR with measurements. Let PPM( P ) denote the measurement of the (potentially multi-qubit) Pauli operator P , which returns the classical output μ ∈ { +1 , −1} and projects the state with the operator Π μP := 12 (I + μP ). To apply RP (π/ 8), a factory supplies a magic state |m⟩ = ( |0⟩+eiπ/ 4|1⟩)/√2 supported on a fresh ancilla qubit a. We then perform P P M (P ⊗
+
+Za) followed by P P M (Xa), and then apply Clifford and Pauli feed-forward corrections based on the measurement outcomes [8, 16] (see Figure 2(d) and Definition 2). At the end of this stage, the circuit has been reduced to a sequence of non-Clifford PPRs followed by a Clifford frame update at the end.   
+
+> B. Stage 2: Scheduling and Resource Allocation Step 4: Dependency graph and slot windows.
+
+Pick-ing up from the previous stage, the compiler receives a group of non-Clifford PPRs at the beginning of the circuit. Since they constitute the expensive part of the circuit (i.e., they require magic states), we perform scheduling on the T-like PPRs. The execution sequence of PPRs depends on their commutation relations. If two PPRs commute, then, in principle, they can be implemented in parallel. On the other hand, if two PPRs anticommute, their order matters, and we must implement the earlier one first. We encode these ordering constraints into a directed acyclic graph (DAG) [62–64], with each node of the graph rep-resenting a T-like PPR and an edge i → j from node i
+
+to j added whenever PPR i comes before PPR j and the two anticommute. We run the T-like PPRs in time steps called slots , and all PPRs in a slot can be applied at the same time. By the ordering constraint, two PPRs can share a slot only if they commute. Within this graph formalism, the task of packing multi-ple commuting PPRs into the same cycle, while preserving their causal order from the original circuit, is equivalent 4$$P_{\theta}\equiv$$  $$P$$  $$\theta$$                                  
+
+> $$C(P_{1},P_{2})\equiv$$
+> $$P_1$$
+> $$P_2$$
+> $$\equiv$$
+> $$P1$$
+> $$P_2$$ $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$\frac{\pi}{4}$$
+> $$P_{1}$$
+> $$P_{2}$$
+> $$H = $$ $$Z$$ $$\frac{\pi}{4}$$ $$X$$ $$\frac{\pi}{4}$$ $$Z$$ $$\frac{\pi}{4}$$
+> $$S = $$ $$Z$$ $$\frac{\pi}{4}$$ $$T = $$ $$Z$$ $$\frac{\pi}{8}$$
+> $$CNOT = $$
+> $$Z$$
+> $$X$$
+> $$=$$
+> $$-$$
+> $$-$$
+> $$\Pi^{\mu}_{P}\equiv$$ $$P$$ $$\mu$$
+> (a.i) (a.ii)
+> (a.iii)
+> (b)
+> $$P$$ $$\frac{\pi}{4}$$ $$P^{'}$$ $$\psi$$ $$P$$ $$\frac{\pi}{4}$$ $$P^{''}$$ $$\psi$$ $$=$$
+> $$P^{''} = P^{'}\hspace{1.38cm} : \text{if}\hspace{0.3cm}[P,P^{'}]=0$$
+> $$P^{''} = iPP^{'}\hspace{0.7cm} : \text{if}\hspace{0.3cm}\{P,P^{'}\}=0$$
+> $$P_1$$ $$P^{'}$$ $$\psi$$ $$P1$$
+> $$\psi$$ $$=$$
+> $$P_2$$ $$P_2$$
+> $$P^{'}$$
+> $$P_{2}$$
+> $$\text{if}\hspace{0.3cm}\{P_{1},P^{'}\}=0$$
+> $$P_1$$ $$P1$$
+> $$\psi$$ $$=$$
+> $$P_2$$ $$P_2$$
+> $$P_{1}$$
+> $$P^{'}$$
+> $$\text{if}\hspace{0.3cm}\{P_{2},P^{'}\}=0$$
+> $$P^{'}$$ $$\psi$$
+> (c.i)
+> (c.ii)
+> $$P$$ $$\frac{\pi}{8}$$ $$=$$ $$P$$
+> $$Z$$
+> $$\frac{\pi}{4}$$ $$P$$ $$\frac{\pi}{2}$$
+> $$X$$
+> $$P$$
+> $$\ket{m}$$
+> (d)
+
+Figure 2. Instruction set architecture for Pauli-based compilation [8] (a.i) A Pauli product rotation Pθ ≡ RP (θ) (Equation (1)). (a.ii) The two-block Clifford gadget C(P1, P 2), a quarter-turn on P1 ⊗ P2 with inverse quarter-turns on each block; C(Z, X ) is the CNOT. (a.iii) A Pauli product measurement with outcome μ and projector Π μP (Section II A). (b) The Clifford+ T identities of Equation (2). (c.i) Moving a Clifford quarter-turn Pπ/ 4 past a PPR P ′ 
+
+> ψ
+
+(Equation (3)): P ′′ = P ′ if [ P, P ′] = 0 and P ′′ = iP P ′ if 
+
+{P, P ′} = 0. (c.ii) The same rule for C(P1, P 2) : an anticommuting P ′ 
+
+> ψ
+
+picks up the partner block. (d) The T-like PPR injection gadget of Definition 2: a joint PPM of P with a fresh ancilla, an ancilla measurement, and two classically controlled corrections. 
+
+to topological sort [57] on a directed graph. The total number of packed layers in our circuit is given by the length of the longest dependence chain after topological sort. Performing the sort takes O(N 2
+
+T ) time. We present the topological sort algorithm along with an example in section B 4. 
+
+Step 5: Scheduling under magic-state supply. Topo-logical sorting can lead to multiple solutions, i.e., sched-ules, where each differs in the set of PPRs sharing a slot, which impacts their surgery cost. Hence, we generate several candidate solutions and let Step 6 select the best of those schedules. We employ a modified Kahn topologi-cal sort [57], which deterministically explores topological orderings and is controlled by an integer K that upper bounds the number of distinct schedules generated. Each T-like PPR consumes one magic state, so the schedule is constrained by how quickly these states are produced. We model the production of magic states as 
+
+F identical factories running in sync, each supplying one magic state every p cycles [53, 54], so a batch of F new states arrives at times 0 , p, 2p, . . . , corresponding to an average throughput of F/p magic states per cycle. Such a periodic supply is realized either by synchronized factories or by introducing a buffer between the factories and the quantum processor to regularize asynchronous or proba-bilistic state production. This allows us to model different state-preparation protocols, including magic-state distil-lation and cultivation [56], at the level of their effective supply rates. We assume that unused magic states from a delivered batch cannot be carried over to subsequent batches. A slot with more PPRs than factories therefore cannot be measured all at once. If Cj is the set of T-like PPRs in slot j and |Cj | > F , the slot is split into ⌈| Cj |/F ⌉
+
+sub-batches of at most F PPRs, one per supply cycle. The period p also sets how much idle time is left between two incoming factory batches, which we use in Step 6. A sub-batch containing multiple commuting T-like PPRs can be implemented in parallel, using the magic-state gadget in Fig 2(d). Thus, each PPR within a sub-batch is converted into its magic-state gadget consisting of PPMs and feed-forward corrections. By the principle of deferred measurement [3], we defer the feedforward corrections of all PPRs to the end of the sub-batch. After this step, in each sub-batch, we now have a set of mutually commuting PPMs that we call a clique . All PPMs of a sub-batch are measured jointly by QLDPC code surgery [45], and each member Pℓ is measured together with its own magic-state ancilla aℓ, as Mℓ = Pℓ ⊗ Zaℓ . The cost of this joint measurement depends on how the supports of the member PPMs overlap. We represent cliques with a binary matrix by writing each Pauli, up to phase, as Pℓ = Xhx,ℓ Zhz,ℓ , where the bit vectors hx,ℓ , h z,ℓ ∈ Fn
+
+2 mark the qubits on which Pℓ has an 
+
+X part or a Z part ( Y has both). A clique of k members then has the check matrix H = [ Hx | Hz ] ∈ Fk×2( n+k)2 ,with one row per member and X and Z columns for each data and ancilla qubit: (Hx)ℓ = [ hx,ℓ | 0 ] , (Hz )ℓ = [ hz,ℓ | eℓ ]. (4) 5The unit vector eℓ ∈ Fk 
+
+> 2
+
+puts a single Z on member ℓ’s own ancilla, so the ancilla columns are 0 in Hx and the identity 
+
+Ik in Hz (example can be found in the Appendix A 2). Following Cowtan et al. [45], which proposes a method to measure multiple commuting Pauli operators at once by QLDPC code surgery, we sort cliques into four tiers by how their members overlap; more complex overlaps need more costly surgery. We write row i of H as ( ui | vi), its 
+
+X part and its Z part respectively. 
+
+Definition 1 (Clique tier) . A commuting clique is as-signed the lowest tier whose criterion it meets. Counting data and ancilla qubits alike, the criteria are: Tier 0 (disjoint): no qubit is acted on by more than one member. Tier 1 (qubit-wise commuting): on every qubit, all mem-bers acting there apply the same Pauli or identity. Tier 2 (symplectically regular): ui · vj = 0 (mod 2) for all i̸ = j.Tier 3: any other commuting clique. 
+
+Regularity is a stricter condition than commutation, which only requires ui · vj + uj · vi = 0 (mod 2). For example, two members that overlap only in a Y on one qubit commute and meet the Tier 1 criterion, however, they are not regular. Table II shows an example for this classification.                      
+
+> Tier Two-member clique tT
+> 0{X1I2, I 1X2}221{Y1I2, Y 1X2}232{X1X2, Z 1Z2}243{X1Z2, Z 1X2}24Table II. Examples of two-member commuting cliques in each tier. Subscripts indicate qubit indices. Here, tdenotes the number of distinct active qubits, while Tis the sum of the Pauli weights of all clique members.
+
+Let d be the code distance. Let t be the number of qubits the clique acts on, and T its total Pauli weight, that is, the number of non-identity entries summed over all members; both include ancillas. With the logarithmic factor Γ( x, d ) = log 2(1 + x) + log 32(1 + d), the surgery space cost of a tier-τ clique, in logical-qubit × EC-cycle units, is [45] 
+
+Sτ ={︄ t d Γ( t, d ), τ = 0 ,T d Γ( T, d ) + cτ t, τ = 1 , 2, 3, (5) with ( c1, c 2, c 3) = (0 , 1, 2). Measuring a tier-τ clique takes ατ d EC cycles, with ατ = 1 , 1, 2, 4 for τ = 0 , 1, 2, 3, respectively. The above cost function is a special case of the Cowtan model [45], where we substitute their physical weight parameter ω with the code distance d, to make our model agnostic to the code representation, and utilize the fact that ω ≥ d. Sub-batches are measured one after another, in slot order. Each starts at a supply time and lasts ατ d EC cycles. The makespan of a circuit is defined as the total running time of the circuit. At the end of this stage, we have a sequence of sub-batches satisfying the magic-state factory constraint in each supply cycle. These sub-batches, with their tiers and costs, are the input to Step 6.    
+
+> C. Stage 3: Slack-Aware Optimization Step 6: Slack-aware canonicalization.
+
+The output from the previous stage exploits the schedule freedom of the circuit given a magic-state supply trace. Building on that, we now exploit the representation degree of freedom of the circuit by representing each sub-batch in a different basis. We achieve this by conjugating the sub-batch with Cliffords on both sides, aiming to reduce its Pauli weight. A tier-τ sub-batch takes ατ d EC cycles. Its last supply period is therefore busy for r = ατ d mod p cycles and idle for the remaining p−r. We use this idle time to implement a Clifford circuit C. C is applied before the measurements and undone by C† after them. It changes the Pauli basis in which the batch is measured, and possibly its tier. It adds no time as long as C and C† together fit into the idle window. One layer of Clifford gates takes d EC cycles, so each qubit can afford a depth of 
+
+Dbudget =
+
+⎧⎨⎩⌊︃ 
+
+p − r
+
+2d⌋︃ , r̸ = 0 ,
+
+0, r = 0 .
+
+(6) Here r = 0 means the batch fills its supply periods exactly, leaving no idle time. In the previous stage, we represented a clique in terms of its check matrix H. A row operation on H replaces one clique member by its product with another. As the clique members commute, the joint measurement of a clique depends only on the generators of these measurements, and not on the particular members. Replacing H by AH 
+
+for any invertible A ∈ GL (k, F2) (binary symplectic ma-trix) therefore gives the same distribution of measurement outcomes. These outcomes are decoded with the same 
+
+A. Row operations are free in terms of temporal cost as they are generator level restructuring, and only change the representation degree-of-freedom of the clique. On the other hand, a column operation H ↦ → HB is a physi-cal Clifford gate on the data qubits before measurement. When B = Hq (i.e., the Hadamard on qubit q) swaps columns xq and zq , while B = Sq sets zq ⊕= xq , and 
+
+B = CNOT( c → t) sets xt ⊕= xc and zc ⊕= zt [20]. While row operations are free, the idle time does set a depth budget (eq. (6) for column operations. Step 6 aims to use row and column reduction within the budget to transform each member of the clique to a Z-type logical operator supported on a unique data qubit ( qr ) and any ancillas that the row operations bring in: 
+
+C G r C† = Zqr ⊗ Z(r)anc , r = 0 , . . . , k − 1. (7) This step systematically reduces the overlap among the PPMs in a sub-batch, which reduces the Pauli-weights t
+
+and T (Table II), and directly impacts the surgery space 6overhead. The algorithm used in this step is described in Appendix B 6. We use a fast, greedy heuristic search to perform mul-tiple trajectories of row and column reduction on the same check matrix H. Each trajectory leads to a different representation of the same clique, thus a different surgery cost due to difference in the Pauli-weights of the clique members. We select the representation which leads to lowest surgery cost. After running Step 6 on every candidate schedule com-ing from Step 5, we keep the schedule whose sub-batches have the lowest total space ∑︁ Sτ . 
+
+> Routing-aware variant.
+
+The cost model so far ignores physical location of qubits. On a modular architecture, a measurement whose qubits span two or more modules must use an inter-module link. Let μ : {0, . . . , n − 1} → {1, . . . , M } be the mapping from qubits to modules. For a clique matrix H and a Clifford circuit C, we count two quantities. Let supp( Hr) correspond to the set of qubits (support) on which the rth member of clique H is applied. Then the expression 
+
+Rmeas (H) = 
+
+> k
+
+∑︂ 
+
+> r=1
+
+(︁ 
+
+|μ(supp data (Hr )) | − 1)︁ , (8) counts the number of inter-module crossings in the clique 
+
+H. The second quantity, 
+
+Rcirc (C) = # {CNOT( u, v ) ∈ C : μ(u)̸ = μ(v)}, (9) counts the number of CNOTs in C that cross modules (since H and S gates act on one qubit they never reach across modules). For M = 2, Rmeas is simply the number of members that cross modules. Rmeas depends only on the current H and can vary during canonicalization, while 
+
+Rcirc only grows as gates are added. In the routing-aware variant, the greedy pass stays the same, but its objective and its depth counting change. For each sub-batch, we pick the trajectory that minimizes 
+
+C = Sτ (H) + λ S 0[︁ Rmeas (H) + 2 Rcirc (C)]︁ . (10) Here S0 is the surgery space cost of the sub-batch before canonicalization (Step 6), and λ is a hyperparameter signifying the cost of one inter-module crossing. The factor 2 counts each crossing CNOT twice, once in C and once in C†. When λ = 0 we recover the routing-blind choice above. An inter-module CNOT is slower than an intra-module CNOT and we capture this effect with the hyperparameter 
+
+β (i.e. inter-module CNOTs are β times slower than intra-module). A clique whose measurements cross modules (Rmeas > 0) is also slower than an intra-module clique, i.e., its tier time becomes βα τ instead of ατ . Since such clique measurements take longer, their canonicalization budget is also modified through r in Equation (6). While measurements spanning multiple modules may require additional communication time, we assume a uni-form latency penalty for nonlocal measurements. The additional resource cost of spanning multiple modules is accounted for through Rmeas (H) in Equation (10). This simplification is sufficient to distinguish local and nonlocal measurements in the two-module architecture considered in this work. On actual hardware, the values of ( λ, β ) depend on the interconnect topology (i.e. serial or parallel topology) and the physical implementation of inter-module operations [27, 40, 65]. Here, we use uniform values of these param-eters to systematically study the compiler’s sensitivity to interconnect costs. Thus, at the end of this stage, our compiler selects the schedule which co-optimizes both the depth and the surgery space overhead.  
+
+> III. RESULTS
+
+Now we evaluate the compiler on three questions. 
+
+• How much logical depth does schedule freedom re-cover? 
+
+• How much surgery space does representation free-dom recover, and what controls it? 
+
+• How do the factory regime and a modular intercon-nect shape the resulting trade-offs? Depth and space are reported as relative reductions against baselines that each isolate a single pipeline stage. In this way every gain can be attributed to a specific degree of freedom.  
+
+> A. Benchmarks and Methodology
+
+We use QASMBench [58] in its three size tiers: 22 small circuits (2 to 11 qubits), 14 medium circuits (11 to 27 qubits), and 28 large circuits (28 to 433 qubits). The tiers cover arithmetic circuits ( adder , multiplier ), the quantum Fourier transform, Ising evolution, quantum 
+
+k-nearest neighbours ( knn ), state preparation, quantum generative adversarial networks ( qugan ), and the swap test, among other circuit families. To probe the workloads that dominate fault-tolerant applications, we include 11 Hamiltonian-simulation cir-cuits from FTCircuitBench [59]: Ising, Heisenberg, and Fermi-Hubbard models on 1D and 2D lattices, with 9 to 64 qubits and five Trotter steps. All circuits enter the compiler in the gridsynth-transpiled Clifford+ T form of Section II A. Table VI lists the qubit counts, T -counts, and gate counts. The steps applied by each method are listed in Table III. The depth baseline is a greedy left-to-right parallelizer that places each T-like PPR into the current slot if it commutes with every rotation already there and opens a new slot otherwise, without constructing the depen-dency graph. With Ngreedy and NKahn the slot counts 7020 40 60 80 100                       
+
+> Depth reduction (%)
+> 00000049 012 29 32 24 74 50 40 636 67 86 84 58 22
+> (a) depth reduction, greedy best Kahn schedule
+> bell_n4 fredkin_n3 toffoli_n3 adder_n4 adder_n10 wstate_n3 variational_n4 linearsolver_n3 sat_n11 quantumwalks_n2 qaoa_n3 qft_n4 vqe_n4 basis_change_n3 qpe_n9 pea_n5 dnn_n2 qaoa_n6 ising_n10 dnn_n8 basis_trotter_n4 hhl_n7 010 20 30 40 50
+> Space reduction (%)
+> 823 6440 437 42 21 14 32 34 24 29 35 48 14 921 19 38 48 822 5413 4720 16 616 14 612 216 923210 6
+> (b) space reduction at F= 10 ,p= 100 EC cycles
+> d= 8 d= 16
+
+Figure 3. Depth and space reduction for the 22 small-tier QASMBench circuits (2 to 11 qubits). (a) ∆ depth (Equation (11)). (b) ∆ space (Equation (12)) at F =10 factories and period p=100 EC cycles, for code distance d=8 (blue) and d=16 (rose). Other factory regimes, tiers, and FTCircuitBench are shown in the Appendix C 
+
+of the greedy schedule and of the graph-based scheduler respectively, we define depth reduction by: ∆depth = 1 − NKahn 
+
+Ngreedy 
+
+. (11) The space baseline is set with the same schedule before canonicalization Step 6. We define space reduction by: ∆space = 1 − cost selected 
+
+cost initial 
+
+, (12) where cost is the total surgery space ∑︁ Sτ of the sub-batches (Equation (5)). Within this methodology, ∆ depth 
+
+and ∆ space isolate the schedule and representation free-doms of the compiler, respectively. 
+
+Table III. Pipeline steps applied by each evaluated method. Step Greedy (depth base.) Pre-canon. (space base.) Ours 
+
+1. Transpilation ✓ ✓ ✓
+
+2. PPR expansion ✓ ✓ ✓
+
+3. Frame update ✓ ✓ ✓
+
+4. Graph-based scheduler × ✓ ✓
+
+5. Scheduling greedy DAG DAG 6. QLDPC canon. × × ✓
+
+The small and medium tiers are run at ( F, p ) ∈{4, 10 } × { 50 , 100 } EC cycles, and the large tier and FTCircuitBench at F =10 and p ∈ { 50 , 100 }. All tiers are run at code distances d ∈ { 8, 16 }, with Nseeds =17 canonicalization seeds (9 deterministic and 8 random) per sub-batch. To systematically study the dependence of compiler performance on the magic-state supply parame-ters ( F, p ), we perform factory sweeps using one represen-tative circuit per QASMBench tier, sat n11 , qram n20 ,and multiplier n45 , over (F, p ) ∈ {1, 4, 6, 8, 10 } × {20 , 40 , . . . , 120 } at d=8. These periods are set by the cost of magic-state prepa-ration. Litinski reports run times of 18 to 43 EC cycles for single-level 15-to-1 magic state distillation, and of 68 to 157 EC cycles for the two-level distillation protocols that reach output errors of 10 −10 and below [53]. The two periods used throughout this paper, p=50 and p=100, therefore sit close to the single-level and two-level proto-col costs respectively, and the sweep from 20 to 120 EC cycles covers both regimes. Recent advances in prepa-ration schemes, including zero-level distillation [55] and magic-state cultivation [56], report a substantially lower space-time cost per state, and correspond to the shorter periods of the sweep. We choose F relative to the clique sizes of the bench-marks. Averaged over the benchmark circuits, the clique size is approximately two T-like PPRs in the small tier and FTCircuitBench, and seven in the medium and large tiers. A clique larger than F is split into sub-batches, so 
+
+F =4 splits the typical clique of the medium and large tiers, 8while F =10 exceeds it in every set. The sweep values 
+
+F ∈ { 1, 4, 6, 8, 10 } allows us to evaluate different circuits in magic-scarce as well as magic-abundant regimes.   
+
+> B. Depth Reduction: ∆depth
+
+We identify two main trends in the depth reduction achieved by exploiting the schedule degree of freedom (Figure 3(a)). (i) Depth reduction increases with circuit size. The mean reduction grows from 30% in the small tier to 48% and 70% in the medium and large tiers, respectively. This trend can be understood from the limitations of the greedy parallelizer, which can only append rotations to its most recent slot. A rotation that commutes with everything issued since an earlier slot is still forced into a new slot as soon as it anticommutes with the current slot. Longer circuits can accumulate more such blocked rota-tions, explaining the increasing gap between the greedy and graph-based schedules. (ii) Depth reduction depends on circuit structure. Seven small circuits ( bell n4 , fredkin n3 , toffoli n3 , and four others) achieve ∆ depth = 0: their T-like rota-tions are fully serial or maximally parallel, leaving no room for reordering. Similarly, the multiplier fam-ily shows consistently low reductions across sizes: 3 .8% (multiplier n45 ) and 2 .8% ( multiplier n75 ), reflect-ing its carry-propagation chain of nearly-serial T gates. At the other extreme, ising n10 reaches 86 .1% in the small tier, while the ising , knn , and swap test families in the large tier achieve 95 .6-99 .7% reduction, benefiting from the regular, commuting-block structure of their T-like rotations. We see similar dependence on the circuit structure for the FTCircuitBench circuits. Example: for the Ising model, 2D lattices gain more than 1D chains of the same size: 61 .1% against 41 .8% at 9 qubits, and 81 .9% against 49 .9% at 36 qubits. Overall, the depth reduction achievable by exploiting schedule freedom depends on both circuit size and its underlying commutation structure and is always non-negative. This implies that our compiler is able to ef-fectively utilize the schedule degree of freedom of the circuits, thereby achieving reduction in the circuit depth. Per-circuit depth reductions for the medium and large tiers and for FTCircuitBench can be found in the Ap-pendix C 1.   
+
+> C. Space Reduction: ∆space
+
+Canonicalization and generator restructuring (Step 6) explore the representation degree of freedom of the circuit: each sub-batch is rewritten into a logically equivalent set of PPMs with a lower surgery cost, while its schedule stays fixed. Because the pipeline is modular, the same circuit can be canonicalized under different factory regimes ( F, p ), code distances d, and surgery cost models. This lets us separate how each of these factors, and the structure of the circuit itself, controls the reduction. We identify four main trends in the space reduction achieved through representation optimization (Figure 3(b)). (i) Factory idle time governs space reduction. When fac-tory idle time is large (i.e., a large Clifford-depth budget), canonicalization reduces the surgery space by 19-25% on average at ( p, d )=(100 , 8), whereas the reduction is only 1-3% at ( p, d )=(50 , 16). The factory period p and the code distance d affects the space reduction almost entirely through the Clifford-depth budget Dbudget (Equation (6)), which grows roughly as p/ 2d. Two regimes with the same budget, such as ( p, d )=(50 , 8) and (100 , 16), give the same reduction for every circuit, even though their sub-batch durations differ by a factor of two. (ii) Smaller sub-batches are easier to canonicalize. Four factories give a slightly higher reduction than that given by ten factories, because F bounds the number of ro-tations in a sub-batch. Smaller sub-batches can reach their canonical form within a given depth budget, whereas larger ones may require additional Clifford layers for full canonicalization. The factory sweeps of Section III D show the same effect over a wider range of F .(iii) Space reduction depends on the circuit structure. At a fixed factory and code regime, the reduction depends strongly on the circuit: at ( F, p, d )=(10 , 100 , 8) it ranges from 2% to 48% of the surgery space. At this regime the mean reduction decreases mildly with circuit size across the QASMBench tiers, from 25% (small) to 22% (medium) and 19% (large), while the Hamiltonian-simulation cir-cuits (FTCircuitBench) reach 22% on average, close to the medium tier. This is consistent with the factory sweeps below, where larger benchmark circuits require a longer supply period before canonicalization saturates. (iv) Space reduction depends on the topologically sorted schedule. Further all Kahn candidates have the same min-imum logical depth, but they group the rotations into dif-ferent sub-batches, which canonicalize to different surgery costs. For most circuits, the best and worst candidates differ by only a few percent, and on the Hamiltonian-simulation circuits by at most 6%. For a few QASMBench circuits, however, picking the best candidate saves up to 31% of the surgery space, at no cost in logical depth (Section II B). Thus, just as the compiler exploits the schedule degree of freedom to reduce depth, it exploits the representa-tion degree of freedom to reduce surgery space. The choice of schedule also determines the extent to which representation freedom can be exploited, motivating the co-optimization of these two degrees of freedom. Since the Clifford layers fit within the idle part of each supply period, the space savings do not increase the makespan under the assumed supply model. Per-circuit space re-ductions for all benchmark sets and factory regimes can be found in the Appendix C 2. 9
+
+D. Factory Regime and Space-Makespan Trade-off 20 40 60 80 100 120                          
+
+> p(EC cycles)
+> 70 80 90 100
+> Space (10 3)
+> (a) Surgery space
+> 20 40 60 80 100 120
+> p(EC cycles)
+> 010 20 30
+> space  (%)
+> (b) Space reduction
+> 20 40 60 80 100 120
+> p(EC cycles)
+> 500 1000 1500 2000 2500
+> Tpost  (EC cycles)
+> (c) Makespan
+> 10 310 4
+> Tpost (EC cycles)
+> 50 60 70 80 90 100
+> Space (10 3)
+> p=20
+> p=120
+> (d) Space vs makespan
+> F= 1 F= 4 F= 6 F= 8 F= 10 before canonicalization after canonicalization
+
+Figure 4. Factory sweep for qram n20 (medium tier), d=8. (a) Surgery space before (dashed) and after (solid) canonicaliza-tion, (b) space reduction ∆ space , and (c) post-canon makespan, against the factory period p for F ∈ { 4, 10 }. (d) Surgery space against post-canon makespan for F ∈ { 1, 4, 6, 8, 10 } (logarith-mic axis); along each curve p increases from 20 to 120 EC cycles. Sweeps for sat n11 and multiplier n45 can be found in the Appendix C 3. 20 40 80 148                                      
+
+> F
+> 95.1 65.9 53.3 98.7 78.7 70.2 99.1 86.6 79.3
+> (a) Surgery space ( 10 3)
+> 20 40 80 148
+> 1908 3808 7608 468 928 1848 228 448 888
+> (b) Tpost (EC cycles)
+> 20 40 80
+> p(EC cycles)
+> 148
+> F
+> 0.0 30.7 44.0 1.2 21.2 29.8 3.3 15.5 22.6
+> (c) space (%)
+> 20 40 80
+> p(EC cycles)
+> 148
+> 181.5 250.9 405.6 46.2 73.1 129.6 22.6 38.8 70.4
+> (d) Space ×makespan ( 10 6)
+> 60 70 80 90
+> 500 1000 2000 5000
+> 010 20 30 40
+> 50 100 200
+
+Figure 5. Factory sweep for qram n20 at ( F, p ) ∈ { 1, 4, 8} × {20 , 40 , 80 }, d=8: (a) surgery space, (b) post-canon makespan, (c) space reduction, and (d) space × makespan; (b) and (d) use logarithmic colour scales. The full 5 × 6 grid for sat n11 
+
+and multiplier n45 can be found in the Appendix C 3. 
+
+The factory sweeps show how the space reduction and the makespan depend on the number of factories F and the period p (Figures 4 and 5 for qram n20 ). The sweeps for sat n11 and multiplier n45 can be found in Ap-pendix C 3. As the period grows, we observe that the compiler passes through three regimes. At p=20 the Clifford depth budget is zero for every tier, so no Clifford layer fits and the reduction is close to zero. As p grows, the bud-get reaches a few layers and the reduction rises steeply, then saturating once the budget is large enough to bring every sub-batch to its canonical form. This happens near p=80 for sat n11 and p=100 for qram n20 , while 
+
+multiplier n45 , whose sub-batches are larger, is still im-proving at p=120. Larger circuits therefore need a longer period to saturate. The space reduction is largest with a low number of factories, where every sub-batch holds few rotation. It decreases as factories are added, steadily for qram n20 and 
+
+multiplier n45 , and only slightly for sat n11 beyond four factories. The makespan behaves in the opposite way. It grows linearly with p, because every sub-batch occupies at least one supply period, and it falls as factories are added. For qram n20 the makespan does not improve from eight to ten factories, because its schedule is no longer limited by the magic-state supply. Panel (d) of Figure 4 shows the tradeoff between space and makespan. Along each curve of fixed F , a longer period first lowers the space steeply and then stops helping once the reduction saturates. Beyond this knee, a longer period only costs time. Fewer factories lower the space further, but at a steep price in makespan. The space-time product (Figure 5(d)) is smallest at the shortest period, p=20, with eight or ten factories, for all three circuits. Although slower factories provide more idle time for canonicalization, the resulting space reduction does not fully compensate for the increase in makespan in the regimes studied here. Rather, canonicalization mitigates the space-time overhead associated with slower magic-state supply by utilizing otherwise idle computational resources. The slower the factories, the more idle time is utilized by the canonicalization step leading to a smaller surgery footprint. Thus, the modular nature of our compiler allows to examine trade-offs between various factory and code pa-rameters, and may help decide operating points for circuit given different factory and code regimes. 
+
+E. Routing-Aware Canonicalization 
+
+On modular hardware, an operation between modules costs more than a local one, in both time and space (Section II C). The slowdown parameter β sets the time overhead: an inter-module operation is β times slower than a local one, so a cross-module CNOT and a mea-surement that crosses modules runs β times longer than their local counterparts. The weight λ sets the space over-head: in the objective of Equation (10), each inter-module crossing adds λ times the sub-batch’s initial surgery cost. 10 With λ=0, the inter-module crossings cost no extra space and the compiler ignores routing cost, whereas a larger λ
+
+makes it prefer module-local representations. We test this on a two-module machine, with the data qubits split into contiguous halves. For the selected value of factory config, and routing hyperparameters, the slow interconnect raises the surgery space by 6 to 24% on average, because cross-module CNOTs no longer fit in the Clifford budget. The routing aware compiler, in turn, shortens the makespan by 10 to 17% on the small and medium tiers, because fewer measurements cross the slow link. 0 0.01 12416 32                                               
+
+> 12 8419 16 821 18 10 15 12 10
+> (a) Rmeas
+> 00.01 12416 32 522111000000
+> (b) Rcirc
+> 00.01 1
+> (units of S0)
+> 2416 32
+> 84.1 85.1 86.0 87.8 87.8 89.7 88.4 88.4 90.3 90.3 90.3 90.6
+> (c) S(thousands)
+> 00.01 1
+> (units of S0)
+> 2416 32 1116 1116 1108 1132 1132 1108 1928 1728 1508 2556 2156 1908
+> (d) Tpost (EC cycles)
+> 510 15 20
+> 012345
+> 86 88 90
+> 1500 2000 2500
+
+Figure 6. Routing-aware canonicalization for qram n20 (two modules, F =10, p=100, d=8) with the objective of Equa-tion (10), as a function of the link weight λ (columns) and the inter-module slowdown β (rows). (a) Inter-module PPM links ∑︁ Rmeas , (b) inter-module CNOTs ∑︁ Rcirc , (c) surgery space ∑︁ Sτ , and (d) post-canon makespan Tpost . Above the dashed line no cross-module CNOT fits in the Clifford budget. 
+
+sat n11 and multiplier n45 , at p=50 and p=100, can be found in the Appendix C 4. 
+
+The ( β, λ ) maps of Figure 6 show the various trends, and the maps for sat n11 and multiplier n45 can be found in the Appendix C 4. The heatmap is a grid on β-λ
+
+space, where each number in the grid cell ( i) shows the cor-responding value the compiler selects for that interconnect cost ( βi, λ i). Thus, λ = 0 on this map implies that our compiler is routing-unaware. From the heatmaps, we see that as λ increases (i.e. inter-module operations become more space-expensive), compiler optimizes and selects for schedules with lower number of inter-module mea-surements ( ∑︁ Rmeas ) and inter-module CNOTs ( ∑︁ Rcirc )used for canonicalization in the step 6 of our compiler. This holds true even when inter-module operations be-come more time expensive (i.e. as β increases). As the value of β increases, the compiler is able to fit fewer inter-module operations within the same depth budget. With respect to both parameters, β and λ, we see that as inter-module operations become more expensive com-pared to the local operations, Step 6 systematically steers the circuit schedules towards local operations, and wins in optimizing the total cost function. This demonstrates that the routing aware extension of our compiler is capable of improving circuit overheads for modular architectures. 
+
+IV. CONCLUSION 
+
+We constructed a compiler for fault-tolerant quantum computation that accounts for both QLDPC code-surgery costs and the timing constraints imposed by magic-state supply. The compiler translates a Clifford+ T circuit into Pauli-based computation and exploits two degrees of free-dom: scheduling and representation . First, it uses commu-tation relations among Pauli product rotations to expose parallelism and reduce logical depth, while respecting their causal dependencies and the available magic-state supply. Second, it rewrites each batch of commuting Pauli product measurements into an equivalent represen-tation to reduce its surgery cost. This combines generator recombination, which requires only classical processing of measurement outcomes, with Clifford basis changes implemented on the quantum processor. The Clifford circuits and their inverses are constrained to fit within the idle time imposed by magic-state generation, allowing the compiler to reduce surgery cost without extending the schedule. We combine these techniques in a three-stage com-piler, as depicted in fig. 1. We evaluate it on 63 QASM-Bench circuits and 11 Hamiltonian-simulation circuits from FTCircuitBench. Relative to a greedy parallelizer, the dependency-graph scheduler achieves mean logical-depth reductions ranging from 30% in the small QASM-Bench tier to 70% in the large tier, and 60% on the Hamiltonian-simulation circuits. We find that arithmetic circuits such as multipliers gain little from our scheduling strategy, while circuits built from layers of commuting ro-tations, such as Ising, quantum k-nearest-neighbour, and swap-test circuits, undergo substantial depth reductions. With ten factories, a factory period of 100 EC cycles, and code distance d = 8, canonicalization reduces surgery space by 19–25% on average across the benchmark sets, relative to the same schedules before canonicalization, without increasing makespan. We also extend our compiler to modular architectures by accounting for the additional space and time costs of inter-module measurements and Clifford gates. These costs guide canonicalization toward representations that require fewer inter-module operations, while limiting the Clifford circuits to the available idle time. In our two-module benchmarks, this routing-aware canonicalization reduces makespan by 10–17% on average for the small and medium QASMBench tiers, compared with routing-blind canonicalization on the same hardware. Our compiler can also help assess how many magic-state factories are useful for a given workload. By varying the factory count at a fixed production period, we can identify 11 when adding factories no longer shortens execution. For example, in our qram n20 sweep, increasing the factory count from eight to ten gives no further improvement in makespan because the schedule is no longer limited by magic-state supply. These comparisons can guide how much hardware to allocate to magic-state production when combined with a model of the factory footprint. There are several directions for future work building on our compiler. A more detailed cost model could ac-count explicitly for the layouts of surgery ancillas and the resources needed to route operations between mod-ules. In our current model, high-weight and higher-tier cliques can always be measured in parallel at a higher space cost, so generator recombination and canonicaliza-tion yield only space savings. On hardware with a fixed surgery-space budget, however, batches exceeding the space cap would have to be serialized across additional rounds, meaning that reducing operator weights through canonicalization and generator recombination could also reduce logical depth by fitting more measurements into each parallel batch. The compiler could also be extended to use transversal logical gates when supported by the code. Another direction is to allow the canonicalization depth budget to exceed the idle time between magic-state deliveries. This would allow us to study canonicalization in architectures where magic-state supply leaves little idle time, including those using improved preparation methods such as magic-state cultivation [56]. Deeper Clifford circuits may reduce surgery space or measure-ment time, but also take longer to execute. The compiler could further be extended to accommodate alternative magic-state supply models, including asynchronous and probabilistic state production, as well as architectures with memory for storing unused magic states across sup-ply periods. Future work could characterize the resulting tradeoff between surgery space and makespan, including when shorter measurements compensate for the added Clifford operations. 
+
+> CODE AVAILABILITY
+
+The compiler pipeline described in this work is imple-mented in Python and is available at https://github. com/panand2257/ionq-qldpc-compiler . The reposi-tory also includes Lean 4 proofs of the mathematical rules behind the main compiler steps: Clifford commuta-tion, scheduling, tiers, depth budget, recombination and canonicalization. 
+
+> ACKNOWLEDGEMENTS
+
+P.A. would like to thank IonQ colleagues for helpful discussions and feedback, as this work started as an IonQ summer internship project. On the MIT side, P.A. and D.R.E. acknowledge support from the MIT Fellowship. D.R.E. acknowledges Octo Autoformalization tool support from the company Axiomatic AI. J.B., D.D., B.P., and P.A. conceived the project. P.A. performed the simula-tions and theoretical work for the compiler pipeline. J.B., D.D., and B.P. contributed to the design and architecture of the compiler pipeline and the QLDPC surgery cost model. D.R.E. contributed to the Kahn algorithm, the cost model based scheduling idea, and Lean4 formaliza-tion. P.A., D.D., and B.P. prepared the manuscript. All authors discussed the results and revised the manuscript. D.D., B.P., and J.B. supervised the project. The authors declare no competing interests. 
+
+Generative AI disclosure. The authors used Claude (Anthropic), Gemini (Google), and ChatGPT (OpenAI) for assistance with manuscript drafting and code devel-opment during preparation of this work. All scientific content, results, figures, and conclusions were indepen-dently verified and remain the sole responsibility of the authors. 12 
+
+Appendix A: Pauli-Product Identities and Generator Recombination 1. Two-Generator Commutation 
+
+For Paulis P1 and P2 on disjoint tensor factors, the two-block Clifford gadget is 
+
+C(P1, P 2) ≡ (P1 ⊗ P2)π/ 4(I ⊗ P2)−π/ 4(P1 ⊗ I)−π/ 4, (A1) which for P1 = Z, P2 = X is the CNOT of Equation (2). Applying Equation (3) to its three factors gives (Fig-ure 2(c.ii)): 
+
+C(P1, P 2) · (P ′ ⊗ I)ϕ = ( P ′ ⊗ P2)ϕ · C(P1, P 2),
+
+if {P1, P ′} = 0 ,C(P1, P 2) · (I ⊗ P ′)ϕ = ( P1 ⊗ P ′)ϕ · C(P1, P 2),
+
+if {P2, P ′} = 0 .
+
+(A2) 
+
+2. Clique Check Matrix 
+
+Consider a clique on n = 2 data qubits with generators 
+
+{Gi1, G i2}. Suppose its corresponding PPRs are Ti1 =
+
+X1X2 and Ti2 = Z1Z2 (commuting: they anticommute on both qubits, hence commute overall). Assigning ancilla 
+
+a1 to Ti1 and a2 to Ti2, gives Gi1 = X1X2Za1 and Gi2 =
+
+Z1Z2Za2 . Row ℓ of H = [ Hx | Hz ] then encodes Tiℓ ⊗ Zaℓ
+
+over the column order (data qubits 1 , 2, then ancillas 
+
+a1, a 2): 
+
+Hx =
+
+d1 d2 a1 a2
+
+PPR 1 1 1 0 0PPR 2 0 0 0 0=(︃ 1 1 0 00 0 0 0)︃ 
+
+Hz =
+
+d1 d2 a1 a2
+
+PPR 1 0 0 1 0PPR 2 1 1 0 1=(︃ 0 0 1 01 1 0 1)︃ 
+
+(A3) Section A 3 shows that row operations on H give other representations of the same clique. 
+
+3. Generator Recombination Invariance 
+
+Section II A represents a clique of p mutually com-muting T-like PPRs as p rows of a binary symplectic matrix H, and Section II C row-reduces H in search of a cheaper surgery tier. Both steps rely on a fact stated only informally so far: that injecting a clique’s PPRs one generator at a time is equivalent to measuring the clique jointly, and that recombining a clique’s generators by any invertible F2-linear map leaves the physically realized joint measurement unchanged. This subsection makes both claims precise. Throughout, Π μP := 12 (I + μP ) with (μ ∈ { +1 , −1}, P 2 = I). 
+
+Definition 2 (T-like PPR injection gadget) . Injecting a T-like PPR RP (π/ 8) via one fresh ancilla a prepared in the magic state realizes 
+
+|ψ′⟩ = C ΠξXa ΠμM(︁ |ψ⟩ ⊗ | a⟩)︁ , M := P ⊗ Za, (A4) 
+
+where μ is the outcome of PPM( M ), ξ is the outcome of a subsequent Xa measurement disentangling the ancilla, and 
+
+C =(︁ RP ( π 
+
+> 4
+
+))︁ s(︁ RP ( π 
+
+> 2
+
+))︁ t, s = 1−μ 
+
+> 2
+
+, t = 1−ξ 
+
+> 2
+
+, (A5) 
+
+is the feedforward correction, where (U )b (b ∈ { 0, 1})denotes U applied conditionally on the classical bit b (U
+
+if b = 1 , identity if b = 0 ). This is the algebraic form of the circuit in Figure 2(d), and is the basis for the commutation and recombination results that follow. 
+
+Lemma 1 (Commutation across a clique) . Let P1, . . . , P k
+
+be pairwise commuting Paulis on n data qubits ( [Pi, P j ] = 0 for all i̸ = j), each injected via Definition 2 through its own fresh ancilla ai, with Mi := Pi ⊗ Zai and correction 
+
+Ci built from Pi and ai alone. Then for all i̸ = j,
+
+[Ci, Πμj 
+
+> Mj
+
+] = [ Ci, Πξj
+
+> Xaj
+
+] = [Π ξi
+
+> Xai
+
+, Πμj 
+
+> Mj
+
+] = [Π μi 
+
+> Mi
+
+, Πμj 
+
+> Mj
+
+] = 0 ,
+
+(A6) 
+
+and sequentially injecting all k generators in program order produces 
+
+|ψk⟩ =(︂ 
+
+> 1
+
+∏︂ 
+
+> i=k
+
+Ci)︂(︂ 
+
+> 1
+
+∏︂ 
+
+> i=k
+
+Πξi
+
+> Xai
+
+)︂(︂ 
+
+> 1
+
+∏︂ 
+
+> i=k
+
+Πμi
+
+> Mi
+
+)︂ |ψ0⟩, (A7) 
+
+in which every factor within each of the three parenthesized blocks commutes with every other factor in the same block. Proof. Fix i̸ = j. The ancillas a1, . . . , a k are distinct fresh qubits, disjoint from the n data qubits and from each other, so Zai , X ai commute with Pj , Z aj , X aj as operators on disjoint tensor factors. Together with the hypothesis [Pi, P j ] = 0, this gives [ Mi, M j ] = 0 and [ Mi, X aj ] = 0. Since Ci is a function of Pi and operators on qubit ai only, and [ Pi, P j ] = [ Pi, Z aj ] = [ Pi, X aj ] = 0, Ci commutes with Mj and with Xaj , hence with Π μj 
+
+> Mj
+
+= I+μj Mj 
+
+> 2
+
+and Πξj
+
+> Xaj
+
+= I+ξj Xaj 
+
+> 2
+
+. The remaining two commutators of Equation (A6) follow the same way from [ Xai , M j ] = 0 and [ Mi, M j ] = 0. Given Equation (A6), Equation (A7) follows from the sequentially-composed gadget 
+
+|ψk⟩ = CkΠξk
+
+> Xak
+
+Πμk 
+
+> Mk
+
+· · · C1Πξ1
+
+> Xa1
+
+Πμ1 
+
+> M1
+
+|ψ0⟩
+
+by repeatedly transposing adjacent commuting factors (a finite bubble-sort), grouping the k corrections, the k
+
+disentangling projectors, and the k raw PPM projectors into three internally order-independent blocks. Lemma 1 reduces the physics of a clique to the third block of Equation (A7), the product of raw PPM pro-jectors ∏︁ i Πμi 
+
+> Mi
+
+- the joint measurement of Section II A. 13 
+
+Figure 7. Generator recombination, worked example. Two independently scheduled T-like PPRs P1, P 2 (top) are each expanded into the injection gadget of Definition 2: a joint PPM, an ancilla-disentangling measurement, and two classically controlled corrections keyed to the outcomes si, t i (second panel). Grouping the two joint measurements into one clique (third panel) exposes the freedom of Theorem 1: recombining the generators from {P1 ⊗ Za1 , P 2 ⊗ Za2 } to {P1 ⊗ Za1 , P 1P2 ⊗ Za1 Za2 }
+
+(Corollary 1, bottom panel) leaves the feedforward corrections on P1, P 2 unchanged. Only the classical wiring changes: the second generator’s outcome is now decoded as s1 + s2.
+
+The next result is the generator-recombination freedom [21] used by the row-reduction of Section II C; Figure 7 illustrates it for two rotations. 
+
+Theorem 1 (Generator Recombination Invariance) .
+
+Let M1, . . . , M k be pairwise commuting Pauli opera-tors ( M 2 
+
+> i
+
+= I, [Mi, M j ] = 0 for all i, j ), let m =(m1, . . . , m k) ∈ Fk 
+
+> 2
+
+encode eigenvalues μi = ( −1) mi , and define the joint projector 
+
+ΠmM := 12kk∏︂ 
+
+> i=1
+
+(︁ 
+
+I + ( −1) mi Mi)︁ . (A8) 
+
+For any A ∈ GL (k, F2) = {X ∈ Fk×k 
+
+> 2
+
+: rank( X) = k},define the recombined generators and outcomes 
+
+M ′ 
+
+> i
+
+:= 
+
+> k
+
+∏︂ 
+
+> j=1
+
+M Aij  
+
+> j
+
+, m′ := Am (mod 2) . (A9) 
+
+Then Πm′  
+
+> M′
+
+= Π mM .Proof. Expanding Equation (A8): each factor (I +(−1) mi Mi) contributes either I or ( −1) mi Mi to a given term of the fully-expanded product, one term for each of 14 the 2 k subsets of {1, . . . , k } selected to contribute their 
+
+Mi factor. Writing x ∈ Fk 
+
+> 2
+
+for the indicator vector of this subset, ΠmM = 12k∑︂ x∈Fk
+
+> 2
+
+(−1) mT xk∏︂ 
+
+> j=1
+
+M xj 
+
+> j
+
+. (A10) Apply Equation (A10) to Π m′  
+
+> M′
+
+and substitute Equa-tion (A9), using ( m′)T = mT AT :Πm′  
+
+> M′
+
+= 12k∑︂ x∈Fk
+
+> 2
+
+(−1) mT AT xk∏︂ 
+
+> j=1
+
+(︂ 
+
+> k
+
+∏︂ 
+
+> ℓ=1
+
+M Ajℓ 
+
+> ℓ
+
+)︂ 
+
+> xj
+
+.
+
+Since the Mℓ pairwise commute, exponents add and the double product regroups by ℓ:
+
+> k
+
+∏︂ 
+
+> j=1
+> k
+
+∏︂ 
+
+> ℓ=1
+
+M Ajℓ xj 
+
+> ℓ
+
+=
+
+> k
+
+∏︂ 
+
+> ℓ=1
+
+M∑︁ j Ajℓ xj 
+
+> ℓ
+
+=
+
+> k
+
+∏︂ 
+
+> ℓ=1
+
+M (AT x)ℓ 
+
+> ℓ
+
+,
+
+so Πm′  
+
+> M′
+
+= 12k∑︂ x∈Fk
+
+> 2
+
+(−1) mT (AT x)
+
+> k
+
+∏︂ 
+
+> ℓ=1
+
+M (AT x)ℓ 
+
+> ℓ
+
+.
+
+Because A ∈ GL (k, F2), so is AT (rank( AT ) = rank( A) = 
+
+k), so x ↦ → y := AT x is a bijection of Fk 
+
+> 2
+
+onto itself (dim im( AT ) = k ⇒ im( AT ) = Fk 
+
+> 2
+
+). Reindexing the sum by y and applying Equation (A10) once more, Πm′  
+
+> M′
+
+= 12k∑︂ y∈Fk
+
+> 2
+
+(−1) mT yk∏︂ 
+
+> ℓ=1
+
+M yℓ 
+
+> ℓ
+
+= Π mM .
+
+Remark 1. For k = 2 , taking A = ( 1 0 1 1 ) gives M ′ 
+
+> 1
+
+= M1,
+
+M ′ 
+
+> 2
+
+= M1M2 and m′ = ( m1, m 1+m2), i.e. ν1 = μ1, ν2 =
+
+μ1μ2 - the explicit computation of the source derivation, which further verifies (M1M2)M1 = M 21 M2 = M2 directly before invoking the general argument above. 
+
+Remark 2 (Corrections are keyed to the original gener-ators) . Theorem 1 guarantees Πm′  
+
+> M′
+
+= Π mM , but the cor-rection Ci of Definition 2 is a function of the original 
+
+Pi, not of M ′ 
+
+> i
+
+. Recombining generators therefore changes only which physical joint measurement is performed and how its classical outcomes m′ are linearly decoded back into m = A−1m′ (recovering μi = ( −1) mi for every orig-inal generator); the feedforward corrections C1, . . . , C k
+
+attached to P1, . . . , P k are themselves unaffected by the choice of A - after recombination the classical wiring feed-ing each Ci changes, but the correction gates do not. 
+
+Corollary 1 (Row operations on the clique check matrix) .
+
+Represent a clique’s k generators by the rows of H =[Hx | Hz ] ∈ Fk×2( n+k)2 of Section II A, row i encoding 
+
+Mi = Pi ⊗ Zai = Xhx,i Zhz,i (phase dropped). For any 
+
+A ∈ GL (k, F2),
+
+H′ 
+
+> x
+
+:= AH x, H′ 
+
+> z
+
+:= AH z (A11) 
+
+encodes the recombined generators M ′ 
+
+> i
+
+=∏︁ j M Aij  
+
+> j
+
+of Theorem 1 up to sign, M ′ 
+
+> i
+
+= ( −1) bi Qi, where Qi is the Hermitian Pauli encoded by row i of H′ and b ∈ Fk 
+
+> 2
+
+is fixed by A and H. Measuring Q1, . . . , Q k therefore realizes 
+
+ΠAm M ′ = Π mM with outcome bits Am ⊕b: transforming H by any invertible F2-matrix leaves the physically realized joint measurement unchanged, provided the classical outcome bits are transformed by the same A and corrected by b.Proof. M ′ 
+
+> i
+
+=∏︁ j M Aij  
+
+> j
+
+=∏︁ j(︁ Xhx,j Zhz,j )︁ Aij 
+
+=
+
+X∑︁ j Aij hx,j Z∑︁ j Aij hz,j (phase dropped), i.e. row i of H′
+
+> x
+
+is ∑︁ j Aij hx,j = ( AH x)i and likewise for H′ 
+
+> z
+
+. Since M ′ 
+
+> i
+
+is a product of commuting Hermitian Paulis, it is Hermitian, so the dropped phase relative to Qi is a sign ( −1) bi ; for example, ( X1X2)( Z1Z2) = −Y1Y2. The projector identity is Theorem 1 applied to M1, . . . , M k.Corollary 1 is exactly the row-operation move of Sec-tion II C: the elementary transvection A = Ik + Eji (j̸ = i;
+
+Eji the matrix unit with a 1 in row j, column i) replaces generator Mj by Mj Mi, all other generators fixed, at zero cost. 
+
+a. Example (the two primitive moves). Write Hx =[Dx | 0k×k], Hz = [ Dz | Ik] to separate the n data-qubit columns ( Dx, D z ∈ Fk×n 
+
+> 2
+
+) from the k ancilla columns; then Equation (A11) acts as H′ 
+
+> x
+
+= [ AD x | 0], H′ 
+
+> z
+
+=[AD z | A] (using A · 0 = 0, A · Ik = A). Take P1 = X1X2,
+
+P2 = X2 (n = k = 2), so Dx = ( 1 1 0 1 ), Dz = 0. 
+
+Case 1 (combine into a product). A = ( 1 1 0 1 ) gives 
+
+AD x = I2, AD z = 0, so P ′ 
+
+> 1
+
+= X1, P ′ 
+
+> 2
+
+= X2, and M ′ 
+
+> 1
+
+=
+
+X1 ⊗ Za1 Za2 = M1M2, M ′ 
+
+> 2
+
+= X2 ⊗ Za2 = M2: PPM 1 →
+
+PPM 1 · PPM 2, PPM 2 unchanged. 
+
+Case 2 (permute). A = ( 0 1 1 0 ) gives AD x = ( 0 1 1 1 ), 
+
+AD z = 0, so P ′ 
+
+> 1
+
+= X2, P ′ 
+
+> 2
+
+= X1X2, and M ′ 
+
+> 1
+
+= X2 ⊗Za2 =
+
+M2, M ′ 
+
+> 2
+
+= X1X2 ⊗ Za1 = M1: PPM 1 ↔ PPM 2, a pure relabeling. Since every A ∈ GL (k, F2) factors into elementary transvections Ik + Eji and permutation matrices (Gaus-sian elimination over F2 needs no row scaling, as 1 is the only nonzero scalar), composing these two primitive moves realizes an arbitrary invertible recombination of a clique’s 
+
+k generators, each individual move free of EC-cycle cost by Corollary 1. 15 
+
+Appendix B: Compiler Pipeline Details 1. PPR Expansion 
+
+Transpiled circuits use the gate set {X, Y, Z, H, S, S †,T, T †, CNOT } of the PPR expander, with CY , CZ , and SWAP gates re-expressed in it; Table IV lists the first-pass decomposition of every gate in this set (Section II A). 
+
+Table IV. First-pass PPR decompositions. Sequences are in chronological (program) order; in operator notation the rightmost factor acts first. q: qubit; c/t: control/target for CX. Stored angle θ is the Litinski convention of Section II A. The id gate produces zero PPRs.                                              
+
+> Gate PPR sequence (chronological, Litinski θ)Contribution
+> tRZq (+ π/ 8) +1 NT
+> tdg RZq (−π/ 8) +1 NT
+> sRZq (+ π/ 4) +1 NC
+> sdg RZq (−π/ 4) +1 NC
+> xRXq (+ π/ 4) , R Xq (+ π/ 4) +2 NC
+> yRYq (+ π/ 4) , R Yq (+ π/ 4) +2 NC
+> zRZq (+ π/ 4) , R Zq (+ π/ 4) +2 NC
+> hRZq (+ π/ 4) , R Xq (+ π/ 4) , R Zq (+ π/ 4) +3 NC
+> cx RZcX t(+ π/ 4) , R Xt(−π/ 4) , R Zc (−π/ 4) +3 NC
+
+2. Clifford Frame Update 
+
+For any unitary U and Pauli operator P ,
+
+RP (θ) U = U R U †P U (θ), (B1) so a T-like PPR can be moved past a Clifford prefix by conjugating its axis. Each Clifford PPR updates the frame, and each T-like PPR is emitted with its axis con-jugated by the current frame, with any sign absorbed into its angle. 
+
+Proposition 1 (Streaming correctness) . Let Q1, . . . , Q N
+
+be the input PPR sequence (each T-like or Clifford) and 
+
+Fj the product of all Clifford Qi with i ≤ j (F0 = I). Pro-cessing the sequence once left to right - conjugating each T-like RP (θ) by P ↦ → F †
+
+> j−1
+
+P F j−1 and absorbing each Clif-ford into the frame - then concatenating the transformed T-likes followed by the original Cliffords realizes exactly 
+
+QN · · · Q1.Proof. Induction on prefix length k with invariant Uk =
+
+Fk · Tk. Each Clifford step updates F and leaves T un-changed; each T-like step applies Equation (B1) to emit 
+
+RF †  
+
+> kP F k
+
+(θ). Taking k = N gives the claim. Algorithm 1 implements this pass; the paragraphs below describe its two primitives. 
+
+Algorithm 1 Clifford frame update (streaming pass) 
+
+Require: PPR sequence Q1, . . . , Q N in program order, n
+
+qubits 
+
+Ensure: T (transformed T-like PPRs) ∥ C (Clifford tail)  
+
+> 1:
+
+Φ ← identity tableau on 2 n generators ▷ F 0 = I 
+
+> 2:
+
+T ← ∅; C ← ∅ 
+
+> 3:
+
+for j = 1 , . . . , N do  
+
+> 4:
+
+if Qj = RP (θ) is T-like then  
+
+> 5:
+
+(P ′, s ) ← ConjugatePauli (Φ , P ) ▷ s ∈ { 0, 2};
+
+O(n) 
+
+> 6:
+
+T ← T ∥ RP ′ (( −1) s/ 2θ) ▷ s = 2 absorbs −1 phase into angle sign  
+
+> 7:
+
+else ▷ Clifford  
+
+> 8:
+
+Φ ← Absorb (Φ , Q, θ ) ▷ O (n2) for |θ| = π/ 4; O(n)for |θ| = π/ 2 
+
+> 9:
+
+C ← C ∥ Qj 
+
+> 10:
+
+end if  
+
+> 11:
+
+end for  
+
+> 12:
+
+return T ∥ C
+
+a. Tableau representation [20]. The map Φ j (·) := 
+
+F † 
+
+> j
+
+(·)Fj is maintained incrementally as a binary-symplectic tableau. Since Φ j is a linear automorphism of the Pauli group, it suffices to store the images of the 2 n generators {X1, . . . , X n, Z 1, . . . , Z n}: each im-age is a bit pair (tab x[i], tab z [i]) ∈ Fn 
+
+> 2
+
+× Fn 
+
+> 2
+
+and a phase exponent ph[ i] ∈ {0, 1, 2, 3}, giving Φ j (gi) =
+
+iph[ i] · (Pauli string of the bit pair). 
+
+b. Evaluating Φj (P ). Conjugation distributes over tensor factors, and Yℓ = iX ℓZℓ reduces each qubit to two stored rows: Φj (Yℓ) = i Φj (Xℓ) Φ j (Zℓ). (B2) The running product accumulates qubit by qubit via XOR on bit pairs and Pauli structure constants ( XY = iZ , etc.) on phases, costing O(n) total. 
+
+c. Absorbing a Clifford PPR. For RQ(±π/ 4) or 
+
+RQ(π/ 2), only generators g anticommuting with Q need updating. Expanding RQ(π/ 4) = 1√2 (I − iQ ) with 
+
+{Q, g } = 0 gives the closed-form tableau update: Φj+1 (g) = 
+
+⎧⎪⎨⎪⎩
+
+i · Φj (Q) Φ j (g) θ = + π/ 4,
+
+−i · Φj (Q) Φ j (g) θ = −π/ 4,
+
+− Φj (g) θ = π/ 2.
+
+(B3) The θ = π/ 2 case flips only phases (no bit XOR), costing 
+
+O(n). Quarter-turns require one O(n) conjugate-Pauli call plus O(n) row updates, costing O(n2). Summed over the sequence, Clifford frame update = O(NC n2 + NT n), (B4) against O(NC NT n) for pairwise Clifford-past-T-like com-mutation. 
+
+Remark 3. The conjugated Pauli Φj−1(P ) for a T-like 
+
+P is always Hermitian (phase s ∈ { 0, 2}, prefactor ±1), since Clifford conjugation preserves Hermiticity. The −1
+
+case is absorbed into the angle via R−P ′ (θ) = RP ′ (−θ),so every emitted PPR carries a canonical unsigned Pauli string. 16 
+
+3. Anticommutation DAG 
+
+Algorithm 2 builds the anticommutation DAG of Sec-tion II B by pairwise checks and computes the slot win-dows by a forward (ASAP) and a reverse (ALAP) dynamic program. 
+
+Algorithm 2 Anticommutation DAG and ASAP/ALAP window computation 
+
+Require: T-like Pauli strings P1, . . . , P NT in sequence order 
+
+Ensure: adjacency lists preds, succs; windows asap, alap; makespan M0 
+
+> 1:
+
+for j = 1 , . . . , N T do ▷ build DAG; O(N 2 
+
+> T
+
+) 
+
+> 2:
+
+for i = 1 , . . . , j − 1 do  
+
+> 3:
+
+if [Pi, P j ]̸ = 0 then  
+
+> 4:
+
+preds[ j] += [ i]; succs[ i] += [ j] 
+
+> 5:
+
+end if  
+
+> 6:
+
+end for  
+
+> 7:
+
+end for  
+
+> 8:
+
+for j = 1 , . . . , N T do ▷ forward DP: ASAP  
+
+> 9:
+
+dp[ j] ← 1 + max (︁ {dp[ i] : i ∈ preds[ j]} ∪ { 0})︁  
+
+> 10:
+
+end for  
+
+> 11:
+
+M0 ← max j dp[ j] 
+
+> 12:
+
+for j = NT , . . . , 1 do ▷ reverse DP: ALAP  
+
+> 13:
+
+dp rev[ j] ← 1 + max (︁ {dp rev[ k] : k ∈ succs[ j]} ∪ { 0})︁  
+
+> 14:
+
+end for  
+
+> 15:
+
+for j = 1 , . . . , N T do  
+
+> 16:
+
+asap[ j] ← dp[ j] − 1; alap[ j] ← M0 − dp rev[ j] 
+
+> 17:
+
+end for  
+
+> 18:
+
+return preds, succs, asap, alap, M0
+
+a. Example. Consider four T-like PPRs on two qubits: P1 = XI, P 2 = ZX, P 3 = IX, P 4 = IZ (logical qubit order: left character = qubit 0). The six pairwise anticommutation checks yield three edges: 
+
+Pair Anticommute? Edge (P1, P 2) yes - X vs Z on qubit 0 1 → 2(P1, P 3) no - disjoint support -(P1, P 4) no - disjoint support -(P2, P 3) no - all factors commute -(P2, P 4) yes - X vs Z on qubit 1 2 → 4(P3, P 4) yes - X vs Z on qubit 1 3 → 4
+
+The DAG has edges 1 → 2, 2 → 4, 3 → 4; nodes 1 and 3 are sources with no predecessors. 
+
+Forward DP: dp = [1 , 2, 1, 3], giving M0 = 3 and asap = [0 , 1, 0, 2]. 
+
+Reverse DP: dp rev = [3 , 2, 2, 1], giving alap =[0 , 1, 1, 2]. The resulting windows are: 
+
+Node Pauli asap alap Slack 1 XI 0 0 02 ZX 1 1 03 IX 0 1 1
+
+4 IZ 2 2 0
+
+Nodes 1, 2, 4 lie on the critical chain 1 → 2 → 4 (length 
+
+M0 = 3) and are fully constrained. Node 3, which feeds only into node 4, can be placed in slot 0 or slot 1 without affecting the makespan - it has one slot of slack. The Kahn scheduler exploits this freedom when choosing slot assignments. Figure 8 shows the two extreme groupings. ASAP Topological Sort  ALAP Topological Sort 
+
+Figure 8. Worked example of the DAG construction and ASAP/ALAP windows. Four T-like PPRs P1 = X1, P2 =
+
+Z1X2, P3 = X2, P4 = Z2 (all angle π/ 8) give the anticommu-tation DAG P1 → P2 → P4, P3 → P4 (P1, P 3 commute, so no edge between them; likewise P2, P 3). The forward DP of Algorithm 2 yields the ASAP grouping {P1, P 3} | { P2} | { P4},and its reverse DP yields the ALAP grouping {P1} | { P2, P 3} | {P4}. Both achieve the same makespan M0 = 3 and differ only in when P2 vs. P3 is scheduled. Slot boxes are colored by surgery tier (Definition 1): green for Tier 0 (logically disjoint) and orange for Tier 1 (qubit-wise commuting overlap). The ASAP schedule keeps every slot at Tier 0, while the ALAP schedule pushes {P2, P 3} (overlapping on qubit 2, both X) to Tier 1. 
+
+4. Modified Kahn Scheduling 
+
+Algorithm 3 is one pass of the modified Kahn sort of Section II B for a fixed η.17 
+
+Algorithm 3 Modified Kahn’s algorithm (single η pass) 
+
+Require: window (preds , succs , asap , alap , M 0, n ); parameter 
+
+η ∈ [0 , 1] 
+
+Ensure: slot assignment slot[1 ..n ]; slot[ j] ∈ [asap[ j], alap[ j]]  
+
+> 1:
+
+in deg[ j] ← | preds[ j]| for all j 
+
+> 2:
+
+ready ← { j : in deg[ j] = 0 } 
+
+> 3:
+
+for s = 0 , . . . , M 0 − 1 do  
+
+> 4:
+
+forced ← { j ∈ ready : alap[ j] = s} 
+
+> 5:
+
+optional ← {j ∈ ready : alap[ j] > s}, sorted by (alap[ j], j ) 
+
+> 6:
+
+nopt ← ⌊ η · | optional |⌋  
+
+> 7:
+
+assign ← forced ∪ optional[: nopt ] 
+
+> 8:
+
+for j ∈ assign do  
+
+> 9:
+
+slot[ j] ← s 
+
+> 10:
+
+for k ∈ succs[ j] do  
+
+> 11:
+
+in deg[ k] −= 1; if in deg[ k] = 0 then 
+
+ready += [ k] 
+
+> 12:
+
+end for  
+
+> 13:
+
+end for  
+
+> 14:
+
+ready ← ready \ assign  
+
+> 15:
+
+end for  
+
+> 16:
+
+return slot 
+
+a. Example. Consider six T-like PPRs on four qubits with Pauli strings P1=XIII , P2=IXII , P3=IIXI ,
+
+P4=IIIX , P5=ZIII , P6=XIXI . The only anticommuting pairs (by qubit-wise parity) are {P1, P 5} (X vs. Z on 
+
+q0) and {P5, P 6} (Z vs. X on q0), giving DAG edges 1→5 and 5 →6. The forward and reverse DPs yield asap = [0 , 0, 0, 0, 1, 2], alap = [0 , 2, 2, 2, 1, 2], and M0 = 3. Nodes 1, 5, 6 are on the critical path; nodes 2, 3, 4 each have asap = 0 and alap = 2, giving two slots of slack. At s=0: forced = {1}, optional = [2 , 3, 4] (sorted by alap then index). Because |optional | = 3, the count 
+
+nopt = ⌊η · 3⌋ jumps at η = 13 and η = 23 . Combined with the carry-over of unassigned nodes into s=1, run-ning K=10 evenly-spaced η values produces five distinct schedules after deduplication:                                        
+
+> ηSlot 0 Slot 1 Slot 2 Label 0{1}{5}{2,3,4,6}A
+> 13{1,2}{5}{3,4,6}B
+> 59{1,2}{3,5}{4,6}C
+> 23{1,2,3}{5}{4,6}D1{1,2,3,4}{5}{6}E
+
+All five achieve M0=3. Schedule C ( η=5 /9) illustrates inter-slot carry-over: η is large enough to promote one node at s=0 but also large enough at s=1 to pull P3
+
+from the queue alongside the forced P5 (whose disjoint support IIXI vs. ZIII permits co-scheduling). The five candidates are evaluated by the downstream space-cost function, via the per-candidate sub-pipeline below. 
+
+5. Efficient Scheduling 
+
+Algorithm 4 packs the simplified slots into supply-limited sub-batches (Section II B). A slot with more than 
+
+F demands is split into ⌈| Cj |/F ⌉ sub-batches; each starts at the current supply cycle, and the supply pointer ad-vances by ⌈ατ d/p ⌉ periods. 
+
+Algorithm 4 Efficient scheduling (tier-aware sub-batch assignment) 
+
+Require: cliques C1, . . . , C M (slot order of the candidate); factory config ( F, p, d code )
+
+Ensure: start/end EC-cycle for every demand; total makespan  
+
+> 1:
+
+c ← 0 ▷ running supply-cycle pointer  
+
+> 2:
+
+for j = 1 , . . . , M do  
+
+> 3:
+
+for b = 0 , . . . , ⌈| Cj |/F ⌉ − 1 do  
+
+> 4:
+
+batch ← Cj [ bF : min(( b+1) F, |Cj |) ]  
+
+> 5:
+
+build H matrix for batch; classify tier τ (Defini-tion 1)  
+
+> 6:
+
+dur ← ατ dcode  
+
+> 7:
+
+for each demand in batch: start ← c · p; end ←
+
+c · p + dur  
+
+> 8:
+
+c ← c + ⌈dur /p ⌉ 
+
+> 9:
+
+end for  
+
+> 10:
+
+end for  
+
+> 11:
+
+return start/end cycles; makespan ← latest end cycle 
+
+6. Greedy Canonicalization 
+
+Algorithm 5 lists the greedy canonicalization of Sec-tion II C for one seed. The search runs it without a depth limit, records a snapshot after each of its operations, and keeps the lowest-cost snapshot that fits the budget of its own tier. The 9 deterministic seeds of the search vary the pivot-row rule, the pivot-qubit rule, row swaps, and the input row order (Table V); the 8 random seeds permute the rows of H before the pass. 18 
+
+Algorithm 5 Greedy PPM clique canonicalization 
+
+Require: commuting clique H ∈ Fk×2( n+k)2 (n data + k
+
+ancilla qubits) 
+
+Ensure: H reduced to Zqr rows on distinct data pivots; row map R; Clifford pre-circuit circuit 
+
+1: R ← Ik ; circuit ← []; depth[ q] ← 0 ∀q
+
+2: frozen ← { n, . . . , n +k−1} ▷ ancillas: no gates, no pivots 
+
+3: for r = 0 , . . . , k − 1 do 
+
+4: Pivot row : swap into position r the row i ≥ r with fewest unfrozen support qubits ▷ sparsity heuristic 
+
+5: Pivot qubit q ← arg min q′∈unfrozen supp( Hr ) depth[ q′]
+
+▷ balance depth 
+
+6: if entry of Hr at q is X then apply Hq to H; append; depth[ q]+=1 
+
+7: end if 
+
+8: if entry of Hr at q is Y then apply Sq , H q to H;append both; depth[ q]+=2 
+
+9: end if ▷ pivot entry is now Zq
+
+10: for each unfrozen p ∈ supp( Hr ), p̸ = q, sorted by depth[ p] asc. do ▷ greedy depth heuristic 
+
+11: if entry at p is X then apply Hp; append; depth[ p]+=1 
+
+12: end if 
+
+13: if entry at p is Y then apply Sp, H p; append both; depth[ p]+=2 
+
+14: end if 
+
+15: apply CNOT( p→q) to H; append 
+
+16: depth[ p], depth[ q] ← max(depth[ p], depth[ q]) + 1 
+
+17: end for 
+
+18: for each j̸ = r with Z at q do 
+
+19: Hj ← Hj ⊕ Hr ; Rj ← Rj ⊕ Rr ▷ free row op 
+
+20: end for 
+
+21: frozen ← frozen ∪ { q}
+
+22: end for 
+
+23: return H, R, circuit 
+
+Table V. The 9 deterministic canonicalization seeds. Row select “first” takes the first remaining row that still has unfrozen support. †Row selection is inert when swaps are disabled, because the pivot row of Algorithm 5 is then the row at position r in the input order; seeds 3 and 5 therefore behave identically.                                             
+
+> #Seed Row select Pivot select Swaps 1det default min-weight min-depth yes 2det max weight row first min-depth yes 3det natural order min-weight †min-depth no 4det reverse order min-weight †min-depth no 5det max weight no swap first †min-depth no 6det no depth pref min-weight index yes 7det max weight no depth first index yes 8det reverse max weight first †min-depth no 9det no pref first †index no Input order: rows 1-3, 5-7, 9 use Has given; rows 4, 8 use Hwith rows reversed.
+
+19 
+
+Appendix C: Additional Benchmark Results 
+
+This appendix collects the results that Section III summarizes: the depth and space reductions of every benchmark set, the factory sweeps of the two circuits not shown there, and their routing maps. 
+
+1. Depth Reduction 
+
+Figures 9 to 11 extend Figure 3(a) to the medium and large QASMBench tiers and to FTCircuitBench. bigadder_n18 dnn_n16 gcm_n13 ising_n26 knn_n25 multiplier_n15 multiply_n13 qf21_n15 qft_n18 qram_n20 sat_n11 square_root_n18 swap_test_n25 wstate_n27 020 40 60 80 100   
+
+> Depth reduction (%) (greedy  best-Kahn)
+> 15 92 31 94 95 10 038 82 50 12 10 95 48
+
+QASMBench (medium circuits) 
+
+Figure 9. As Figure 3(a), for the 14 medium-tier circuits (11 to 27 qubits). adder_n118 adder_n28 adder_n433 adder_n64 dnn_n33 dnn_n51 ising_n34 ising_n42 ising_n66 ising_n98 knn_n129 knn_n31 knn_n341 knn_n41 knn_n67 multiplier_n45 multiplier_n75 qft_n29 qugan_n111 qugan_n39 qugan_n71 swap_test_n115 swap_test_n361 swap_test_n41 swap_test_n83 wstate_n118 wstate_n36 wstate_n76 025 50 75 100                   
+
+> Depth reduction (%) (greedy  best-Kahn)
+> 30 21 32 28 68 70 96 96 98 98 99 96 100 97 98 4386 62 62 62 99 100 97 98 50 48 49
+
+QASMBench (large circuits) 
+
+Figure 10. As Figure 3(a), with K=5 Kahn candidates, for 28 large-tier circuits (28 to 433 qubits). ising_1d_9q ising_2d_9q ising_2d_triangular_9q ising_1d_36q heisenberg_1d_9q fermi_hubbard_1d_18q ising_2d_36q ising_1d_64q fermi_hubbard_2d_18q ising_2d_triangular_36q heisenberg_2d_9q 025 50 75 100   
+
+> Depth reduction (%) (greedy  best-Kahn)
+> 42 61 57 50 72 56 82 50 54 76 60
+
+FTCircuitBench 
+
+Figure 11. As Figure 3(a), with K=5 Kahn candidates, for the 11 FTCircuitBench Hamiltonian-simulation circuits (9 to 64 qubits): Ising (1D, 2D, 2D triangular), Heisenberg (1D, 2D), and Fermi-Hubbard (1D, 2D) time evolution with five Trotter steps. 20 
+
+2. Space Reduction 
+
+Figures 12 to 15 give the space reduction of every circuit at all factory regimes of Section III A: four for the small and medium tiers, and two for the large tier and FTCircuitBench. bell_n4 fredkin_n3 toffoli_n3 adder_n4 adder_n10 wstate_n3 variational_n4 linearsolver_n3 sat_n11 quantumwalks_n2 qaoa_n3 qft_n4 vqe_n4 basis_change_n3 qpe_n9 pea_n5 dnn_n2 qaoa_n6 ising_n10 dnn_n8 basis_trotter_n4 hhl_n7 010 20 30        
+
+> Space reduction (%)
+> 16 23 11 13 84721 19 617 14 612 216 926310 622 542571130402131
+
+F = 4, p = 50 
+
+d = 8 
+
+d = 16 
+
+> bell_n4 fredkin_n3 toffoli_n3 adder_n4 adder_n10 wstate_n3 variational_n4 linearsolver_n3 sat_n11 quantumwalks_n2 qaoa_n3 qft_n4 vqe_n4 basis_change_n3 qpe_n9 pea_n5 dnn_n2 qaoa_n6 ising_n10 dnn_n8 basis_trotter_n4 hhl_n7
+
+020 40 60        
+
+> Space reduction (%)
+> 16 27 11 17 37 837 42 24 14 32 34 24 29 35 48 14 931 23 38 48 16 22 11 13 84720 19 616 14 612 216 926310 6
+
+F = 4, p = 100 
+
+d = 8 
+
+d = 16 
+
+> bell_n4 fredkin_n3 toffoli_n3 adder_n4 adder_n10 wstate_n3 variational_n4 linearsolver_n3 sat_n11 quantumwalks_n2 qaoa_n3 qft_n4 vqe_n4 basis_change_n3 qpe_n9 pea_n5 dnn_n2 qaoa_n6 ising_n10 dnn_n8 basis_trotter_n4 hhl_n7
+
+010 20 30           
+
+> Space reduction (%)
+> 823 6413 4721 17 617 14 612 216 933210 622 5424711300401131
+
+F = 10, p = 50 
+
+d = 8 
+
+d = 16 
+
+> bell_n4 fredkin_n3 toffoli_n3 adder_n4 adder_n10 wstate_n3 variational_n4 linearsolver_n3 sat_n11 quantumwalks_n2 qaoa_n3 qft_n4 vqe_n4 basis_change_n3 qpe_n9 pea_n5 dnn_n2 qaoa_n6 ising_n10 dnn_n8 basis_trotter_n4 hhl_n7
+
+020 40 60         
+
+> Space reduction (%)
+> 823 6440 437 42 21 14 32 34 24 29 35 48 14 921 19 38 48 822 5413 4720 16 616 14 612 216 923210 6
+
+F = 10, p = 100 
+
+d = 8 
+
+d = 16 
+
+QASMBench (small circuits) 
+
+Figure 12. Space reduction for the 22 small-tier circuits at four factory regimes, ( F, p ) ∈ { 4, 10 } × { 50 , 100 } EC cycles. Each bar shows ∆ space = 1 − cost selected /cost initial (Equation (12)), for code distance d=8 (blue) and d=16 (rose). At each ( F, p, d ), every one of the K=10 Kahn candidates is batched and canonicalized (best of Nseeds =17 seeds), the candidate with the lowest total surgery space is kept, and the reduction is measured from its uncanonicalized cliques ( C=I). The F =10, p=100 panel is the one shown in Figure 3(b). 21 bigadder_n18 dnn_n16 gcm_n13 ising_n26 knn_n25 multiplier_n15 multiply_n13 qf21_n15 qft_n18 qram_n20 sat_n11 square_root_n18 swap_test_n25 wstate_n27 010 20 30           
+
+> Space reduction (%)
+> 7611 9318 18 4221 19 17 370321281114 5111
+
+F = 4, p = 50 
+
+d = 8 
+
+d = 16 
+
+> bigadder_n18 dnn_n16 gcm_n13 ising_n26 knn_n25 multiplier_n15 multiply_n13 qf21_n15 qft_n18 qram_n20 sat_n11 square_root_n18 swap_test_n25 wstate_n27
+
+020 40 60       
+
+> Space reduction (%)
+> 38 28 45 21 633 19 33 14 30 24 41 628 6611 9318 17 4221 19 17 37
+
+F = 4, p = 100 
+
+d = 8 
+
+d = 16 
+
+> bigadder_n18 dnn_n16 gcm_n13 ising_n26 knn_n25 multiplier_n15 multiply_n13 qf21_n15 qft_n18 qram_n20 sat_n11 square_root_n18 swap_test_n25 wstate_n27
+
+010 20          
+
+> Space reduction (%)
+> 4311 7215 44113 17 16 1740321441084111
+
+F = 10, p = 50 
+
+d = 8 
+
+d = 16 
+
+> bigadder_n18 dnn_n16 gcm_n13 ising_n26 knn_n25 multiplier_n15 multiply_n13 qf21_n15 qft_n18 qram_n20 sat_n11 square_root_n18 swap_test_n25 wstate_n27
+
+020 40 60      
+
+> Space reduction (%)
+> 37 17 44 20 426 433 822 21 40 428 4311 6214 44113 16 15 16
+
+F = 10, p = 100 
+
+d = 8 
+
+d = 16 
+
+QASMBench (medium circuits) 
+
+Figure 13. As Figure 12, for the 14 medium-tier circuits (11 to 27 qubits). 22 adder_n118 adder_n28 adder_n433 adder_n64 dnn_n33 dnn_n51 ising_n34 ising_n42 ising_n66 ising_n98 knn_n129 knn_n31 knn_n341 knn_n41 knn_n67 multiplier_n45 multiplier_n75 qft_n29 qugan_n111 qugan_n39 qugan_n71 swap_test_n115 swap_test_n361 swap_test_n41 swap_test_n83 wstate_n118 wstate_n36 wstate_n76 0510 15                                   
+
+> Space reduction (%)
+> 44444645441111110 10 08681111766121011010011002121011212
+
+F = 10, p = 50 
+
+d = 8 
+
+d = 16 
+
+> adder_n118 adder_n28 adder_n433 adder_n64 dnn_n33 dnn_n51 ising_n34 ising_n42 ising_n66 ising_n98 knn_n129 knn_n31 knn_n341 knn_n41 knn_n67 multiplier_n45 multiplier_n75 qft_n29 qugan_n111 qugan_n39 qugan_n71 swap_test_n115 swap_test_n361 swap_test_n41 swap_test_n83 wstate_n118 wstate_n36 wstate_n76
+
+020 40                                        
+
+> Space reduction (%)
+> 34 35 34 34 25 30 18 17 16 17 3323328 28 531 32 30 323328 26 27 44444644441111110 10 08681111766
+
+F = 10, p = 100 
+
+d = 8 
+
+d = 16 
+
+QASMBench (large circuits) 
+
+Figure 14. As Figure 12, for 28 large-tier circuits (28 to 433 qubits), at F =10 and p ∈ { 50 , 100 } EC cycles only, with K=5 Kahn candidates. ising_1d_9q ising_2d_9q ising_2d_triangular_9q ising_1d_36q heisenberg_1d_9q fermi_hubbard_1d_18q ising_2d_36q ising_1d_64q fermi_hubbard_2d_18q ising_2d_triangular_36q heisenberg_2d_9q 010 20            
+
+> Space reduction (%)
+> 13 5523201211 46210100071
+
+F = 10, p = 50 
+
+d = 8 
+
+d = 16 
+
+> ising_1d_9q ising_2d_9q ising_2d_triangular_9q ising_1d_36q heisenberg_1d_9q fermi_hubbard_1d_18q ising_2d_36q ising_1d_64q fermi_hubbard_2d_18q ising_2d_triangular_36q heisenberg_2d_9q
+
+020 40         
+
+> Space reduction (%)
+> 31 28 32 16 24 16 410 16 32 28 13 5523201211 4
+
+F = 10, p = 100 
+
+d = 8 
+
+d = 16 
+
+FTCircuitBench 
+
+Figure 15. As Figure 12, for the 11 FTCircuitBench circuits of Figure 11, at F =10 and p ∈ { 50 , 100 } EC cycles only, with K=5 Kahn candidates. 23 
+
+3. Factory Sweeps 
+
+Figures 16 and 17 repeat Figure 4, and Figure 18 repeats Figure 5, for sat n11 and multiplier n45 .20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+85 90 95 100 105 110 
+
+> Surgery space (thousands)
+
+(a) Surgery space 
+
+F = 4, before 
+
+F = 4, after 
+
+F = 10, before 
+
+F = 10, after 20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+0510 15 20 25 
+
+> Space reduction  space  (%)
+
+(b) Space reduction 
+
+F = 4 
+
+F = 10 20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+1000 2000 3000 4000 
+
+> Tpost  (EC cycles)
+
+(c) Post-canon makespan 
+
+F = 4 
+
+F = 10 10 3 10 4
+
+Post-canon makespan Tpost (EC cycles) 
+
+70 80 90 100 110  
+
+> Surgery space (thousands)
+> p=20
+> p=40
+> p=60 p=120
+
+(d) Space-makespan trade-off 
+
+F = 1 
+
+F = 4 
+
+F = 6 
+
+F = 8 
+
+F = 10 
+
+Figure 16. As Figure 4, for sat n11 (small tier). 20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+450 500 550 600 650 700 
+
+> Surgery space (thousands)
+
+(a) Surgery space 
+
+F = 4, before 
+
+F = 4, after 
+
+F = 10, before 
+
+F = 10, after 20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+010 20 30 40 
+
+> Space reduction  space  (%)
+
+(b) Space reduction 
+
+F = 4 
+
+F = 10 20 40 60 80 100 120 
+
+Factory period p (EC cycles) 
+
+5000 10000 15000 20000 25000 
+
+> Tpost  (EC cycles)
+
+(c) Post-canon makespan 
+
+F = 4 
+
+F = 10 10 4
+
+Post-canon makespan Tpost (EC cycles) 
+
+400 500 600 700 
+
+> Surgery space (thousands)
+> p=20
+> p=40
+> p=60
+> p=120
+
+(d) Space-makespan trade-off 
+
+F = 1 
+
+F = 4 
+
+F = 6 
+
+F = 8 
+
+F = 10 
+
+Figure 17. As Figure 4, for multiplier n45 (large tier), with selection over K=5 Kahn candidates. 24 20 40 60 80 100 120 146810 
+
+> F (factories)
+
+105.3 77.7 68.5 67.4 67.4 67.4 109.2 88.5 85.9 83.6 83.6 83.6 109.8 91.4 88.8 86.2 85.9 85.9 110.2 92.9 90.9 88.4 88.1 88.1 110.4 92.5 90.7 88.1 87.5 87.5 
+
+surgery space (thousands) 
+
+20 40 60 80 100 120 146810 
+
+2508 5008 7508 10008 12508 15008 788 1568 2348 3128 3908 4688 688 1368 2048 2728 3408 4088 648 1288 1808 2408 3008 3608 608 1208 1808 2408 3008 3608 
+
+post-canon makespan (EC cycles) 
+
+20 40 60 80 100 120 
+
+p (factory period, EC cycles) 
+
+146810 
+
+> F (factories)
+
+0.0 26.2 34.9 36.0 36.0 36.0 0.5 19.4 21.8 23.9 23.9 23.9 0.5 17.2 19.6 21.9 22.2 22.2 0.5 16.1 18.0 20.3 20.6 20.6 0.5 16.7 18.3 20.6 21.1 21.1 
+
+space reduction (%) 
+
+20 40 60 80 100 120 
+
+p (factory period, EC cycles) 
+
+146810 
+
+264.0 389.1 514.5 674.6 843.2 1011.7 86.0 138.7 201.6 261.5 326.7 391.9 75.6 125.1 181.8 235.2 292.8 351.2 71.4 119.7 164.4 212.8 264.9 317.8 67.1 111.7 164.0 212.2 263.3 315.8 
+
+space × makespan (millions) 
+
+80 100 
+
+5000 10000 15000 
+
+010 20 30 
+
+250 500 750 1000 
+
+Factory sweep on the full pipeline: sat_n11, d=8 
+
+(a) sat n11 (small) 20 40 60 80 100 120 146810 
+
+> F (factories)
+
+661.1 543.0 425.9 349.2 339.2 339.2 688.8 590.2 532.8 456.5 424.6 420.8 695.1 600.3 546.7 472.7 447.3 442.0 699.5 616.2 559.8 496.0 469.2 458.6 705.1 631.8 578.9 530.9 508.5 496.9 
+
+surgery space (thousands) 
+
+20 40 60 80 100 120 146810 
+
+12668 25328 37988 50648 63308 75968 4268 8528 12788 17048 21308 25568 3508 7008 10508 14088 17608 21128 3288 6568 9848 12888 16108 19328 2788 5568 8348 10968 13708 16448 
+
+post-canon makespan (EC cycles) 
+
+20 40 60 80 100 120 
+
+p (factory period, EC cycles) 
+
+146810 
+
+> F (factories)
+
+0.0 17.9 35.6 47.2 48.7 48.7 0.0 14.3 22.6 33.7 38.4 38.9 0.0 13.6 21.3 32.0 35.7 36.5 0.0 11.9 20.0 29.2 33.0 34.5 0.0 10.4 17.9 24.8 28.0 29.6 
+
+space reduction (%) 
+
+20 40 60 80 100 120 
+
+p (factory period, EC cycles) 
+
+146810 
+
+8375.0 13752.7 16178.8 17685.3 21473.6 25767.8 2939.6 5032.9 6813.4 7782.8 9047.0 10758.8 2438.3 4207.0 5745.0 6659.3 7876.1 9337.5 2299.9 4047.3 5512.6 6392.5 7557.4 8864.3 1965.7 3518.1 4832.5 5822.5 6970.0 8173.0 
+
+space × makespan (millions) 
+
+400 500 600 700 
+
+20000 40000 60000 
+
+020 40 
+
+10000 20000 
+
+Factory sweep on the full pipeline: multiplier_n45, d=8 
+
+(b) multiplier n45 (large) Figure 18. As Figure 5, for (a) sat n11 and (b) multiplier n45 (selection over K=5 Kahn candidates). 25 
+
+4. Routing-Aware Canonicalization 
+
+Figures 19 and 20 repeat the ( β, λ ) maps of Figure 6 for sat n11 and multiplier n45 , at factory periods p=50 (left) and p=100 (right). 0 0.01 12416 32         
+
+> Rmeas
+> 48 23 723 20 723 20 747 23 7
+
+inter-module PPM links, p=50, F=10 
+
+0 0.01 12416 32         
+
+> 40 21 142 17 049 24 747 22 7
+
+inter-module PPM links, p=100, F=10 
+
+0 0.01 12416 32         
+
+> Rcirc
+> 110000000000
+
+inter-module CNOTs, p=50, F=10 
+
+0 0.01 12416 32         
+
+> 29 12 2993000000
+
+inter-module CNOTs, p=100, F=10 
+
+0 0.01 12416 32         
+
+> S
+> 96.0 96.0 101.1 99.3 99.3 101.1 99.3 99.3 101.1 96.3 96.3 101.1
+
+surgery space (thousands), p=50, F=10 
+
+0 0.01 12416 32         
+
+> 91.3 91.6 99.9 93.1 93.1 99.6 95.4 95.4 100.5 96.0 96.0 100.5
+
+surgery space (thousands), p=100, F=10 
+
+0 0.01 1
+
+(link price in units of S0)
+
+2416 32         
+
+> Tpost
+> 1508 1508 1508 1508 1508 1508 2208 2108 1708 7508 4508 2008
+
+post-canon makespan (EC cycles), p=50, F=10 
+
+0 0.01 1
+
+(link price in units of S0)
+
+2416 32         
+
+> 3016 3016 3008 3008 3008 3008 5508 4308 3208 7808 5208 3408
+
+post-canon makespan (EC cycles), p=100, F=10 
+
+020 40 
+
+020 40 
+
+010 20 
+
+010 20 
+
+95 100 
+
+95 100 
+
+2500 5000 7500 
+
+2500 5000 7500 
+
+Routing-aware canonicalization on the full pipeline: sat_n11, F=10, d=8, modules [6, 5] 
+
+Figure 19. As Figure 6, for sat n11 (small tier), at p=50 (left) and p=100 (right); rows of panels show ∑︁ Rmeas ,∑︁ Rcirc ,∑︁ Sτ
+
+(thousands), and Tpost . Increasing λ removes inter-module links at a modest space cost and saturates quickly; the makespan benefits most at large β.26 0 0.01 12416 32 
+
+> Rmeas
+
+264 260 255 264 259 255 264 259 255 264 260 255 
+
+inter-module PPM links, p=50, F=10 
+
+0 0.01 12416 32 
+
+110 62 68 215 175 181 252 248 243 255 251 246 
+
+inter-module PPM links, p=100, F=10 
+
+0 0.01 12416 32 
+
+> Rcirc
+
+0 0 00 0 00 0 00 0 0
+
+inter-module CNOTs, p=50, F=10 
+
+0 0.01 12416 32 
+
+76 79 41 24 30 19 0 0 00 0 0
+
+inter-module CNOTs, p=100, F=10 
+
+0 0.01 12416 32 
+
+> S
+
+645.3 645.3 646.6 660.9 660.9 661.8 660.9 660.9 661.8 645.3 645.3 646.6 
+
+surgery space (thousands), p=50, F=10 
+
+0 0.01 12416 32 
+
+516.8 518.7 543.6 550.1 551.7 556.1 562.8 562.8 564.0 592.5 592.5 593.7 
+
+surgery space (thousands), p=100, F=10 
+
+0 0.01 1
+
+(link price in units of S0)
+
+2416 32 
+
+> Tpost
+
+6958 6958 6958 6958 6958 6958 13058 12858 12858 22208 21958 21708 
+
+post-canon makespan (EC cycles), p=50, F=10 
+
+0 0.01 1
+
+(link price in units of S0)
+
+2416 32 
+
+13908 13908 13908 13908 13908 13908 19708 19608 19508 25508 25308 25108 
+
+post-canon makespan (EC cycles), p=100, F=10 
+
+100 200 
+
+100 200 
+
+050 
+
+050 
+
+550 600 650 
+
+550 600 650 
+
+10000 20000 
+
+10000 20000 
+
+Routing-aware canonicalization on the full pipeline: multiplier_n45, F=10, d=8, modules [23, 22] 
+
+Figure 20. Routing-aware compiler heatmap for multiplier n45 (large tier). 27 
+
+Appendix D: Benchmark Circuit Corpus 
+
+Table VI lists every circuit in the benchmark corpus of Section III A, by tier, together with its qubit count, post-transpilation T-count, total gate count, and pipeline results. ∆ depth is the depth reduction relative to the greedy baseline (Equation (11)); ∆ space is the space reduction at ( F, p ) = (10 , 100), d = 8 (Equation (12)). Results are shown for 74 unique circuits: 22 small, 14 medium, and 28 large QASMBench circuits, plus 11 FTCircuitBench Hamiltonian-simulation circuits. 
+
+Table VI: Benchmark circuits used in this work, by tier, with qubit count, post-transpilation T-count / total gate count, and pipeline results at ( F, p ) = (10 , 100), d = 8, with the Kahn schedule selected at that point among K=10 (small, medium) or 
+
+K=5 (large, FTCircuitBench) candidates. T-count is the raw T-like PPR count before within-cycle simplification. QASMBench circuits are transpiled with the gridsynth backend; FTCircuitBench entries are five-Trotter-step Hamiltonian evolutions. ∆ S
+
+and ∆ T are the routing-aware results of Section III E on a two-module machine with β=16 ( F =10, p=100, d=8, single ASAP schedule): ∆ S and ∆ T quantify the relative changes in surgery space and makespan at ( β, λ ) = (16 , 10), with respect to the unmodified pipeline (1 , 0) and routing-blind selection (16 , 0), respectively. Circuit Qubits T-count Total ops ∆ depth (%) ∆ space (%) ∆ S (%) ∆ T (%) 
+
+Small tier 
+
+adder n10 10 48 138 0.0 40.0 23.3 0.0 adder n4 4 8 23 0.0 4.3 4.5 −93.8 basis change n3 3 570 1652 50.5 28.8 24.8 −5.5 basis trotter n4 4 12644 35681 57.7 37.5 41.8 −1.0 bell n4 4 5 37 0.0 8.0 8.7 −93.8 dnn n2 2 1820 5135 35.6 14.5 17.0 −6.6 dnn n8 8 10816 29944 83.5 18.7 16.9 −3.9 fredkin n3 3 7 19 0.0 22.6 29.2 0.0 hhl n7 7 14627 38339 22.3 47.6 40.6 −0.3 ising n10 10 6478 17323 86.1 21.3 4.8 −2.3 linearsolver n3 3 28 100 0.0 41.5 35.2 0.0 pea n5 5 1227 3251 5.6 48.2 57.8 0.0 qaoa n3 3 118 359 32.5 32.1 34.5 −4.1 qaoa n6 6 2082 6097 66.8 8.8 3.7 −0.3 qft n4 4 177 483 24.2 33.5 43.0 −1.4 qpe n9 9 790 2138 40.1 35.2 28.8 −1.4 quantumwalks n2 2 250 716 29.0 14.5 16.7 −7.9 sat n11 11 256 615 11.8 21.1 12.9 −41.8 toffoli n3 3 7 18 0.0 5.5 0.0 −93.8 variational n4 4 88 270 49.4 37.3 54.9 0.0 vqe n4 4 852 2307 73.7 24.4 23.7 −3.8 wstate n3 3 23 85 0.0 4.1 2.1 −12.7 
+
+Medium tier 
+
+bigadder n18 18 96 274 15.4 36.7 25.5 0.0 dnn n16 16 22816 62720 91.8 17.3 4.1 −1.3 gcm n13 13 11866 32246 31.4 44.5 5.1 0.0 ising n26 26 2306 6239 94.0 19.7 3.8 0.0 knn n25 25 686 1949 94.8 4.2 3.6 0.0 multiplier n15 15 204 476 10.0 25.6 9.0 −21.0 multiply n13 13 36 95 0.0 4.4 5.8 −39.4 qf21 n15 15 3718 9635 38.2 33.0 17.9 −0.2 qft n18 18 13983 35884 81.6 8.3 −1.2 −0.1 qram n20 20 128 296 50.0 22.3 8.5 −21.8 sat n11 11 256 615 11.8 21.1 12.9 −41.8 square root n18 18 780 2031 10.3 39.6 35.6 −13.1 swap test n25 25 700 2030 94.9 3.6 3.2 −0.9 wstate n27 27 1442 4060 48.2 28.2 7.0 0.0 
+
+Large tier 
+
+adder n118 118 624 1782 30.4 34.2 29.8 0.0 adder n28 28 144 412 21.1 35.2 27.3 0.0 adder n433 433 2304 6577 32.5 34.0 30.0 0.0 adder n64 64 336 960 27.9 34.5 29.9 0.0 dnn n33 33 6002 16250 68.5 25.3 0.7 0.0 
+
+continued on next page 28 
+
+Table VI (continued) Circuit Qubits T-count Total ops ∆ depth (%) ∆ space (%) ∆ S (%) ∆ T (%) dnn n51 51 10041 27121 69.9 30.3 0.4 0.0 ising n34 34 3148 8410 95.6 17.8 2.8 −0.2 ising n42 42 4004 10623 96.3 17.0 0.3 0.0 ising n66 66 6822 18120 97.8 16.5 0.2 0.0 ising n98 98 10860 28796 98.5 17.0 0.2 0.0 knn n129 129 4758 13083 99.0 2.6 2.5 −0.3 knn n31 31 909 2571 96.1 3.3 2.8 0.0 knn n341 341 14022 38198 99.6 2.2 2.0 0.0 knn n41 41 1242 3472 96.8 3.2 2.6 0.0 knn n67 67 2199 6106 98.2 2.9 2.6 −0.6 multiplier n45 45 2124 4796 3.8 28.0 10.0 −1.0 multiplier n75 75 6060 13619 2.8 28.5 7.4 −0.6 qft n29 29 36426 93851 85.8 4.7 −0.9 0.0 qugan n111 111 17297 48404 62.1 30.9 1.1 0.0 qugan n39 39 5085 14435 62.0 32.1 1.1 0.0 qugan n71 71 10347 29108 62.4 30.5 1.1 0.0 swap test n115 115 4119 11604 98.9 2.7 2.5 −0.4 swap test n361 361 14812 41093 99.7 2.3 2.2 −0.1 swap test n41 41 1240 3558 96.8 3.3 3.0 0.0 swap test n83 83 2843 8055 98.5 2.9 2.7 −0.7 wstate n118 118 8370 23037 49.7 27.5 0.4 0.0 wstate n36 36 2034 5686 48.2 25.5 2.3 0.0 wstate n76 76 5082 14026 49.3 26.7 1.1 0.0 
+
+FTCircuitBench (hamiltonians 5trotter )fermi hubbard 1d 18q 18 16540 44907 56.2 16.0 1.2 0.0 fermi hubbard 2d 18q 18 28080 78767 54.0 15.5 1.5 0.0 heisenberg 1d 9q 9 16486 43985 72.4 24.0 13.3 −0.3 heisenberg 2d 9q 9 40930 107022 59.7 28.0 13.9 0.0 ising 1d 9q 9 2880 7605 41.8 31.1 13.7 0.0 ising 1d 36q 36 14040 37620 49.9 15.8 3.1 0.0 ising 1d 64q 64 24960 66880 50.5 10.0 1.8 0.0 ising 2d 9q 9 4770 12465 61.1 28.1 18.7 0.0 ising 2d 36q 36 20880 56160 81.9 3.8 −0.4 0.0 ising 2d triangular 9q 9 6390 16740 57.4 32.2 22.4 0.0 ising 2d triangular 36q 36 28800 76860 76.1 32.0 18.1 0.2 29 
+
+[1] N. C. Jones, R. Van Meter, A. G. Fowler, P. L. McMa-hon, J. Kim, T. D. Ladd, and Y. Yamamoto, Layered architecture for quantum computing, Physical Review X 
+
+2, 031007 (2012). [2] Y. Alexeev, D. Bacon, K. R. Brown, R. Calderbank, L. D. Carr, F. T. Chong, B. DeMarco, D. Englund, E. Farhi, B. Fefferman, A. V. Gorshkov, A. Houck, J. Kim, S. Kimmel, M. Lange, S. Lloyd, M. D. Lukin, D. Maslov, P. Maunz, C. Monroe, J. Preskill, M. Roetteler, M. J. Savage, and J. Thompson, Quantum computer systems for scientific discovery, PRX Quantum 2, 017001 (2021). [3] M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information , 10th ed. (Cambridge Univer-sity Press, 2010). [4] R. Van Meter and D. Horsman, A blueprint for building a quantum computer, Commun. ACM 56 , 84–93 (2013). [5] F. T. Chong, D. Franklin, and M. Martonosi, Program-ming languages and compiler design for realistic quantum hardware, Nature 549 , 180 (2017). [6] H. Zhou, C. Zhao, M. Cain, D. Bluvstein, N. Maskara, C. Duckering, H.-Y. Hu, S.-T. Wang, A. Kubica, and M. D. Lukin, Low-overhead transversal fault tolerance for universal quantum computation, Nature 646 , 303 (2025). [7] E. T. Campbell and M. Howard, Unifying gate synthesis and magic state distillation, Physical Review Letters 118 ,060501 (2017). [8] D. Litinski, A game of surface codes: Large-scale quantum computing with lattice surgery, Quantum 3, 128 (2019). [9] S. Hofmeyr, M. Weiden, J. Kalloor, J. Kubiatowicz, and C. Iancu, Puremagic: A dynamic scheduler for lattice surgery, arXiv preprint arXiv:2512.06484 (2025). [10] D. K. Tuckett, S. D. Bartlett, and S. T. Flammia, Ultra-high error threshold for surface codes with biased noise, Physical Review Letters 120 , 050505 (2018). [11] J. Bausch, A. W. Senior, F. J. H. Heras, T. Edlich, A. Davies, M. Newman, C. Jones, K. Satzinger, M. Y. Niu, S. Blackwell, G. Holland, D. Kafri, J. Atalaya, C. Gidney, D. Hassabis, S. Boixo, H. Neven, and P. Kohli, Learn-ing high-accuracy error decoding for quantum processors, Nature 635 , 834 (2024). [12] C. M. Dawson and M. A. Nielsen, The solovay-kitaev algorithm, arXiv preprint quant-ph/0505030 (2005). [13] V. Kliuchnikov, D. Maslov, and M. Mosca, Fast and efficient exact synthesis of single qubit unitaries generated by clifford and t gates, arXiv preprint arXiv:1206.5236 (2012). [14] P. Selinger, Efficient clifford+ t approximation of single-qubit operators, arXiv preprint arXiv:1212.6253 (2012). [15] N. J. Ross and P. Selinger, Optimal ancilla-free Clifford+T approximation of z-rotations, Quantum Information and Computation 16 , 901 (2016). [16] S. Bravyi and A. Kitaev, Universal quantum computa-tion with ideal clifford gates and noisy ancillas, Physical Review A 71 , 022316 (2005). [17] S. Bravyi, G. Smith, and J. A. Smolin, Trading classical and quantum computational resources, Phys. Rev. X 6,021043 (2016). [18] F. C. R. Peres and E. F. Galv˜ ao, Quantum circuit compi-lation and hybrid computation using Pauli-based compu-tation, Quantum 7, 1126 (2023). [19] Y. Hirano and K. Fujii, Locality-aware pauli-based com-putation for local magic state preparation, in 2025 IEEE International Conference on Quantum Computing and Engineering (QCE) , Vol. 01 (2025) pp. 670–680. [20] S. Aaronson and D. Gottesman, Improved simulation of stabilizer circuits, Physical Review A—Atomic, Molecular, and Optical Physics 70 , 052328 (2004). [21] S. Sethi, D. Nambisan, and J. M. Baker, Optimizing parallel execution of commuting pauli product rotations, arXiv preprint arXiv:2605.23738 (2026). [22] A. Silva, X. Zhang, Z. Webb, M. Kramer, C. W. Yang, X. Liu, J. Lemieux, K.-W. Chen, A. Scherer, and P. Ron-agh, Multi-qubit lattice surgery scheduling, in 19th Con-ference on the Theory of Quantum Computation, Com-munication and Cryptography (TQC 2024) , Leibniz In-ternational Proceedings in Informatics (LIPIcs), Vol. 310 (2024) pp. 1:1–1:22, arXiv:2405.17688 [quant-ph]. [23] S. Kan, Z. Du, C. Liu, M. Wang, Y. Ding, A. Li, Y. Mao, and S. Stein, SPARO: Surface-code Pauli-based architec-tural resource optimization for fault-tolerant quantum computing (2025), arXiv:2504.21854 [quant-ph]. [24] J. Pflieger, A. ´Swierkowska, E. Giortamis, and P. Bhato-tia, HARVEST: Resource-aware quantum compilation for magic state protocols (2026), arXiv:2608.03315 [quant-ph]. [25] F. C. R. Peres and E. F. Galv˜ ao, Reducing depth and measurement weights in Pauli-based computation, Phys. Rev. A 112 , 062604 (2025). [26] D. Kielpinski, C. Monroe, and D. J. Wineland, Architec-ture for a large-scale ion-trap quantum computer, Nature 
+
+417 , 709 (2002). [27] C. Monroe, R. Raussendorf, A. Ruthven, K. R. Brown, P. Maunz, L.-M. Duan, and J. Kim, Large-scale modular quantum-computer architecture with atomic memory and photonic interconnects, Phys. Rev. A 89 , 022317 (2014). [28] F. Tripier, W. C. Chung, J. Young, S. Alam, B. Bjork, S. Blum, S. Bogdanovi´ c, W. C. Campbell, E. Chen, K.-C. Chen, M. DeCross, J. M. Dreiling, C. Foltz, M. Gat-terer, C. Gilbreth, B. Goetz, D. Hayes, E. R. Hudson, C. Jenkins, S. K. Lee, M. Mills, S. A. Moses, C. Noel, J. M. Pino, A. Ransford, C. Ryan-Anderson, M. Schecter, C. N. Self, P. Siegfried, K. Tsubota, Y. Wang, Y. Wu, J. Kim, K. R. Brown, and C. Monroe, Fault-tolerant quantum computing with trapped ions: The walking cat architecture (2026), arXiv:2604.19481 [quant-ph]. [29] S. A. Moses, C. H. Baldwin, M. S. Allman, R. Ancona, L. Ascarrunz, C. Barnes, J. Bartolotta, B. Bjork, P. Blan-chard, M. Bohn, J. G. Bohnet, N. C. Brown, N. Q. Burdick, W. C. Burton, S. L. Campbell, J. P. Cam-pora, C. Carron, J. Chambers, J. W. Chan, Y. H. Chen, A. Chernoguzov, E. Chertkov, J. Colina, J. P. Curtis, R. Daniel, M. DeCross, D. Deen, D. Delaney, J. M. Dreil-ing, C. T. Ertsgaard, J. Esposito, B. Estey, M. Fabrikant, C. Figgatt, C. Foltz, M. Foss-Feig, D. Francois, J. P. Gae-bler, T. M. Gatterer, C. N. Gilbreth, J. Giles, E. Glynn, A. Hall, A. M. Hankin, A. Hansen, D. Hayes, B. Higashi, I. M. Hoffman, B. Horning, J. J. Hout, R. Jacobs, J. Jo-hansen, L. Jones, J. Karcz, T. Klein, P. Lauria, P. Lee, D. Liefer, S. T. Lu, D. Lucchetti, C. Lytle, A. Malm, M. Matheny, B. Mathewson, K. Mayer, D. McClung, M. R. McCormick, D. McKay, R. T. McMahon, M. K. 30 
+
+Meltzer, H. J. Mills, S. F. Murphy, M. Natarajan, K. Nie-mann, J. M. Nies, T. Nystrom, E. O’Brien, J. O’Leary, T. C. Orndorff, S. Owens, A. Paetznick, A. Patterson, J. Perez, J. Pettitt, J. M. Pino, I. Plante, C. Post, R. Pugh, A. Ransford, M. Reed, L. Reynolds, N. Rittenhouse, M. Rodriguez, A. Rose, C. Ryan-Anderson, P. Sampogna, A. Sanders, P. Schneck, B. Schwind, S. Seidelin, D. Ser-rano, T. Shafner, B. Shaw, J. Siegel, D. Simonson, J. Slat-tery, D. M. Smith, J. Sorenson, D. Stabler, R. P. Stutz, J. Surbrook, M. Suttle, S. Swartz, M. Szabo, W. Tan, R. Thapa, M. Thompson, C. Tichnor, R. Timberlake, T. Timm, K. Tsubota, S. Turner, E. Valenzuela, B. Van Der Wall, M. Vorndran, T. Walker, J. C. Wallin, Y. Wang, S. Weidt, K. Welker, J. Wetzstein, A. White, J. Wiesel-man, D. Williams, T. Wilson, J. Wood, D. Yost, A. B. Young, J. Zalewski, M. Zaretsky, R. Zeller, Y. Zhang, J. Zimmermann, and P. Zoller, A race-track trapped-ion quantum processor, Phys. Rev. X 13 , 041052 (2023). [30] Q. Xu, J. P. Bonilla Ataides, C. A. Pattison, N. Raveen-dran, D. Bluvstein, J. Wurtz, B. Vasi´ c, M. D. Lukin, L. Jiang, and H. Zhou, Constant-overhead fault-tolerant quantum computation with reconfigurable atom arrays, Nat. Phys. 20 , 1084 (2024). [31] Y. Li and J. D. Thompson, High-rate and high-fidelity modular interconnects between neutral atom quantum processors, PRX Quantum 5, 020363 (2024). [32] C. Poole, T. M. Graham, M. A. Perlin, M. Otten, and M. Saffman, Architecture for fast implementation of qLDPC codes with optimized Rydberg gates, Phys. Rev. A 111 , 022433 (2025). [33] D. Bluvstein, A. A. Geim, S. H. Li, S. J. Evered, J. P. Bonilla Ataides, G. Baranes, T. Manovitz, H. Zhou, M. Kalinowski, S. Ebadi, M. Cain, N. Maskara, X. Gao, P. S. Rodriguez, T. Karolyshyn, G. Semeghini, M. J. Gul-lans, M. Greiner, V. Vuleti´ c, and M. D. Lukin, A fault-tolerant neutral-atom architecture for universal quantum computation, Nature 649 , 39 (2026). [34] M. Dong, M. Zimmermann, D. Heim, H. Choi, G. Clark, A. J. Leenheer, K. J. Palm, A. Witte, D. Dominguez, G. Gilbert, M. Eichenfield, and D. Englund, Pro-grammable photonic integrated meshes for modular gen-eration of optical entanglement links, npj Quantum Inf. 
+
+9, 42 (2023). [35] M. L. Chan, A. A. Capatos, P. Lodahl, A. S. Sørensen, and S. Paesani, Practical blueprint for low-depth pho-tonic quantum computing with quantum dots (2025), arXiv:2507.16152 [quant-ph]. [36] H. Bomb´ ın, I. H. Kim, D. Litinski, N. Nickerson, M. Pant, F. Pastawski, S. Roberts, and T. Rudolph, Interleaving: Modular architectures for fault-tolerant photonic quantum computing (2021), arXiv:2103.08612 [quant-ph]. [37] A. J. Malcolm, A. N. Glaudell, P. Fuentes, D. Chan-dra, A. Schotte, C. DeLisle, R. Haenel, A. Ebrahimi, J. Roffe, A. O. Quintavalle, S. J. Beale, N. R. Lee-Hone, and S. Simmons, Computing efficiently in QLDPC codes, Nat. Commun. 17 , 1 (2026). [38] N. P. Breuckmann and J. N. Eberhardt, Quantum low-density parity-check codes, PRX quantum 2, 040101 (2021). [39] P. Panteleev and G. Kalachev, Asymptotically good quan-tum and locally testable classical ldpc codes, in Proceed-ings of the 54th annual ACM SIGACT symposium on theory of computing (2022) pp. 375–388. [40] A. Strikis and L. Berent, Quantum low-density parity-check codes for modular architectures, PRX Quantum 4,020321 (2023). [41] L. Z. Cohen, I. H. Kim, S. D. Bartlett, and B. J. Brown, Low-overhead fault-tolerant quantum computing using long-range connectivity, Science Advances 8, eabn1717 (2022). [42] A. Cowtan and S. Burton, CSS code surgery as a universal construction, Quantum 8, 1344 (2024). [43] B. Ide, M. G. Gowda, P. J. Nadkarni, and G. Dauphi-nais, Fault-tolerant logical measurements via homological measurement, Physical Review X 15 , 021088 (2025). [44] E. Swaroop, T. Jochym-O’Connor, and T. J. Yoder, Uni-versal adapters between quantum low-density parity check codes, PRX Quantum 7, 010324 (2026). [45] A. Cowtan, Z. He, D. J. Williamson, and T. J. Yoder, Parallel logical measurements via quantum code surgery, PRX Quantum 7, 020325 (2026). [46] N. Baspin, L. Berent, and L. Z. Cohen, Fast surgery for quantum ldpc codes, arXiv preprint arXiv:2510.04521 (2025). [47] D. Horsman, A. G. Fowler, S. Devitt, and R. V. Meter, Surface code quantum computing by lattice surgery, New Journal of Physics 14 , 123011 (2012). [48] A. J. Landahl and C. Ryan-Anderson, Quantum com-puting by color-code lattice surgery, arXiv preprint arXiv:1407.5103 (2014). [49] It can be the case that a QLDPC code supports transversal entangling operations [66–68]. However, for a general, code-agnostic compiler, code surgery works as a catch-all approach. [50] X. Zhou, D. W. Leung, and I. L. Chuang, Methodology for quantum logic gate construction, Physical Review A 
+
+62 , 052316 (2000). [51] S. Bravyi and J. Haah, Magic-state distillation with low overhead, Physical Review A—Atomic, Molecular, and Optical Physics 86 , 052329 (2012). [52] J. Haah, M. B. Hastings, D. Poulin, and D. Wecker, Magic state distillation with low space overhead and optimal asymptotic input count, Quantum 1, 31 (2017). [53] D. Litinski, Magic state distillation: Not as costly as you think, Quantum 3, 205 (2019). [54] J. O’Gorman and E. T. Campbell, Quantum computation with realistic magic-state factories, Physical Review A 95 ,032338 (2017). [55] T. Itogawa, Y. Takada, Y. Hirano, and K. Fujii, Efficient magic state distillation by zero-level distillation, PRX Quantum 6, 020356 (2025). [56] C. Gidney, N. Shutty, and C. Jones, Magic state culti-vation: growing t states as cheap as cnot gates (2024), arXiv:2409.17595 [quant-ph]. [57] A. B. Kahn, Topological sorting of large networks, Com-munications of the ACM 5, 558 (1962). [58] A. Li, S. Stein, S. Krishnamoorthy, and J. Glenski, QASM-bench: A low-level QASM benchmark suite for NISQ eval-uation and simulation, ACM Transactions on Quantum Computing 4, 1 (2023). [59] A. Harkness, S. Kan, C. Liu, M. Wang, J. M. Martyn, S. Xu, D. Chamaki, E. Decker, Y. Mao, L. F. Zuluaga, T. Terlaky, A. Li, and S. Stein, FTCircuitBench: A bench-mark suite for fault-tolerant quantum compilation and architecture, arXiv preprint arXiv:2601.03185 (2026). [60] Qiskit contributors, Qiskit: An open-source framework for quantum computing, https://doi.org/10.5281/zenodo. 31 
+
+2573505 (2023). [61] Y. Mori, H. Hakoshima, and K. Fujii, Nontrivial multi-product commutation relation toward reducing t-count in sequential pauli-based computation, PRX Quantum 7,020345 (2026). [62] T. Itoko and T. Imamichi, Scheduling of operations in quantum compiler, in 2020 IEEE International Confer-ence on Quantum Computing and Engineering (QCE) 
+
+(IEEE, 2020) pp. 337–344. [63] G. G. Guerreschi and J. Park, Two-step approach to scheduling quantum circuits, Quantum Science and Tech-nology 3, 045003 (2018). [64] X.-m. Chen, S. Wang, Y.-j. Ye, Y.-z. Wu, and B. Jiang, Bqa: a high-performance quantum circuits scheduling strategy based on heuristic search: X. chen et al., The Journal of Supercomputing 80 , 10172 (2024). [65] H. Jacinto, ´E. Gouzien, and N. Sangouard, Network re-quirements for distributed quantum computation, Phys. Rev. Res. 8, 013205 (2026). [66] P. W. Shor, Fault-tolerant quantum computation, in Pro-ceedings of 37th conference on foundations of computer science (IEEE, 1996) pp. 56–65. [67] D. P. DiVincenzo and P. W. Shor, Fault-tolerant error correction with efficient quantum codes, Phys. Rev. Lett. 
+
+77 , 3260 (1996). [68] B. Eastin and E. Knill, Restrictions on transversal en-coded quantum gate sets, Physical review letters 102 ,110502 (2009).

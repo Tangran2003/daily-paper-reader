@@ -1,0 +1,1518 @@
+Title: Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults
+
+URL Source: https://arxiv.org/pdf/2612.10436v2
+
+Published Time: Fri, 11 Dec 2026 17:25:13 GMT
+
+Number of Pages: 23
+
+Markdown Content:
+# Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults 
+
+## Hee-Youl Kwak 1, Sangbu Yun 2, Jaehee Kim 2,3, Youngjoo Lee 2,4,∗,Young-Ik Sohn 2, Jong Yeon Lee 5,6,∗ and Dae-Young Yun 1,∗
+
+> 1Department of Electrical, Electronic and Computer Engineering, University of Ulsan, Ulsan 44610, South Korea.
+> 2School of Electrical Engineering, Korea Advanced Institute of Science and Technology (KAIST), Daejeon 34141, South Korea.
+> 3Department of Electrical Engineering, Pohang University of Science and Technology (POSTECH), Pohang 37673, South Korea.
+> 4Department of AI Systems, Korea Advanced Institute of Science and Technology (KAIST), Daejeon 34141, South Korea.
+> 5Department of Physics, University of Illinois Urbana-Champaign, Urbana, IL 61801, USA.
+> 6Korea Institute for Advanced Study, Seoul 02455, South Korea.
+> ∗Corresponding authors: Youngjoo Lee (youngjoo@kaist.ac.kr), Jong Yeon Lee (jongyeon@illinois.edu), Dae-Young Yun (yundy@ulsan.ac.kr).
+
+## Abstract 
+
+Accurate, low-latency decoding is essential for fault-tolerant computing with quantum low-density parity-check codes. Parallel ensembles of belief propagation (BP) decoders can avoid the accumulated latency of sequential decoders, but require diverse branches. We introduce WideBP, an ensemble in which each branch prunes a different set of degenerate faults without losing any logical class. The pruning changes which degenerate errors a branch keeps, turning degeneracy from an obstacle to BP into the source of ensemble diversity. As the ensemble widens with more branches, WideBP becomes both more accurate and faster. On the [[144 , 12 , 12]] bivariate-bicycle code at p = 0 .1%, it is more accurate than Relay-BP and decodes 29 × faster on average and 464 × faster in the worst case. Designed as a 28-nm ASIC decoder, WideBP reaches a logical error rate per round of 2 .5 × 10 −8 at a mean latency of 0 .24 μs per round, below the 1 μs error-correction cycle of superconducting processors. On an ultra-high-rate [[472 , 122 , 16]] code, WideBP also outperforms Relay-BP in both latency and logical error rate. These results establish ensemble width as a route to more accurate, lower-latency quantum decoding. 
+
+# Introduction 
+
+Quantum error correction (QEC) is essential for fault-tolerant quantum computing: it protects logical qubits by encoding them into many physical qubits, 1, 2 and large-scale quantum algorithms need logical error rates (LERs) many orders of magnitude below the physi-cal ones. 3, 4 The surface code 5, 6 has been the lead-ing choice, but each code block protects only one logi-cal qubit, at a substantial qubit overhead. 7 Quantum low-density parity-check (QLDPC) codes protect many logical qubits in one code block and thereby reduce this overhead substantially. 8–13 Representative exam-ples include the bivariate-bicycle (BB), 14 hypergraph-product (HP) 15 and recent pair-partition (PP) 16 codes. A decoder uses the measured syndrome to infer the effect of errors on the logical qubits. It must be accu-rate, and it must keep pace with the device: a syndrome arrives every QEC round, about every microsecond on superconducting processors 17, 18 and every millisecond on trapped ions 19 and neutral atoms. 20 If decoding throughput falls below the syndrome-generation rate, an unbounded backlog accumulates. 2, 21 Logical op-erations that depend on measurement outcomes must moreover wait for the decoder, so that decoding latency limits the pace of logical computation. 21, 22 In contrast, the computational cost of decoding is less critical than latency, since decoders run on scalable classical hard-ware, such as CPUs, 19 field-programmable gate arrays (FPGAs) 23–25 and application-specific integrated cir-cuits (ASICs). 26 
+
+Minimum-weight perfect matching, widely used for the surface code, 6, 27 requires each fault to flip at most two detectors, which does not hold for QLDPC codes. Tesseract searches for the most likely error directly, at a high computational cost, 28 and neural-network de-coders learn to decode from data, which requires costly training for each code and noise model. 29–32 Belief propagation (BP), the standard decoder of classical LDPC codes, 33–35 is well suited to QLDPC codes: it passes messages on a sparse graph, with parallel up-dates within each iteration. However, BP often fails to converge on quantum codes because of degeneracy: distinct errors can have the same syndrome and logical class. BP splits its beliefs across these degenerate er-rors and can oscillate or settle on estimates that do not reproduce the syndrome. 36–38 
+
+Accurate BP-based decoders therefore add a mech-anism that lets BP escape these failures; the exist-ing ones, summarized in Table 1, fall into three lines. The first, post-processing, adds a second decoding stage when BP fails to converge. BP with ordered-statistics decoding (BP-OSD) finds a consistent error of high re-liability by Gaussian elimination; 39–43 the telescoping decoder chains BP, Relay-BP and an exact search for the most likely error by integer programming. 13 Such later stages run only after BP and add their latency on the difficult shots. The second, sequential search, seeks high accuracy from BP alone by running it re-peatedly, each run informed by earlier ones. Relay-BP chains memory-augmented BP runs, each initialized from the marginals of the previous one; 44 Beam Search repeatedly expands constrained BP paths and retains a fixed number of them; 45 and other decoders fix bits 1arXiv:2612.10436v2 [quant-ph] 8 Dec 2026 Table 1 Comparison of BP-based decoders. For the configurations listed, the columns report the stages (the maximum number of sequential decoding stages), the parallelism P (the number of BP trials or paths that can run concurrently), the worst depth Dmax (the iteration cap on the critical path) and the diversity (what differs between the trials). WideBP runs a single stage with tunable parallelism and degeneracy-based pruning, with its worst depth bounded by the iteration cap of one branch.                                                        
+
+> Decoder Stages Parallelism PWorst depth Dmax Diversity source BP-OSD 40, 44 2—10 ,000 —Relay-BP 44 601 136 ,080 amemory strengths BP-SF 47 2100 200 syndrome flips Beam Search 45 21 ≤128 b640 cfixed bits Restart Belief 48 535 90 fixed bits AutDEC 49 136, 45, 72 10 ,000 automorphisms GARI 50 124, 48 400 layered update orders Graph-derived subcodes 52 248, 256 20 added auxiliary nodes Affine subcodes 53 116–256 200 added parity checks WideBP (ours) 110–300 150 degeneracy-based pruning
+> a80 iterations in the first leg, then 600 legs of 60 iterations. b2wpaths at beam width w= 64, fewer in the first stages. c40 initial iterations, then 20 stages of 30 iterations.
+
+or flip syndrome bits between runs. 46–48 These depen-dent stages likewise accumulate on the difficult shots and lengthen the latency. The third, ensemble decoding, runs independent branches in a single stage. Its effectiveness depends on generating diverse branches with complementary de-coding outcomes. AutDEC obtains this diversity by ap-plying different automorphisms of the decoding graph to the syndrome, 49 but it is less accurate than the se-quential searches, and its ensemble size is constrained by the available automorphisms. GARI instead gener-ates diversity through layered BP decoders that update the detectors in different random orders. 50 This ties its diversity to a layered schedule: 51 with flooding, its branches would coincide. Subcode ensembles generate diversity by adding different auxiliary nodes 52 or par-ity checks, 53 which enlarges the decoding graph of each branch. We propose WideBP (Fig. 1), a parallel ensemble de-coder that generates diversity across its B BP branches by pruning a different set of faults from each branch’s decoding graph. A branch thus excludes every error that contains a pruned fault, possibly including the ac-tual error. However, this pruning improves ensemble accuracy owing to degeneracy. A branch that keeps the actual error but excludes competing degenerate errors is more likely to decode the shot correctly than un-pruned BP. With carefully chosen pruning sets, even a branch that excludes the actual error can still return a degenerate substitute with the correct logical class. Since the branches prune different sets of faults, those most likely to decode correctly vary from shot to shot. Their complementary successes make WideBP far more accurate than unpruned BP. Through this mechanism, WideBP turns degeneracy, a major obstacle to BP, into the diversity that parallel ensemble decoding requires. We build the pruning sets offline from degenerate triples of faults, so that no branch loses the correct logi-cal class. All branches start together, and the ensemble stops as soon as q branches converge or the iteration cap is reached. It then returns the logical class that receives the most votes among the converged branches. The latency of WideBP is thus set by the q-th branch to converge and bounded by the iteration cap of a sin-gle branch. In the configurations of Table 1, this cap is 150 iterations, whereas sequential decoders add up the iterations of their stages on the difficult shots, up to 36 ,080 for Relay-BP and 640 for Beam Search. We write WideBP-B for WideBP with B branches, Relay-R for Relay-BP with R legs and Beam-w for Beam Search with beam width w. Figure 1b compares them on the [[144 , 12 , 12]] BB code under circuit-level noise at a physical error rate of p = 0 .1%. WideBP-300 reaches an LER per round of 2 .2 × 10 −8, below Relay-601 (3 .9×10 −8) and Beam-64 (5 .1×10 −8), at a mean la-tency per round 29-fold and 7-fold shorter, respectively. Notably, Relay-BP and Beam Search trade latency for accuracy, whereas WideBP becomes both more accu-rate and faster on average as B increases. The gains in accuracy and latency carry over to the [[288 , 12 , 18]] BB, 14 [[450 , 32 , 8]] HP 15 and [[472 , 122 , 16]] PP 16 codes. The branches of WideBP are identical BP units that differ only in their pruning masks, which simplifies hardware implementation. We implement an end-to-end 28-nm ASIC design of WideBP, showing that the whole ensemble is feasible in practical hardware. On the resulting ASIC decoder, WideBP-300 reaches an LER per round of 2 .5 × 10 −8 at a mean latency of 0.24 μs per round, below the 1 μs error-correction cycle of superconducting processors. WideBP thus combines high decoding accuracy with straightforward hardware implementation, offering a compelling approach to low-latency quantum decoding. 
+
+# Results 
+
+## The decoding problem 
+
+A Calderbank–Shor–Steane (CSS) code 54, 55 encodes k
+
+logical qubits into n physical qubits, and a syndrome-extraction circuit measures its X- and Z-type sta-bilizers in every round. 7, 14 A Z-memory (or X-memory) experiment of Nr rounds tests whether log-ical qubits prepared in the Z (or X) basis are pre-2a WideBP                
+
+> s
+> Branch 1U1={3,6}
+> ˆe(t)1
+> Branch 2U2={2,4}
+> ˆe(t)2
+> Branch BUB={1,5}
+> ˆe(t)
+> B
+
+...  
+
+> q-of-B
+> vote
+> first q
+> converged vote on
+> Oˆebˆe
+> stop all branches
+
+b Latency 10 1 10 0 10 1 10 2 10 3 10 4 10 5 10 6 10 7
+
+Latency per round ( s) 
+
+2 × 10 8
+
+5 × 10 8
+
+10 7
+
+2 × 10 7
+
+5 × 10 7     
+
+> LER per round
+> 10 20 50 75 150 10 20 832 64 601 301 50 75 150 300 300
+> superconducting trapped ions
+> WideBP-BWideBP-B, ASIC Beam-wRelay-RBP-OSD
+
+Fig. 1 WideBP and its latency. a B BP branches decode the syndrome s in parallel. Branch b runs on the decoding graph without the faults of its pruning set Ub. Once q branches have estimates that reproduce s, all branches stop, and these estimates vote by their logical class Oˆeb. b LER per round against the latency per round on the [[144 , 12 , 12]] BB code under circuit-level noise at p = 0 .1%, each configuration from its mean (open marker) to its worst case (bar). All decoders are timed on one 64-core CPU, with the branches of WideBP in parallel, and WideBP also on the 28-nm ASIC decoder. WideBP reaches a lower LER than Relay-BP, Beam Search and BP-OSD at a shorter latency, on average and in the worst case. On the ASIC decoder, its mean latency per round is below the ∼1 μs QEC round of superconducting processors. 
+
+served. Stim 56 derives from the circuit a detector error model (DEM) 57, 58 with Nd detectors and Nf indepen-dent faults: fault j occurs with prior probability pj
+
+and flips the detectors of column j of the check matrix 
+
+H ∈ FNd×Nf 
+
+> 2
+
+and the logical observables of column j
+
+of O ∈ Fk×Nf 
+
+> 2
+
+. XZ decoding uses only the detectors of the memory basis, on HXZ , and XY Z decoding those of both types, on HXY Z . Unless stated otherwise, we use XZ decoding and write H for HXZ .An error e ∈ FNf 
+
+> 2
+
+is a set of faults and produces the syndrome s = He; the actual error is the set of faults that occur in a shot. From the prior probabilities and the syndrome of the actual error, BP estimates the posterior probability of each fault by passing messages on the decoding graph of H and returns an estimate ˆe ∈ FNf 
+
+> 2
+
+. BP converges once its estimate reproduces the syndrome, Hˆe = s. We call Oe the logical class of 
+
+e; the shot fails if Oˆe̸ = Oe. The LER is the probability that a shot fails, and the latency is the time taken to decode it; unless stated otherwise, we report both per round, the latency of a shot divided by Nr and the LER as in Methods. We describe each BP decoder by its parallelism P ,the number of BP instances that can run at the same time, and its depth D, the number of BP iterations on the critical path of a shot (Table 1). An iteration does not cost the same in every decoder: memory terms, nor-malizations and the size of the decoding graph change its number of operations. To compare decoders on equal terms, we weigh each iteration by its cost η relative to one plain min-sum iteration on H, which gives the nor-malized depth ˜D = ηD .
+
+Algorithm 1: WideBP decoding 
+
+Input: syndrome s, pruning sets U1, . . . , UB ,quorum q, iteration cap T
+
+Pruned check matrix Hb ← H without the columns of Ub; converged branches V ← ∅ ;
+
+for t = 1 to T do for every branch b / ∈ V do in parallel 
+
+one BP iteration of branch b; estimate ˆ e(t) 
+
+> b
+
+;
+
+if Hˆe(t) 
+
+> b
+
+= s then ˆeb ← ˆe(t) 
+
+> b
+
+, V ← V ∪ { b}
+
+// branch b converges ;
+
+if |V| ≥ q then break // all branches stop ;
+
+if V̸ = ∅ then return ˆeb⋆ , the least-cost candidate of the most voted logical class ; // Equation (1) 
+
+else return the ˆ e(T ) 
+
+> b
+
+with the fewest unsatisfied detectors; 
+
+## WideBP ensemble decoder 
+
+Every branch of WideBP is min-sum BP 59 with two standard modifications, a memory term 44, 60, 61 and an iteration-dependent check-node normalization. 40, 62 
+
+WideBP runs B such branches on the same syndrome (Algorithm 1). Branch b has a precomputed pruning set Ub ⊆ { 1, . . . , N f } and decodes with Hb, the check matrix H without the columns of Ub. A pruned fault thus has no node in the decoding graph of Hb and never enters the estimates of the branch. The branches exchange no state. At every iteration t,every running branch performs one update and forms its estimate ˆ e(t) 
+
+> b
+
+. Branch b converges at iteration tb,3with Hˆe(tb) 
+
+> b
+
+= s; it then stops, takes this estimate as its candidate ˆ eb and joins the set V of converged branches. WideBP collects candidates until |V| ≥ q, or for at most 
+
+T iterations, and then stops all remaining branches at once. We call q the quorum and use q = 5 throughout. Every candidate reproduces the syndrome, but can-didates of different branches can differ in logical class. WideBP therefore chooses its estimate from the logical class receiving the most votes, 
+
+V⋆ = arg max 
+
+> b∈V
+
+∣∣{b′ ∈ V : Oˆeb′ = Oˆeb}∣∣,b⋆ = arg min 
+
+> b∈V ⋆
+
+κ(ˆ eb), ˆe = ˆ eb⋆ . (1) The set V⋆ holds the branches of every most-voted logical class, ties included. Among them WideBP re-turns the candidate of least cost κ(e) = ∑ 
+
+> j
+
+ej Λj , which weights each fault by its prior log-likelihood ratio (LLR) Λj = ln[(1 − pj )/p j ], so that unlikely faults count more. If no branch converges within T iterations, V is empty, and WideBP returns the final estimate with the fewest unsatisfied detectors, ˆ e(T )˜b with ˜b = arg min b |Hˆe(T ) 
+
+> b
+
++s|,where | · | counts the nonzero entries. Let t⋆ be the first iteration at which |V| ≥ q, and set 
+
+tb = ∞ for a branch that never converges and t⋆ = ∞ if the quorum is never reached. Since the pruning sets are fixed before decoding and the branches run in parallel, the parallelism P and the depth D of WideBP are 
+
+P = B, D = min {T, t ⋆} ≤ T, (2) and its branches run ∑ 
+
+> b
+
+min {tb, D } ≤ BD iterations on a shot, which set its operation count (Methods). Since the branches differ only in their precomputed pruning masks, WideBP needs no adaptive trial gen-eration, unlike BP-SF, 47 Beam Search 45 and Restart Belief, 48 whose syndrome flips or bit-fixing decisions depend on earlier decoding results. 
+
+## Diversity from degeneracy 
+
+Since a pruned fault never enters the estimates of its branch, WideBP must prune systematically. To this end, we first consider the coset of an error e,
+
+Ce = {˜e ∈ FNf 
+
+> 2
+
+: H˜e = He, O ˜e = Oe}, (3) the errors with the same syndrome and the same logical class as e. Distinct errors with the same syndrome and logical class are degenerate, and the decoder succeeds with any of them. A coset thus holds an error together with all errors degenerate with it, and the cosets par-tition the errors. Figure 2 shows the cosets of a toy DEM with six faults, three detectors and one observ-able (Fig. 2a), in which we write an error as the set of its faults, such as {j} for the error with ej = 1 alone. Its 64 errors fall into 16 cosets of four (Fig. 2b). For the actual error {v2}, the decoder succeeds with any of the four errors of the correct coset (Fig. 2c) and fails with any error of the wrong coset, which has the same syndrome but the other logical class. The simplest source of degeneracy in a DEM is a 
+
+Algorithm 2: Pruning-set construction                              
+
+> Input: triples T, prior probabilities pj, width B
+> for b= 1 to Bdo
+> cj← |{ b′< b :j∈ U b′}| for every fault j;
+> // pruning count, 0for b= 1
+> Ub← ∅ ;
+> foreach T ∈ Tin increasing order of
+> c(T) =
+
+∑                      
+
+> j∈T cj, ties at random do
+> M ← M b(T) ; // eligible faults, equation (6)
+> if M̸ =∅then
+> j⋆←arg min j∈M pj, ties to the smallest
+> cj;// prune least probable fault
+> Ub← U b∪ { j⋆};
+> else
+> no member of Tis pruned;
+> Output: U1, . . . , UB
+
+degenerate triple, a set T = {j, u, v } of three faults whose columns of A = [ H; O] sum to zero, 
+
+aj + au + av = 0, (4) and we write T for the set of all triples of A, which we find once per DEM (Methods). Adding the indi-cator vector 1T of a triple to an error changes neither its syndrome nor its logical class, so the errors {j} and 
+
+{u, v } are degenerate. The toy DEM has two triples, 
+
+TA = {v1, v 2, v 3} and TB = {w1, w 2, w 3} (Fig. 2a, shaded), and the four errors of each of its cosets dif-fer from one another by triples (Fig. 2c, dashed edges). As possible estimates, a branch excludes every error that contains one of its pruned faults and still keeps all the others. In the toy DEM, pruning one fault of each triple, U = {v2, w 1}, excludes the actual error but keeps the degenerate error {v1, v 3} in the correct coset (Fig. 2d, left), whereas U = {v1, w 2} keeps the actual error itself (middle): each set keeps one of the four errors of every coset, but which one depends on the set. Pruning two faults of one triple, U = {v1, v 2}, excludes every error of the correct coset but keeps two of the wrong coset (right): the branch loses the correct logical class, and every candidate it can return fails the shot. WideBP therefore prunes at most one fault per triple: 
+
+|T ∩ U b| ≤ 1 for every triple T . (5) Under this rule no coset is emptied (Proposition 1), and a branch keeps the same fraction 2 −|U b| of the errors of every coset (Proposition 2). Every pruned fault j can also be replaced: for each triple {j, u, v } through j, the pair {u, v } remains in Hb, so an error that contains j
+
+has a degenerate substitute error with j removed and u
+
+and v toggled. Different pruning sets that obey this rule thus give the branches different BP decoding problems, none of which loses the correct logical class. Algorithm 2 constructs the sets branch by branch, from U1 to UB . Starting from an empty set, branch b
+
+visits the triples and adds a fault to Ub whenever at least one member of the current triple is eligible, that 4a DEM         
+
+> v1v2v3w1w2w3
+> c1c2c3
+> observable z
+> TATB
+
+b All cosets          
+
+> z= 0
+> z= 1
+> correct wrong
+> 000 001 010 011 100 101 110 111 syndrome ( c1, c 2, c 3)
+
+c Correct coset    
+
+> correct coset
+> +TA
+> +TA
+> +TB+TB
+> 010000 101000 010111 101111
+
+d Cosets under three pruning sets          
+
+> correct wrong
+> U={v2, w 1}
+> correct wrong
+> U={v1, w 2}
+> correct wrong
+> U={v1, v 2}
+
+e Branches on two shots 
+
+shot 1 
+
+branch 1  
+
+> δb= 0
+
+branch 2  
+
+> δb= 1
+
+branch 3  
+
+> δb= 2
+
+shot 2 
+
+branch 1  
+
+> δb= 2
+
+branch 2  
+
+> δb= 0
+
+branch 3  
+
+> δb= 1
+
+Fig. 2 Cosets and pruning sets. a A toy DEM of six faults, three detectors and one observable, with two degenerate triples (shaded). b Its 2 6 = 64 errors in 16 cosets, by their syndrome and the value z of the observable; for the actual error 
+
+{v2} (ring) and its syndrome (1 , 0, 0), the correct ( z = 0) and the wrong coset ( z = 1) are outlined. c The correct coset enlarged; dashed edges join errors that differ by one triple. d The two cosets of syndrome (1 , 0, 0) under three pruning sets 
+
+U, with the errors that the set keeps filled, those it excludes open and the actual error ringed: different sets keep different errors. e Schematic for a large code: the correct coset on two shots under three branches. On each shot, one branch keeps the actual error and has coset distance δb = 0; the other branches exclude it but keep a substitute error δb > 0 triples away (arrow). 
+
+is, belongs to 
+
+Mb(T ) = {j ∈ T : |T ′ ∩ (Ub ∪ { j})| ≤ 1for every triple T ′}. (6) The final set is thus maximal under the rule (Proposi-tion 3). Algorithm 2 visits the triples in increasing order of c(T ) = ∑ 
+
+> j∈T
+
+cj , where the pruning count cj is the number of earlier sets that contain fault j, so that the faults are pruned by nearly equal numbers of branches and the sets overlap little (Proposition 4). From each visited triple, it prunes the least probable eligible mem-ber, minimizing the probability that this selected fault occurs in the actual error. In the Z-memory exper-iment of the [[144 , 12 , 12]] BB code, the Nf = 8 ,784 faults form |T| = 8 ,640 triples, and with B = 75 each branch prunes 31% to 36% of the faults and 31% to 39% of the edges. The pruning set decides which errors of the correct coset a branch keeps. For branch b, we define the coset distance δb as the number of pruned faults in the actual error. Flipping one triple through each of these faults removes it and gives a substitute error that the branch keeps, δb triples away from the actual er-ror (Fig. 2e, where neighbouring errors differ by one triple). A branch with δb = 0 keeps the actual error. Every other branch also keeps the correct logical class, but to correct the shot it must find a degenerate er-ror at least δb triple flips away from the actual error. This becomes harder as δb grows, so branches of smaller coset distance are more likely to correct a shot. Since the branches prune different faults, a wider ensemble is more likely to contain a branch of small coset distance for a given shot. 
+
+## Complementary branches 
+
+Figure 3a shows the LER of each branch of WideBP-75 and of the ensemble on the [[144 , 12 , 12]] BB code at 
+
+p = 0 .1%. Because of its pruned faults, a single branch is less accurate than BP, with an LER about ten times higher: when it prunes faults of the actual error, it must find a substitute error instead, which is generally heavier (Methods). The ensemble, however, reaches an LER more than two orders of magnitude below that of BP, as the branches complement each other: every shot is corrected by at least one branch alone. Figure 3b shows the LER of the branches along an-other axis, the coset distance instead of the branch, together with their depth. For every pair of shot and 5a Single branches 1 25 50 75 
+
+Branch              
+
+> 10 7
+> 10 6
+> 10 5
+> 10 4
+> 10 3
+> 10 2
+> LER per shot
+> one branch BP ensemble of all 75 bCoset distance 0246810
+
+Coset distance b        
+
+> 10 4
+> 10 2
+> LER per shot
+> BP
+> 0510 15 20 25 30
+> Depth
+> BP cWidth 02468
+
+Coset distance b                        
+
+> 10 1
+> 10 0
+> 10 1
+> 10 2
+> Branches per shot
+> B= 10
+> B= 30
+> B= 75
+> B= 300
+> q= 5
+> Fig. 3 Complementary branches. The branches of WideBP on the [[144 ,12 ,12]] BB code, Z-memory experiment,
+> p= 0 .1%; each branch also decodes the same shots alone. aLER per shot of each branch of WideBP-75 alone (dots), of BP (dashed line) and of the ensemble (solid line). bLER per shot (circles, left axis) and mean depth in iterations to converge (squares, right axis) of a branch of WideBP-75 against its coset distance δbon the shot, and of BP, which prunes nothing (dashed and dotted lines). cMean number of branches per shot at each coset distance in WideBP-Bfor B= 10, 30, 75 and 300; the dotted line marks the quorum q= 5.
+
+branch, we compute δb from the sampled actual error, and over the pairs of equal δb we obtain the LER and the mean depth, the number of iterations until the branch converges. Branches of smaller δb have a lower LER and a smaller depth. In particular, a branch with δb = 0 keeps the actual error but excludes some of its degen-erate errors, so that its beliefs are split among fewer errors than those of BP; it is therefore more accurate than BP and converges sooner. Since the actual error varies from shot to shot, the branches of small coset distance also differ between shots. Figure 3c shows the mean number of branches per shot at each coset distance; this number grows with 
+
+B at every δb, and for δb = 0 it rises from 0 .71 at 
+
+B = 10 to 14 .2 at B = 300. In WideBP-75, 78% of the shots have at least one branch with δb = 0. As the quorum consists of the first q branches to converge, and branches of smaller δb converge in fewer iterations, these branches are more likely to vote, so a wider en-semble fills the quorum sooner and with more accurate branches. Branches of larger δb seldom alter the vote: their LER stays below 1% up to δb = 8 (Fig. 3b), so most of them still converge to a substitute error in the correct logical class, and a branch that does not con-verge returns no candidate and does not vote. The ac-curacy of WideBP therefore improves with B, as the vote on each shot is increasingly determined by the branches of smallest coset distance. 
+
+## Accuracy and latency on the [[144 , 12 , 12]] 
+
+## BB code 
+
+We evaluate on the [[144 , 12 , 12]] BB code in X- and 
+
+Z-memory experiments of 12 rounds, with WideBP-B
+
+for B = 10 to 300 branches, q = 5 and T = 150. The comparison decoders run in the settings of their papers (Methods): BP, BP-OSD with combination-sweep OSD of order 10 (CS-10), BP-SF, AutDEC, Beam Search with beam widths 8, 32 and 64, and Relay-BP with 
+
+R = 601 and R = 301 legs in the two settings of its paper. 44 
+
+Table 2 lists every decoder at p = 0 .1%, and WideBP also on the ASIC decoder described below (Real-time decoding in hardware). BP-SF and AutDEC are less accurate than BP-OSD, whereas Beam Search, Relay-BP and WideBP are more accurate. Figure 1b com-pares the three over their configurations. WideBP-300 reaches the lowest LER of all decoders, below Relay-601. WideBP-75 is about as accurate as Relay-601 and WideBP-50 as Beam-64, and WideBP-20 is already more accurate than BP-OSD. We take WideBP-300 as the representative configuration, since in the worst case its 300 branches run about as many operations as Relay-601 (Table 2). Over p = 0 .1% to 0 .5%, its LER lies below those of all the other decoders at every p
+
+(Fig. 4a). We timed every decoder at p = 0 .1% on one AMD EPYC 7763 CPU with 64 cores at its base clock, each comparison decoder in its released implementation on one core and WideBP with one core per branch (Meth-ods). Figure 1b shows the three decoders and BP-OSD from their mean to their worst-case latency. The com-parison decoders gain accuracy at the cost of latency: Relay-601 is 2 .3-fold more accurate than Relay-301 but 6-fold slower on average, and the mean latency of Beam Search stays nearly constant while its worst case grows with its beam width. The latency of WideBP instead falls as its accuracy rises: from B = 10 to 300, its LER falls 15-fold and its mean latency more than halves, be-cause a wider ensemble holds more branches that con-verge early and fills its quorum sooner, and on every shot an added branch cannot raise the depth (Propo-sition 5). WideBP-300 decodes a round in 0 .048 ms on average, below the millisecond round of trapped ions and neutral atoms, 29-fold and 7-fold faster than Relay-601 and Beam-64. The whole distribution of the la-tency shows the same (Fig. 4b): 99 .99% of the shots of WideBP-300 take at most 0 .40 ms per round, 39-fold and 14-fold less than for Relay-601 and Beam-64. In the worst case, WideBP stops after T = 150 iterations, 6Table 2 Decoders on the [[144 , 12 , 12]] BB code at p = 0 .1% . The decoders are compared by LER per round, latency per round, normalized depth per shot and operations per shot, on one AMD EPYC 7763 CPU and, for WideBP, also on the ASIC decoder. Against Relay-601 and Beam-64, which have a similar worst-case operation count, WideBP-300 is more accurate, with a mean latency 29-fold and 7-fold shorter, a 99 .99th-percentile latency 39-fold and 14-fold shorter and a worst-case latency 464-fold and 884-fold shorter.                                                                                                                                                                                                     
+
+> CPU ASIC decoder LER latency (ms) norm. depth operations (10 7)LER latency ( μs) decoder configuration (10 −8)mean 99.99% worst mean worst mean worst (10 −8)mean 99.99% worst BP T= 150 1,304 0.071 2.08 2.57 4.7 169 0.10 3.70 ————BP-OSD CS-10 23.6 0.65 718 1,176 ——0.40 1,303 ————BP-SF a100 trials 27.7 ———7.7 202 0.18 223 ————AutDEC 72 branches 657 ———15.0 10,086 20.1 15,863 ————Beam aw= 32 7.24 0.34 5.53 655 10.2 354 0.22 262 ————Beam aw= 64 5.14 0.34 5.51 2,606 10.3 666 0.23 1,312 ————Relay R=301 8.83 0.24 5.48 653 7.5 20,261 0.16 443 ————Relay R=601 3.86 1.40 15.8 1,369 41.5 40,432 0.91 883 ————WideBP B= 20 12.8 0.083 0.44 2.60 3.7 116 1.61 50.7 10.7 0.33 1.41 23.6 WideBP B= 50 5.37 0.065 0.41 2.75 2.7 117 2.99 128 4.88 0.28 0.87 23.6 WideBP B= 75 3.98 0.059 0.41 2.80 2.5 118 4.04 193 3.73 0.27 0.75 23.6 WideBP B= 150 2.73 0.051 0.39 2.86 2.1 118 6.96 387 2.75 0.25 0.66 23.6 WideBP B= 300 2.24 0.048 0.40 2.95 1.9 118 12.6 775 2.46 0.24 0.58 23.6
+> aDepth is the critical path, as if the trials of BP-SF and the paths of Beam Search ran in parallel.
+
+a Accuracy 0.1 0.2 0.3 0.4 0.5 
+
+Physical error rate p (%) 
+
+10 8
+
+10 7
+
+10 6
+
+10 5
+
+10 4
+
+10 3
+
+10 2
+
+10 1
+
+10 0 
+
+> LER per round
+> WideBP-300 Beam-64 Relay-601 BP-OSD BP-SF AutDEC BP
+
+b Latency distribution 110 2
+
+10 4
+
+10 6
+
+> Fraction of shots slower than  t
+> 99.99% WideBP-300 Beam-64 Relay-601
+
+0.1 1 10 100 1000 
+
+Latency per round t (ms) 
+
+> Worst case
+
+Fig. 4 Accuracy and latency on the [[144 , 12 , 12]] BB code. a LER per round against the physical error rate p:WideBP-300, Beam-64, Relay-601, BP-OSD, BP-SF, AutDEC and BP. b Fraction of the shots whose latency per round exceeds t, at p = 0 .1%, over 10 6 timed shots: WideBP-300, Beam-64 and Relay-601. The marker on each curve is its 99 .99th percentile (dashed line), and the lower panel marks the worst cases. 
+
+3.0 ms per round for WideBP-300, whereas Relay-601 may run 36 ,080 iterations and Beam-64 runs its paths one after another in its released code, so that their worst cases are 464-fold and 884-fold longer. Latency, however, depends on the implementation and the CPU. The normalized depth ˜D is a prop-erty of the algorithm and compares the decoders on equal terms, with the same result: the mean normal-ized depth of WideBP-300 is 22-fold smaller than that of Relay-601 and 5 .4-fold smaller than that of Beam-64, even with the paths of Beam Search counted as running in parallel (Table 2). In the worst case, the normalized depth of WideBP-300 is 118, set by its cap, against 40 ,432 for Relay-601, a 342-fold larger value, and 666 for Beam-64. Supplementary Fig. 3 shows the normal-ized depth of every configuration and its distribution. A real-time decoder has a fixed time for each shot, and a shot whose decoding has not finished by then counts as a failure. Under such a budget, the differ-ence in depth becomes a difference in accuracy. With a budget of 150 iterations per shot, WideBP-300 already reaches its final LER, 5 .5 × 10 −5, whereas Beam-64 and Relay-601 are still at 2 .1 × 10 −3 and 3 .1 × 10 −2, 25-fold and 520-fold above their final LER (Supplementary Fig. 4, p = 0 .3%). The low latency of WideBP comes at the cost of more operations. The comparison decoders run their later stages only on the shots that their first stage fails, whereas every branch of WideBP runs on every shot until it converges or the ensemble stops. At p = 0 .1%, WideBP-300 thus executes on average 14-fold more op-erations than Relay-601 and 55-fold more than Beam-64 7a Architecture SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM          
+
+> Control Update Vote
+> μ, memory term Stop test Min tree 843 μm 492 μm
+> Shared control
+> Row counter Row tables Priors, syndrome
+> Λ
+> s
+> Branch 1
+> On-chip SRAM DFU
+> Branch 2
+> On-chip SRAM DFU
+> Branch B
+> On-chip SRAM DFU Row broadcast one row per cycle
+> q-of-B
+> vote
+> Stop count
+> ≥q
+> Majority vote Fewest unsatisfied
+> Ôe
+> stop all branches
+> (a) Architecture (b) Layout
+
+b Layout SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM SRAM         
+
+> Control Update Vote
+> μ, memory term Stop test Min tree 843 μm 492 μm
+> Shared control
+> Row counter Row tables Priors, syndrome
+> Λ
+> s
+> Branch 1
+> On-chip SRAM DFU
+> Branch 2
+> On-chip SRAM DFU
+> Branch B
+> On-chip SRAM DFU Row broadcast one row per cycle
+> q-of-B
+> vote
+> Stop count
+> ≥q
+> Majority vote Fewest unsatisfied
+> Ôe
+> stop all branches
+> (a) Architecture (b) Layout
+
+Fig. 5 WideBP in a 28 -nm ASIC design. a Architecture: a shared control broadcasts one detector row per clock cycle to B branches; the branches are identical circuits that differ only in the pruning mask loaded at power-up. Each branch stores the marginal LLRs of the faults and the messages of the detectors in on-chip SRAM and updates them in a DFU, and a q-of-B vote stops the branches and returns the logical class Oˆe. b Layout of one branch with the control and the vote, 843 × 492 μm. WideBP-B repeats only the branch, and its B branches share one control and one vote. 
+
+(Table 2). In QEC, however, the operation count is sec-ondary to accuracy and latency. The decoder must keep pace with the rounds, and the operations of WideBP can run in parallel on classical hardware, one unit per branch, without adding to the latency. In the worst case, moreover, WideBP-300 executes no more opera-tions than the others, 7 .8 × 10 9 against 8 .8 × 10 9 for Relay-601 and 1 .3 × 10 10 for Beam-64 (Table 2, Supple-mentary Fig. 5). 
+
+## Real-time decoding in hardware 
+
+The structure of WideBP makes it simple to build in hardware. We designed WideBP as a 28-nm ASIC de-coder that performs the decoding end to end, from the syndrome to the logical class (Fig. 5a). A shared control broadcasts each detector row to B branches, each with its own on-chip SRAM and a pipelined decoding func-tional unit (DFU), and a q-of-B vote stops the branches and returns the logical class. Each branch updates one row per clock cycle. Pruning is implemented as a mask loaded at power-up, so that the branches are copies of one block that differ only in this mask. As the branches exchange no state, each is connected only to the control and the vote, and these parts, shared by all branches, add little to the area of the ensemble (4 .8% of the area of WideBP-300). The layout of one branch with the control and the vote (Fig. 5b) runs at 500 MHz with a 1.0 V supply (Methods). Table 2 reports the LER and the latency per round of the ASIC decoder at p = 0.1%. The ASIC de-coder shows the behaviour measured on the CPU: a wider ensemble is both more accurate and faster. From 
+
+B = 10 to 300, the LER per round decreases 12-fold, from 2 .86 × 10 −7 to 2 .46 × 10 −8, the mean latency per round from 0 .40 to 0 .24 μs and its 99 .99th per-centile from 3 .77 to 0 .58 μs, while the worst case re-mains 23 .6 μs per round for every B, as it is set by the iteration cap. WideBP-50 already completes 99 .99% of its shots within 0 .87 μs per round, and WideBP-300 within 0 .58 μs, below the microsecond round of super-conducting processors (Fig. 1b, Supplementary Fig. 6). 
+
+## Validation on other codes 
+
+WideBP-300 runs on three further codes: the [[288 , 12 , 18]] BB code, the [[450 , 32 , 8]] HP code and the [[472 , 122 , 16]] PP code 16 (Methods). On all three codes, it uses the settings of the [[144 , 12 , 12]] BB code, except for the memory strength and the size of the pruning sets on the HP code, and is shown with T = 150 and with T = 600 (Fig. 6). On the HP and PP codes, WideBP-300 is more accurate than Relay-601 and Beam-64 already at T = 150. On the [[288 , 12 , 18]] BB code it is more accurate than Beam-64, but it needs 
+
+T = 600 to fall below Relay-601. On the BB and PP codes, which have larger code distances, nearly all the remaining failures occur because no branch converges within T , so increasing T corrects many of these shots. On the HP code, of distance 8, the failures arise from converged estimates in the wrong logical class, so in-creasing T to 600 leaves the LER unchanged. The la-tency, measured as on the [[144 , 12 , 12]] BB code, re-tains its advantage on all three codes. The mean la-tency of WideBP-300 is 8-fold to 31-fold shorter than that of Beam-64 and 17-fold to 30-fold shorter than that of Relay-601, and its worst case stays at milliseconds, against seconds for Beam Search and Relay-BP. The shots that a BP-based decoder leaves uncon-verged can be passed to a slower second stage that approximates the most likely error, as in the hierar-chical decoders for high-rate codes. 13, 63 We add a sec-ond stage based on mixed-integer programming (MIP) to both decoders on the [[472 , 122 , 16]] PP code at 
+
+p = 0 .15%. If no branch of WideBP converges within 
+
+T , or no leg of Relay-601 converges, MIP searches for the most likely error consistent with the syndrome. 64 
+
+The second stage reduces the LER of both decoders by about an order of magnitude. WideBP retains a lower LER and decodes in less than one-tenth the time re-quired by Relay-BP on average (Fig. 6c). WideBP is thus also suited as the first stage of a multi-stage de-coder. 65, 66 
+
+8a [[288 , 12 , 18]] BB 10 3 10 5 10 7
+
+Latency per round ( s)          
+
+> 10 6
+> 3 × 10 6
+> 10 5
+> LER per round b[[450 ,32 ,8]] HP 10 310 510 7
+
+Latency per round ( s)           
+
+> 5 × 10 5
+> 6 × 10 5
+> 8 × 10 5
+> LER per round c[[472 ,122 ,16]] PP 10 310 510 710 9
+
+Latency per round ( s)                                     
+
+> 10 7
+> 10 6
+> 10 5
+> LER per round WideBP-300, T= 150 WideBP-300, T= 600 Beam-64 Relay-601 + MIP
+> Fig. 6 Accuracy and latency on other codes. LER per round against the latency per round on the CPU, each decoder from its mean (open marker) to its worst case (bar), on athe [[288 ,12 ,18]] BB code at p= 0 .35%, bthe [[450 ,32 ,8]] HP code at p= 0 .15% and cthe [[472 ,122 ,16]] PP code at p= 0 .15%; WideBP-300 at T= 150 and T= 600, Beam-64 and Relay-601. In c, WideBP-300 ( T= 600) and Relay-601 are also shown with a second stage by MIP (filled markers, dashed lines).
+
+## Comparison with GARI 
+
+GARI is the ensemble decoder closest to WideBP: it runs M BP branches in parallel, each updating the de-tectors with the layered schedule in its own random or-der redrawn every iteration. 50 The decoders compared above run flooding, so we compare GARI separately with WideBP under both layered and flooding sched-ules. GARI also decodes on a different check matrix. On the Z memory of the [[144 , 12 , 12]] BB code, the decoders compared above use XZ decoding, on HXZ 
+
+(936 × 8,784). GARI uses XY Z decoding and extends 
+
+HXY Z (1 ,728 ×67 ,752) by 16 ,704 auxiliary faults and as many constraint rows, to HGARI (18 ,432 × 84 ,456). For this comparison, WideBP decodes on HXY Z , without the auxiliary faults and constraint rows of GARI. Figure 7a compares GARI with layered WideBP, which updates its detector rows in the random order of GARI, redrawn every iteration. On the smaller 
+
+HXY Z , without the auxiliary faults and constraint rows of GARI, layered WideBP is about as accurate as GARI at the same width. Figure 7b compares the two under flooding, which updates every detector and every fault at once. GARI then loses its diversity: its branches, which differ only in their update order, become identi-cal, and GARI of any M is only as accurate as a single branch. WideBP retains the diversity of its pruning sets, and flooding WideBP-300 is more than an order of magnitude more accurate than GARI at every p.Figure 7c compares the latency at p = 0 .4% in clock cycles, with a hardware unit for every branch. The lay-ered schedule updates one detector row per clock cycle so that an iteration takes as many cycles as there are de-tectors, 1 ,728 for WideBP. HGARI has 18 ,432 rows, but the FPGA decoder of GARI updates only the 1 ,728 de-tector rows one per cycle and its 16 ,704 constraint rows in parallel, overlapped with them. 67 We count GARI in the same way, 1 ,728 cycles per iteration and 10 more to fill its pipeline. Flooding takes two clock cycles per iteration given enough hardware. 24 Layered WideBP runs about as many iterations as GARI on average, about nine at width 24, and its worst case is 2 .6-fold shorter, bounded by an iteration cap of 150 against the 400 of GARI. Flooding WideBP-300 achieves a lower LER than layered GARI-24 while taking only 43 clock cycles on average and 300 at most. WideBP thus ben-efits from its ensemble under either schedule, and with flooding it is an accurate decoder that runs fully in par-allel, across its branches as well as within each iteration. 
+
+# Discussion 
+
+We have presented WideBP, a parallel ensemble de-coder whose BP branches each decode on a graph pruned by a different set of faults. For real-time de-coding, WideBP offers three advantages: • Accuracy and latency together. Sequential de-coders gain accuracy by running more stages one after another, which lengthens their latency on the difficult shots. WideBP instead gains accuracy by running more branches in parallel, and an added branch never raises the depth of a shot (Proposi-tion 5), so that its accuracy comes at no cost in latency (Fig. 1b). Its worst case, bounded by the iteration cap of a single branch, is more than two orders of magnitude shorter than those of the se-quential decoders (Table 2), which is of practical importance for real-time decoding. • Generality. The pruning sets are built from the degenerate triples of the DEM alone and need nei-ther code automorphisms nor a particular update schedule. The construction thus carries over un-changed to the DEM with the detectors of both types and to the HP and PP codes (Fig. 6, Sup-plementary Fig. 1); WideBP benefits from its en-semble under flooding as well as under the layered 9a Layered 0.3 0.4 0.5 
+
+Physical error rate p (%) 
+
+10 5
+
+10 4        
+
+> LER per round
+> B=M= 24
+> B=M= 48 bFlooding
+
+0.3 0.4 0.5 
+
+Physical error rate p (%) 
+
+10 5
+
+10 4
+
+10 3
+
+10 2     
+
+> LER per round  M= 24, 48
+> B= 24
+> B= 300 cClock cycles
+
+10 1 10 3 10 5 10 7
+
+Clock cycles per shot 
+
+10 4
+
+10 3
+
+10 2                                     
+
+> LER per round
+> B= 10
+> B= 20
+> B= 50
+> B= 300
+> B= 24
+> B= 48
+> M= 24
+> M= 48
+> M= 24, 48 WideBP ( B), flooding WideBP ( B), layered GARI ( M), layered GARI ( M), flooding
+> Fig. 7 Comparison with GARI. [[144 ,12 ,12]] BB code, Z-memory experiment, XY Z decoding; GARI-M50 is the ensemble of Mlayered decoders, run as released; layered WideBP updates its detector rows in the random order of GARI.
+> aLayered schedule: LER per round against pat B=M= 24 (dashed) and 48 (solid). bFlooding: LER per round against
+> p. The branches of GARI coincide, so GARI of any Mgives the same result, whereas WideBP retains its diversity. cLER per round against the latency per shot in clock cycles at p= 0 .4%, with a hardware unit for every branch, from the mean (open marker) to the worst case (bar).
+
+schedule (Fig. 7); and it can serve as the fast first stage of a multi-stage decoder (Fig. 6c). • Hardware simplicity. Pruning is simple to imple-ment in hardware, as a mask loaded at power-up into otherwise identical branches, and it moreover removes about a third of the faults and edges from the decoding graph of each branch, which reduces its operations. Each branch applies the standard BP update rule, for which established hardware architectures exist, 23, 24, 51 and since the branches exchange no information, the ensemble needs only a simple control logic. Our ASIC decoder therefore implements not only a single branch but the whole ensemble, including the vote, and decodes a round in 0 .24 μs on average (Fig. 5). The advantages of WideBP rest on the diversity of its branches. Each branch alone is less accurate than BP, yet the ensemble is far more accurate than BP because each branch follows its own trajectory on its own pruned graph and fails on different shots. The ensemble draws this diversity from degeneracy, which plays three roles: • Keeping the actual error. A branch that keeps the actual error but excludes some of its degenerate errors splits the beliefs of BP among fewer errors and therefore decodes more accurately than BP on the same shots (Fig. 3c). • Excluding the actual error. Under the rule of equa-tion (5), every pruned fault can be replaced by two faults that remain, so a branch that excludes the actual error still keeps a substitute error and rarely converges to the wrong logical class. Without the rule, pruning is harmful (Supplementary Table 2). • Trading degeneracy for diversity. Each branch ex-cludes some degenerate errors and thus gives up part of the degeneracy. Since the branches exclude different degenerate errors, the coset distance of each branch varies from shot to shot, and so do the branches most likely to correct the shot; this variation is the diversity of the ensemble (Fig. 2e). WideBP trades operations for latency: the width that shortens its latency also increases its operations and hardware. Although latency is the more critical metric in real-time QEC, reducing the operations re-mains an objective of future work, for instance through pruning sets that reach the same accuracy with fewer branches; WideBP-75 already matches the accuracy of Relay-601 with a quarter of the area of WideBP-300. Future work further includes sliding-window decoding of long experiments 22, 46 and the correlated decoding of logical operations. 64 
+
+# Methods 
+
+## Circuits, noise and error rates 
+
+The circuits of the [[144 , 12 , 12]] and [[288 , 12 , 18]] BB codes are those of the Relay-BP repository, 44 those of the [[450 , 32 , 8]] HP code those of the Beam Search repository, 45 and those of the [[472 , 122 , 16]] code are built with the package of its authors. 16 All circuits are under uniform circuit-level depolarizing noise of strength p, with a fault at every location of the circuit: a two-qubit depolarizing channel after every two-qubit gate, a flip of probability p after every reset and of every measurement outcome, and a single-qubit depolarizing channel on every qubit left idle in a layer of gates. The [[144 , 12 , 12]] and [[288 , 12 , 18]] BB codes have rounds of CNOT depth 7 and run Nr = 12 and Nr = 18 rounds; of the [[288 , 12 , 18]] BB code we decode the Z-memory experiment only, so that LX = 0 for it below. The [[450 , 32 , 8]] HP code measures its Z checks with CZ gates, in rounds of depth 8, runs Nr = 8 rounds, and has a single-qubit depolarizing channel after every reset in place of the flip. The [[472 , 122 , 16]] PP code 10 has rounds of CNOT depth 8 and runs Nr = 20 rounds; of this code we decode the X-memory experiment only, so that LZ = 0 for it below (Supplementary Table 1). Using the QEDist package and its modifications, 68, 69 
+
+we verify circuit distances of 10, 16, 8 and 13 for the circuits of the [[144 , 12 , 12]], [[288 , 12 , 18]], [[450 , 32 , 8]] and [[472 , 122 , 16]] codes, respectively. A shot fails if its estimate predicts any of the k logical observables wrongly. With LX and LZ the fractions of failed shots in the X- and Z-memory experiments of Nr
+
+rounds, the LER per round that we report is LER = 1 − [(1 − LX )(1 − LZ )]1/N r
+
+. (7) All shaded intervals of the LER are 95% Clopper– Pearson intervals, 70 propagated through equation (7). On the [[144 , 12 , 12]] BB code with XZ decoding, every decoder is sampled toward 300 failures in each memory basis at each p; at p = 0 .1%, where this would require too many shots, it records at least 100 failures over the two bases, so that its interval stays within about ±20% of its LER. Algorithm 2 builds the pruning sets one after an-other, so the ensembles are nested: WideBP-B2 con-tains the branches of WideBP-B1 for B1 < B 2, and one run of WideBP-300 gives the results of every smaller width on the same shots. 
+
+## BP update rules 
+
+Branch b decodes on Hb, the matrix H without the columns of its pruning set Ub, and runs min-sum BP with a memory term on the decoding graph of Hb, a bipartite graph with one node per fault and one per detector, joined where ( Hb)ij = 1. Each fault j has the neighbors Nv (j) = {i : ( Hb)ij = 1 }, the detectors it flips, and each detector i the neighbors Nc(i) = {j :(Hb)ij = 1 }, the faults that flip it. All quantities are LLRs, positive when a fault more likely did not occur. The messages μ(t) 
+
+> b,j →i
+
+from faults to detectors and ν(t)
+
+> b,i →j
+
+from detectors to faults start from μ(0)  
+
+> b,j →i
+
+= β(0)  
+
+> b,j
+
+= Λ j ,and iteration t performs three updates. At each detector, the message to fault j is 
+
+ν(t) 
+
+> b,i →j
+
+= αt(−1) si
+
+∏
+
+> j′∈N c(i)\{ j}
+
+sgn( μ(t−1) 
+
+> b,j ′→i
+
+)
+
+× min  
+
+> j′∈N c(i)\{ j}
+
+|μ(t−1) 
+
+> b,j ′→i
+
+|.
+
+(8) The syndrome bit si flips its sign. As in min-sum, its sign is otherwise the product of the signs of the other incoming messages, the exclusive-OR of their hard de-cisions, and its magnitude is the smallest of their mag-nitudes. The factor αt = 1 − 2−t follows an earlier min-sum decoder of quantum LDPC codes. 40 
+
+At each fault, the messages of its detectors are added to its effective prior βb,j , which starts at the prior LLR Λj :
+
+μ(t) 
+
+> b,j →i
+
+= β(t−1)  
+
+> b,j
+
++ ∑ 
+
+> i′∈N v(j)\{ i}
+
+ν(t) 
+
+> b,i ′→j
+
+,ℓ(t) 
+
+> b,j
+
+= β(t−1)  
+
+> b,j
+
++ ∑ 
+
+> i∈N v(j)
+
+ν(t) 
+
+> b,i →j
+
+.
+
+(9) The message to detector i excludes the message from 
+
+i; the marginal ℓ(t) 
+
+> b,j
+
+includes all of them and gives the estimate ˆ e(t) 
+
+> b,j
+
+= 1[ℓ(t) 
+
+> b,j
+
+< 0], with ˆ e(t) 
+
+> b,j
+
+= 0 for the pruned faults j ∈ U b.Finally, the memory term sets the effective prior of the next iteration to a mixture of the prior and the marginal, 44, 60, 61 
+
+β(t) 
+
+> b,j
+
+= (1 − γ)Λ j + γℓ (t) 
+
+> b,j
+
+, (10) so that the marginal of an iteration carries over to the next in proportion to the memory strength γ, which damps the oscillations of BP on degenerate codes. Prior LLRs are clipped to [ −20 , 20], and so is every fault-to-detector message and effective prior after it is com-puted. 
+
+## Parameter selection 
+
+WideBP has three structural parameters, the width B,the iteration cap T and the quorum q, and its branches the memory strength γ of their BP update. Supple-mentary Figs. 7 and 8 give the trends in B, T and q on the [[144 , 12 , 12]] BB code at p = 0 .3%. The width B is left free, as the parameter that sets the LER and the la-tency (Figs. 1b and 4b). On the [[144 , 12 , 12]] BB code the LER levels off near T = 150, and we fix T = 150. On the [[288 , 12 , 18]] BB and [[472 , 122 , 16]] PP codes, increasing T to 600 lowers the LER, and Fig. 6 shows both caps. The quorum trades LER against depth, and we fix q = 5, beyond which the LER falls little while the depth continues to grow. For each code, we choose the memory strength γ ∈{0.1, 0.2, 0.3} to minimize the LER of WideBP-150. The selected value is 0 .2 on every code except the HP code, where it is 0 .1 (Supplementary Table 1). For lay-ered WideBP in the comparison with GARI, we also use γ = 0 .1. Algorithm 2 constructs each pruning set until no further eligible fault can be added. For the HP code, we additionally cap each set at 1 ,845 faults, 10% of its DEM faults; this cap is chosen jointly with the memory strength to minimize the LER (Supplementary Table 1). No other parameter is tuned. 
+
+## Degenerate triple search 
+
+Triples are abundant in circuit-level DEMs. For non-identity single-qubit Pauli operators σ and τ , the two-qubit Pauli operator σ ⊗ τ is the product of σ ⊗ I
+
+and I ⊗ τ . Their detector and observable flip pat-terns therefore sum to zero over F2, giving a degen-erate triple whenever they correspond to three distinct nonzero DEM columns. Since the columns of a triple sum to zero (equation (4)), each row has either zero or two nonzero entries across the three columns. We therefore find all triples of A = [ H; O] by enumerating 11 pairs of columns that share a nonzero row and check-ing whether their sum is another column. The search is done offline once per DEM and takes 1 second on the [[144 , 12 , 12]] BB code on one CPU core. In the 
+
+Z-memory DEM of this code, every fault belongs to at least one triple. 
+
+## Design choices of the pruning sets 
+
+Equation (5) allows any one member of a triple to be pruned, and Algorithm 2 prunes the eligible member of smallest prior probability. Let T = {j, u, v } be a triple and, without loss of generality, let j be the se-lected member. Pruning j removes from the branch every estimate that contains j. On a shot whose error contains j, the branch therefore cannot return the er-ror itself. To decode correctly, it must find a degenerate substitute; flipping T removes j and toggles u and v.Such shots occur with probability pj , so pruning the least probable member makes them as rare as possible. For the single-fault error {m}, m ∈ T , replacing it by 
+
+T \ { m} changes the cost κ of equation (1) by ∆κm = Λ( T ) − 2Λ m, Λ( T ) = Λ j + Λ u + Λ v , (11) which is minimized by choosing the eligible member with the largest Λ m, namely j. For these single-fault errors, pruning j therefore minimizes both the proba-bility that a substitute is needed and its cost increase. A correct substitute can cost more than a candidate in a wrong logical class from another branch. This motivates selecting the estimate by logical class (equa-tion (1)) rather than by cost or by the first branch to converge, as earlier ensemble decoders do. 49, 50, 71 Since success depends only on the coset, WideBP votes on the logical class and uses the cost only within the classes with the most votes. On the same candidates, this class vote gives a lower LER than a selection by least cost (Supplementary Fig. 7b). The visiting order spreads the pruned faults over the branches. We quantify the contribution of each design choice of Algorithm 2 by changing one choice at a time (Supplementary Table 2 and Supplementary Note 1). Without equation (5), two branches share 63% of their pruned faults instead of 37%, and the LER of WideBP-150 rises from 3 .4 × 10 −5 to 9 .9 × 10 −5. Prun-ing the most probable member of each triple raises it to 5 .3 × 10 −5; a member chosen at random leaves it un-changed but lengthens the mean depth from 8 .5 to 9 .5iterations. Visiting the triples in random order raises the shared fraction to 44% and the LER by 11%. Uni-formly random sets of the same sizes leave 22% of their pruned faults without a substitute and raise the LER by about two-thirds (5 .8 × 10 −5). Sets of the same sizes that prune all three faults of every visited triple leave 38% without a substitute and raise the LER 7-fold (2 .5 × 10 −4). 
+
+## Properties of the pruning sets 
+
+A branch can only return errors that avoid its pruned faults, ej = 0 for all j ∈ U b, and the shot succeeds when the returned error lies in the coset of the actual error. The rule leaves such an error in every coset. 
+
+Proposition 1. If every pruned fault lies in a triple, a set satisfying equation (5) empties no coset: for every error e, the coset Ce holds an error ˜e with ˜ej = 0 for all j ∈ U b.Proof. For every j ∈ U b choose a triple Tj = {j, u j , v j }
+
+through j. By equation (5), Tj meets Ub only in j. Map an error e to 
+
+F (e) = e + ∑
+
+> j∈U b
+
+ej 1Tj , (12) which adds the triple Tj for every pruned fault j that e
+
+contains. Since A1Tj = 0, AF (e) = Ae, so F (e) lies in the coset of e. A pruned fault j lies in Tj and in no other 
+
+Ti, which meets Ub only in i, so [ F (e)] j = ej + ej = 0, and ˜e = F (e). Whatever the error, every branch can thus still re-turn a correct estimate; whether BP finds one is not guaranteed. The map F also bounds the weight of this estimate. With Kb the faults outside Ub, F (e) removes each pruned fault of e and flips two faults of Kb for each, so wt F (e) ≤ wt eKb + 2 wt eUb ≤ 2 wt e. (13) The pruned graph thus keeps a degenerate error of at most twice the weight of the error itself. This substitute error is generally heavier than the error, as each pruned fault is replaced by two, and BP, which favours light errors, finds it less easily; this raises the LER of a single branch (Fig. 3a). Larger degenerate sets would loosen this bound, so the pruning sets are built on triples, the smallest degenerate sets. Proposition 1 gives a sufficient condition. The next proposition counts the cosets that remain nonempty af-ter pruning and the errors retained in each. It applies to any pruning set U, including sets that violate equa-tion (5). Write AK for the columns of A outside U,
+
+r = rank A and ∆ r = r − rank AK for the rank defi-ciency. 
+
+Proposition 2. Of the 2r cosets, exactly 2r−∆r hold errors that avoid U (ej = 0 for all j ∈ U ). In every one of these cosets, the errors that avoid U make up the same fraction, 2∆r−|U| , of its errors. Proof. A coset is the solution set of Ae = c for a c in the column space of A, which has 2 r elements. For any one solution e0, the solutions are e0 + z with Az = 0,so every coset holds as many errors as the kernel of A,that is 2 Nf −r .The errors of the coset that avoid U are the solu-tions x ∈ FNf −|U|  
+
+> 2
+
+of AKx = c. Such solutions exist exactly when c lies in the column space of AK, which has 2 r−∆r elements; this counts the cosets that keep errors avoiding U.When they exist, the same argument with AK in place of A shows that they number as many as the ker-nel of AK. Its dimension is the number of kept faults 12 aa      
+
+> bcdef
+> b
+> a
+> b
+> cde
+> f
+> c
+> ab
+> cde
+> fFig. 8 Pruning sets on a triple graph. a –cThe sets of branches 1 to 3 built by Algorithm 2 (filled circles) on the triple graph of the triples {a, b, c },{c, d, e },{e, f, a }and
+> {b, d, f }, one triangle per triple, all faults equally probable. Each set holds one fault of every triple and admits no other, a maximal independent set (Proposition 3); the three sets are disjoint, so every fault is pruned once and the overlaps add up to zero, the smallest sum (Proposition 4).
+
+minus the rank, ( Nf − |U| ) − (r − ∆r), so the coset keeps 2 Nf −|U|− r+∆ r errors that avoid U. Divided by its 2Nf −r errors, this is the fraction 2 ∆r−|U| , which does not depend on c.Under the conditions of Proposition 1, every pruned column is the sum of two columns outside Ub, aj =
+
+auj + avj , so ∆ r = 0: pruning empties no coset, so that no logical class is lost, and keeps the same frac-tion 2 −|U b| of every coset. In the toy DEM of Fig. 2, 
+
+U = {v2, w 1} keeps one error of each of the 16 cosets, whereas U = {v1, v 2} has ∆ r = 1 and reaches only 8 cosets, with two errors in each; the coset of the error 
+
+{v2} is among those lost (Fig. 2d, right). The fraction counts error patterns, not their probability mass, which still depends on the fault priors. The rule takes a simple form on the triple graph G of 
+
+T. Its vertices are the faults, and two faults are joined by an edge when they lie in a common triple, 
+
+{j, u } ∈ E(G) ⇔ j̸ = u and {j, u } ⊂ T for a triple T ,
+
+(14) so that every triple is a triangle of G. Figure 8 shows the triple graph of four triples on six faults, {a, b, c },
+
+{c, d, e }, {e, f, a } and the implied {b, d, f }. Equa-tion (5) says that Ub is an independent set of G, and a fault can be added to Ub without violating equation (5) if neither it nor any of its neighbors in G is in Ub.
+
+Proposition 3. Every set Ub built by Algorithm 2 sat-isfies equation (5) , so it is an independent set of G. If every fault lies in a triple, the set is also maximal: no fault can be added to it without breaking equation (5) .Proof. A fault enters Ub only when the set with it still satisfies equation (5), so the final set satisfies it. Let j
+
+be a fault outside the final set and T a triple through 
+
+j, and consider the visit of T . If Mb(T ) is not empty, a member u of T is in Ub afterwards, and u̸ = j since j is not in the final set. If Mb(T ) is empty, adding j already broke equation (5), so j lay in a common triple with a member u of Ub. Faults never leave Ub, so in both cases 
+
+j and the member u of the final set lie in a common triple, and adding j would break equation (5). The pruning-count order of Algorithm 2 spreads the sets over the ensemble. With nj = |{ b : j ∈ U b}| the number of branches that prune fault j, the overlap of the sets depends only on how often each fault is pruned. 
+
+Proposition 4. The overlaps of all pairs of sets add up to ∑
+
+> b<b ′
+
+|U b ∩ U b′ | = ∑
+
+> j
+
+(nj
+
+2
+
+)
+
+, (15) 
+
+and, for a given total ∑ 
+
+> j
+
+nj = ∑ 
+
+> b
+
+|U b|, this sum is smallest exactly when the nj differ by at most one. Proof. Both sides count the pairs of sets that contain a fault, summed over the faults: a fault pruned by nj
+
+branches lies in (nj
+
+> 2
+
+) of the intersections. If ni ≥ nk + 2 for two faults, moving one unit from ni to nk leaves the total unchanged and changes the sum by (ni−12
+
+) −
+
+(ni
+
+> 2
+
+)+(nk +1 2
+
+)−(nk
+
+> 2
+
+) = nk −ni +1 < 0, so a smallest sum has all nj within one of each other. For a given total, the nj within one of each other take the values m and 
+
+m + 1 with fixed multiplicities, so all such assignments give the same sum. Algorithm 2 aims at this balance by preferring, at ev-ery branch, the faults that the earlier branches pruned least; Supplementary Table 3 lists the first sets. In the Z-memory experiment of the [[144 , 12 , 12]] BB code with B = 150, the overlaps add up to 1 .16 times the smallest sum (Supplementary Table 2). On the triple graph of Fig. 8, with all faults equally probable, each of the first three sets holds one fault of every triple, and each set moves to faults that the earlier sets left in place. Since Algorithm 2 builds the sets one after another, the ensembles are nested, which makes the depth mono-tone in the width. 
+
+Proposition 5. For fixed q and T , the depth of WideBP-(B + 1) on a shot is at most that of WideBP-
+
+B.Proof. The branches share only the stop, so each branch converges at the same iteration tb in every en-semble that contains it. If WideBP-B reaches its quo-rum at t⋆ ≤ T , its q converged branches converge by 
+
+t⋆ in WideBP-( B + 1) as well, so it stops no later; oth-erwise the depth of WideBP-B is already the largest possible, T .
+
+## Comparison decoders 
+
+Every comparison decoder but BP runs in the released implementation of its authors with the settings of its paper. • BP : a single branch on the unpruned H with the update rules of WideBP. • BP-OSD : the ldpc package 40, 72 with 10 4 itera-tions, αt and combination-sweep OSD of order 10. • Relay-BP :44 a first leg of 80 iterations with memory strength 0 .125, further legs of 60 itera-tions with memory strengths drawn uniformly from [−0.24 , 0.66] ([ −0.161 , 0.815] on the [[288 , 12 , 18]] BB code). We use the two settings of the paper: 13 R = 601 legs with a stop once five legs have con-verged, returning the least-cost of their estimates, and R = 301 legs with a stop at the first converged leg. The other codes are decoded by Relay-601; the HP and PP codes, which the Relay-BP paper does not treat, use the settings of the [[144 , 12 , 12]] BB code. • Beam Search :45 beam widths 8, 32 and 64 with iteration caps of 230, 340 and 640, re-turning the first converged estimate (one re-sult; the paper’s configurations beam8_230iters ,
+
+beam32_340iters and beam64_640iters ). It runs its paths in turn on one core, as its paper does; its depth is the critical path, as if its paths ran in parallel, and its operations count every iteration it runs. • AutDEC :49 BP branches, one per element of the automorphism group of the decoding graph of H
+
+(order 72 on the [[144 , 12 , 12]] BB code), with 10 4
+
+iterations. • BP-SF :47 100 iterations, the 50 most oscillating bits and up to 100 trials, run in its serial mode until one converges. Its depth counts the first BP run and the longest trial up to the returned one, as if the trials ran in parallel. • GARI :50 M = 24 and 48 layered branches of 400 iterations with the detectors of both types, on HGARI , which its released code builds from the same circuit. Its latency in clock cycles is 10 + 1 ,728 i for the i iterations that its released code reports, as its FPGA decoder counts them. 67 
+
+With a flooding schedule added to its code and nothing else changed, its branches return the same estimates in the same number of iterations, 82 on average. We do not compare decoders evaluated only under code-capacity noise, Restart Belief, 48 check-agnosia 73 
+
+and the affine subcode ensemble, 53 nor the graph-derived subcode ensemble, 52 which in its own circuit-level results on the [[72 , 12 , 6]] and [[90 , 8, 10]] BB codes is less accurate than BP-OSD. 
+
+## Second stage by mixed-integer program-ming 
+
+On the [[472 , 122 , 16]] PP code at p = 0.15% ( X-memory experiment, 2 × 10 7 shots), a shot goes to the second stage when no branch of WideBP-300 ( T = 600) has reproduced the syndrome at the end, or when no leg of Relay-601 has converged. The second stage finds the most likely error with the syndrome by minimizing ∑ 
+
+> j
+
+Λj ej subject to He = s over F2. We express the parity constraints using one integer slack variable per detector and solve the resulting mixed-integer program with Gurobi 74 (version 14) on one thread. We follow the settings of the telescoping decoder: 13 the solver pa-rameters of its released code, with a time limit of one hour (3 ,600 s) per shot. If the solver reaches this limit, we accept its best solution only when the relative opti-mality gap is below 0 .1; otherwise the shot counts as a failure. The latency of a shot that reaches the second stage adds the wall-clock time of the solver to that of the first stage. 
+
+## Operation counting 
+
+One min-sum iteration on a check matrix with E
+
+nonzero entries, the edges of its decoding graph, costs 2E additions at the fault nodes, ( dc + ⌈log 2 dc⌉ − 2) Nd
+
+comparisons at the detectors, of mean degree dc =
+
+E/N d (finding the smallest and the second smallest of the incoming magnitudes 75 ), 2 E exclusive-ORs for the signs of the outgoing messages, and 2 E operations to form them, a choice between the two smallest magni-tudes and a sign multiplication for each. 76 The mem-ory term (WideBP, Relay-BP) adds 2 Nf multiplica-tions and Nf additions per iteration and the normaliza-tion αt (WideBP, BP, BP-OSD) 2 Nd multiplications; a WideBP branch is counted on Hb, without the columns of its set. Beam Search accumulates the marginal of every fault over the iterations of a path, Nf additions per iteration, and at the end of every child path scores the path by the sum of the accumulated magnitudes (Nf additions), chooses the next fault to fix as the one of smallest accumulated magnitude ( Nf comparisons) and inserts the path into the beam of the w best (log 2 w
+
+comparisons). On each shot whose BP does not con-verge, OSD is charged for reliability ordering and Gaus-sian elimination, followed by a combination sweep. Asweep of order λ tests Nf − rank H + λ(λ − 1) /2 trial solutions, each requiring one forward substitution, one back substitution and one cost evaluation. The nor-malized depth weights the depth of a decoder by η, the ratio of its operations per BP iteration to those of one plain min-sum iteration on H, without the path scor-ing and fault fixing of Beam Search and the OSD of BP-OSD. On the [[144 , 12 , 12]] BB code, η lies between 1.01 and 1 .13 for the comparison decoders and between 0.77 and 0 .79 for WideBP, whose branches iterate on their smaller Hb.
+
+## Latency measurement on the CPU 
+
+The latencies of Table 2 were measured on one AMD EPYC 7763 CPU (64 cores) at a clock of 2 .45 GHz. At 
+
+p = 0 .1%, 5 ×10 5 shots of each memory basis were timed for every configuration. Each comparison decoder ran on one core. At low physical error rates such as p =0.1%, shots that reach the iteration cap are too rare to be timed directly, so we calculate the worst-case BP latency by multiplying the maximum iteration count by the mean time per iteration. The other codes (Fig. 6) were timed in the same way at the p of the figure. WideBP ran with each branch on its own core for 
+
+B ≤ 60, which fits on the 64 cores of the CPU. Be-yond B = 60, the timing emulates a CPU with a core for every branch: every shot is first decoded once with all B branches, untimed, which gives every tb and the depth D (equation (2)). The branches are then timed in groups of 50, with one core per branch and the groups 14 processed sequentially on the same shots. Branch b runs min {tb, D } iterations as in a single run, and the emu-lated latency of each shot is the longest of its group tim-ings. To check this emulation, we also time WideBP-50 and WideBP-60, which fit on the CPU, in two groups of 25 and 30 branches, respectively, and compare with their direct timing. The mean latencies agree within 2% (Supplementary Fig. 2), supporting the emulation of a CPU with enough cores. With all its branches on a single core, taking turns, WideBP-300 instead needs 14 ms per round on average, against 1 .4 ms for Relay-601, so its low latency relies on running the branches in parallel (Supplementary Fig. 2). Beam Search runs the 2 w paths of a round one after another, as its released code does, and its worst-case latency is that of all paths of every round run to their end. Its message store is allocated once and reused across shots, which leaves its output unchanged. 
+
+## Hardware implementation 
+
+The block of Fig. 5b is placed and routed in Synop-sys Fusion Compiler for a 28-nm CMOS process at 500 MHz with a 1 .0 V supply. The detector rows are reordered so that the pipeline runs without stalls. Mes-sages have 7 bits (a sign bit and a 6-bit magnitude), priors 7 bits (unsigned) and marginals 10 bits (a sign bit and a 9-bit magnitude), and a shift implements the memory strength γ = 1 /8. Each branch updates the syndrome of its estimate whenever a fault flips, and it stops once this syndrome equals the measured one. Adding branches adds no latency, because the branches exchange no state; a wider ensemble instead costs area and energy. In each memory basis, each further branch adds an estimated 0 .32 mm 2 and 0 .030 μJ per round, whereas the control and the vote remain one per ba-sis. From B = 10 to 300, the area of the decoders of both memory bases grows from 6 .6 to 191 mm 2, and the energy per round at p = 0 .1% from 1 .06 to 18 .4 μJ. 
+
+## Use of AI tools 
+
+Claude (Anthropic) assisted in writing and running the simulation and analysis code and in drafting and editing the manuscript. The authors reviewed and verified all code, results and text, and take full responsibility for the content. 
+
+# Data availability 
+
+The data behind the figures and tables will be made publicly available together with the code. 
+
+# Code availability 
+
+The WideBP decoder and the scripts that reproduce the results will be made publicly available. 
+
+# Acknowledgements 
+
+This work was supported in part by the National Research Foundation of Korea (NRF) grant funded by the Korea Government (MSIT) under Grant RS-2026-25602443, and in part by the Institute of In-formation and Communications Technology Planning and Evaluation (IITP) grant funded by the Korea Gov-ernment (MSIT) (Network Research Center: Advanced Channel Coding and Channel Estimation Technologies for Wireless Communication Evolution) under Grant RS-2024-00398449. 
+
+# References  
+
+> 1
+
+Gottesman, D. Stabilizer codes and quantum error correction. PhD thesis, California Institute of Tech-nology (1997).  
+
+> 2
+
+Terhal, B. M. Quantum error correction for quantum memories. Rev. Mod. Phys. 87 , 307–346 (2015).  
+
+> 3
+
+Gidney, C. & Ekerå, M. How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits. 
+
+Quantum 5, 433 (2021).  
+
+> 4
+
+Beverland, M. E. et al. Assessing requirements to scale to practical quantum advantage. Preprint at 
+
+https://arxiv.org/abs/2211.07629 (2022).  
+
+> 5
+
+Kitaev, A. Y. Fault-tolerant quantum computation by anyons. Ann. Phys. 303 , 2–30 (2003).  
+
+> 6
+
+Dennis, E., Kitaev, A., Landahl, A. & Preskill, J. Topological quantum memory. J. Math. Phys. 43 ,4452–4505 (2002).  
+
+> 7
+
+Fowler, A. G., Mariantoni, M., Martinis, J. M. & Cleland, A. N. Surface codes: towards practical large-scale quantum computation. Phys. Rev. A 86 , 032324 (2012).  
+
+> 8
+
+Gottesman, D. Fault-tolerant quantum computation with constant overhead. Quantum Inf. Comput. 14 ,1338–1372 (2014).  
+
+> 9
+
+Breuckmann, N. P. & Eberhardt, J. N. Quantum low-density parity-check codes. PRX Quantum 2, 040101 (2021).  
+
+> 10
+
+Kovalev, A. A. & Pryadko, L. P. Quantum Kronecker sum-product low-density parity-check codes with fi-nite rate. Phys. Rev. A 88 , 012311 (2013).  
+
+> 11
+
+Panteleev, P. & Kalachev, G. Asymptotically good quantum and locally testable classical LDPC codes. In Proc. 54th Annual ACM SIGACT Symposium on Theory of Computing 375–388 (ACM, 2022).  
+
+> 12
+
+Leverrier, A. & Zémor, G. Quantum Tanner codes. In 
+
+Proc. 63rd Annual IEEE Symposium on Foundations of Computer Science 872–883 (IEEE, 2022).  
+
+> 13
+
+Bhardwaj, A. et al. High-rate qLDPC processors. Preprint at https://arxiv.org/abs/2607.28795 
+
+(2026). 15 14 Bravyi, S. et al. High-threshold and low-overhead fault-tolerant quantum memory. Nature 627 , 778– 782 (2024).  
+
+> 15
+
+Tillich, J.-P. & Zémor, G. Quantum LDPC codes with positive rate and minimum distance propor-tional to the square root of the blocklength. IEEE Trans. Inf. Theory 60 , 1193–1202 (2014).  
+
+> 16
+
+Lee, J. Y., Okada, K., Maskara, N., Kasai, K. & Zhou, H. Design principles for ultra-high-rate quan-tum codes. Preprint at https://arxiv.org/abs/ 2609.30069 (2026).  
+
+> 17
+
+Google Quantum AI and Collaborators. Quantum er-ror correction below the surface code threshold. Na-ture 638 , 920–926 (2025).  
+
+> 18
+
+Caune, L. et al. Demonstrating real-time and low-latency quantum error correction with superconduct-ing qubits. Nat. Commun. 17 , 7383 (2026).  
+
+> 19
+
+Ye, M., Maksymov, A. & Delfosse, N. Real-time de-coder for a MegaQuOp quantum computer using a single CPU. Preprint at https://arxiv.org/abs/ 2608.25027 (2026).  
+
+> 20
+
+Bluvstein, D. et al. A fault-tolerant neutral-atom ar-chitecture for universal quantum computation. Na-ture 649 , 39–46 (2026).  
+
+> 21
+
+Battistel, F. et al. Real-time decoding for fault-tolerant quantum computing: progress, challenges and outlook. Nano Futures 7, 032003 (2023).  
+
+> 22
+
+Skoric, L., Browne, D. E., Barnes, K. M., Gillespie, N. I. & Campbell, E. T. Parallel window decoding enables scalable fault tolerant quantum computation. 
+
+Nat. Commun. 14 , 7040 (2023).  
+
+> 23
+
+Valls, J., Garcia-Herrero, F., Raveendran, N. &Vasić, B. Syndrome-based min-sum vs OSD-0 de-coders: FPGA implementation and analysis for quantum LDPC codes. IEEE Access 9, 138734– 138743 (2021).  
+
+> 24
+
+Maurer, T. et al. Real-time decoding of the gross code memory with FPGAs. Preprint at https://arxiv. org/abs/2510.21600 (2025).  
+
+> 25
+
+Barter, D. et al. Machine-learning decoders for fusion-based quantum computing in real time. Preprint at https://arxiv.org/abs/2611.13630 
+
+(2026).  
+
+> 26
+
+Barber, B. et al. A real-time, scalable, fast and resource-efficient decoder for a quantum computer. 
+
+Nat. Electron. 8, 84–91 (2025).  
+
+> 27
+
+Higgott, O. & Gidney, C. Sparse Blossom: correct-ing a million errors per core second with minimum-weight matching. Quantum 9, 1600 (2025).  
+
+> 28
+
+Aghababaie Beni, L., Higgott, O. & Shutty, N. Tesseract: a search-based decoder for quantum er-ror correction. Preprint at https://arxiv.org/abs/ 2503.10988 (2025).  
+
+> 29
+
+Bausch, J. et al. Learning high-accuracy error de-coding for quantum processors. Nature 635 , 834–840 (2024).  
+
+> 30
+
+Gu, A., Bonilla Ataides, J. P., Lukin, M. D. & Yelin, S. F. Scalable neural decoders for practical fault-tolerant quantum computation. Preprint at https: //arxiv.org/abs/2604.08358 (2026).  
+
+> 31
+
+Park, S.-J., Kwak, H.-Y. & Kim, Y. Qubit-centric transformer for surface code decoding. Phys. Rev. A 
+
+114 , 042457 (2026).  
+
+> 32
+
+Kwak, H.-Y., Park, S.-J., Yun, D.-Y., Nachmani, E. & Kim, J.-W. Logical neural belief propagation for linear-complexity decoding of surface codes. Preprint at https://arxiv.org/abs/2608.27682 (2026).  
+
+> 33
+
+Gallager, R. Low-density parity-check codes. IRE Trans. Inf. Theory 8, 21–28 (1962).  
+
+> 34
+
+MacKay, D. J. C. & Neal, R. M. Near Shannon limit performance of low density parity check codes. Elec-tron. Lett. 32 , 1645–1646 (1996).  
+
+> 35
+
+Richardson, T. & Urbanke, R. Modern Coding The-ory (Cambridge Univ. Press, Cambridge, 2008).  
+
+> 36
+
+Poulin, D. & Chung, Y. On the iterative decoding of sparse quantum codes. Quantum Inf. Comput. 8,987–1000 (2008).  
+
+> 37
+
+Babar, Z., Botsinis, P., Alanis, D., Ng, S. X. & Hanzo, L. Fifteen years of quantum LDPC coding and improved decoding strategies. IEEE Access 3,2492–2519 (2015).  
+
+> 38
+
+Raveendran, N. & Vasić, B. Trapping sets of quan-tum LDPC codes. Quantum 5, 562 (2021).  
+
+> 39
+
+Panteleev, P. & Kalachev, G. Degenerate quantum LDPC codes with good finite length performance. 
+
+Quantum 5, 585 (2021).  
+
+> 40
+
+Roffe, J., White, D. R., Burton, S. & Campbell, E. Decoding across the quantum low-density parity-check code landscape. Phys. Rev. Res. 2, 043423 (2020).  
+
+> 41
+
+Kwak, H.-Y., Park, S.-J., Jung, H., Ha, J. & Kim, J.-W. Evolutionary BP+OSD decoding for low-latency quantum error correction. IEEE J. Sel. Areas Com-mun. 44 , 6118–6129 (2026).  
+
+> 42
+
+Wolanski, S. & Barber, B. Ambiguity clustering: an accurate and efficient decoder for qLDPC codes. Preprint at https://arxiv.org/abs/2406.14527 
+
+(2024).  
+
+> 43
+
+Hillmann, T. et al. Localized statistics decoding for quantum low-density parity-check codes. Nat. Com-mun. 16 , 8214 (2025).  
+
+> 44
+
+Müller, T. et al. Improved belief propagation is suf-ficient for real-time decoding of quantum memory. Preprint at https://arxiv.org/abs/2506.01779 
+
+(2025).  
+
+> 45
+
+Ye, M., Wecker, D. & Delfosse, N. Beam search de-coder for quantum low-density parity-check codes. 
+
+PRX Quantum 7, 033002 (2026).  
+
+> 46
+
+Gong, A., Cammerer, S. & Renes, J. M. Toward low-latency iterative decoding of QLDPC codes under circuit-level noise. Preprint at https://arxiv.org/ abs/2403.18901 (2024). 16 47 Wang, M., Li, A. & Mueller, F. Fully parallelized BP decoding for quantum LDPC codes can outperform BP-OSD. In Proc. 2026 IEEE International Sympo-sium on High Performance Computer Architecture 1– 14 (IEEE, 2026).  
+
+> 48
+
+Valentini, L., Forlivesi, D., Talarico, A. & Chiani, M. Restart belief: a general quantum LDPC decoder. 
+
+IEEE Commun. Lett. 30 , 1185–1189 (2026).  
+
+> 49
+
+Koutsioumpas, S., Sayginel, H., Webster, M. &Browne, D. E. Automorphism ensemble decoding of quantum LDPC codes. Preprint at https://arxiv. org/abs/2503.01738 (2025).  
+
+> 50
+
+Maan, A. S., Garcia Herrero, F. M., Paler, A. & Savin, V. Decoding correlated errors in quantum LDPC codes. Nat. Commun. 17 , 3965 (2026).  
+
+> 51
+
+Hocevar, D. E. A reduced complexity decoder archi-tecture via layered decoding of LDPC codes. In Proc. IEEE Workshop on Signal Processing Systems 107– 112 (IEEE, 2004).  
+
+> 52
+
+Tandler, D., Bezner, P. & ten Brink, S. Auxil-iary nodes for BP decoding of quantum LDPC codes. Preprint at https://arxiv.org/abs/2607. 12187 (2026).  
+
+> 53
+
+Wursthorn, L. et al. Affine subcode ensemble de-coding for degeneracy-aware quantum error cor-rection. Preprint at https://arxiv.org/abs/2605. 06547 (2026).  
+
+> 54
+
+Calderbank, A. R. & Shor, P. W. Good quantum error-correcting codes exist. Phys. Rev. A 54 , 1098– 1105 (1996).  
+
+> 55
+
+Steane, A. M. Error correcting codes in quantum the-ory. Phys. Rev. Lett. 77 , 793–797 (1996).  
+
+> 56
+
+Gidney, C. Stim: a fast stabilizer circuit simulator. 
+
+Quantum 5, 497 (2021).  
+
+> 57
+
+Delfosse, N. & Paetznick, A. Spacetime codes of Clif-ford circuits. Preprint at https://arxiv.org/abs/ 2304.05943 (2023).  
+
+> 58
+
+Derks, P.-J. H. S., Townsend-Teague, A., Burchards, A. G. & Eisert, J. Designing fault-tolerant circuits using detector error models. Quantum 9, 1905 (2025).  
+
+> 59
+
+Fossorier, M. P. C., Mihaljević, M. & Imai, H. Re-duced complexity iterative decoding of low-density parity check codes based on belief propagation. IEEE Trans. Commun. 47 , 673–680 (1999).  
+
+> 60
+
+Kuo, K.-Y. & Lai, C.-Y. Exploiting degeneracy in belief propagation decoding of quantum codes. npj Quantum Inf. 8, 111 (2022).  
+
+> 61
+
+Chen, J., Yi, Z., Liang, Z. & Wang, X. Improved belief propagation decoding algorithms for surface codes. IEEE Trans. Quantum Eng. 6, 2100416 (2025).  
+
+> 62
+
+Chen, J. & Fossorier, M. P. C. Near optimum univer-sal belief propagation based decoding of low-density parity check codes. IEEE Trans. Commun. 50 , 406– 414 (2002).  
+
+> 63
+
+Zhao, C., Duckering, C., Gu, A., Maskara, N. & Zhou, H. Towards ultra-high-rate quantum error cor-rection with reconfigurable atom arrays. Preprint at 
+
+https://arxiv.org/abs/2604.16209 (2026).  
+
+> 64
+
+Cain, M. et al. Correlated decoding of logical algo-rithms with transversal gates. Phys. Rev. Lett. 133 ,240602 (2024).  
+
+> 65
+
+Delfosse, N. Hierarchical decoding to reduce hard-ware requirements for quantum computing. Preprint at https://arxiv.org/abs/2001.11427 (2020).  
+
+> 66
+
+Smith, S. C., Brown, B. J. & Bartlett, S. D. Lo-cal predecoder to reduce the bandwidth and latency of quantum error correction. Phys. Rev. Appl. 19 ,034050 (2023).  
+
+> 67
+
+Báscones, D., Maan, A. S., Savin, V. & Garcia-Herrero, F. A scalable FPGA architecture for real-time decoding of quantum LDPC codes using GARI. Preprint at https://arxiv.org/abs/2605.01035 
+
+(2026).  
+
+> 68
+
+Lee, J. Y. QEDist: practical exact distance certifica-tion for stabilizer codes. Preprint at https://arxiv. org/abs/2611.21709 (2026).  
+
+> 69
+
+Lee, J. Y. Designing group-valued codes with full reg-ular low-weight bases. Preprint at https://arxiv. org/abs/2610.06820 (2026).  
+
+> 70
+
+Clopper, C. J. & Pearson, E. S. The use of confi-dence or fiducial limits illustrated in the case of the binomial. Biometrika 26 , 404–413 (1934).  
+
+> 71
+
+Geiselhart, M., Elkelesh, A., Ebada, M., Cammerer, S. & ten Brink, S. Automorphism ensemble decoding of Reed–Muller codes. IEEE Trans. Commun. 69 ,6424–6438 (2021).  
+
+> 72
+
+Roffe, J. LDPC: Python tools for low density par-ity check codes. https://pypi.org/project/ldpc/ 
+
+(2022).  
+
+> 73
+
+du Crest, J., Garcia-Herrero, F., Mhalla, M., Savin, V. & Valls, J. Check-agnosia based post-processor for message-passing decoding of quantum LDPC codes. 
+
+Quantum 8, 1334 (2024).  
+
+> 74
+
+Gurobi Optimization, LLC. Gurobi Optimizer Ref-erence Manual, version 14.0. https://www.gurobi. com (2026).  
+
+> 75
+
+Knuth, D. E. The Art of Computer Programming, Vol. 3: Sorting and Searching 2nd edn, Sect. 5.3.3 (Addison-Wesley, Reading, MA, 1998).  
+
+> 76
+
+Hu, X.-Y., Eleftheriou, E., Arnold, D.-M. & Dho-lakia, A. Efficient implementations of the sum-product algorithm for decoding LDPC codes. In 
+
+Proc. IEEE Global Telecommunications Conference (GLOBECOM) Vol. 2, 1036–1036E (2001). 17 Supplementary Information 
+
+# Supplementary Figures 10 1 10 0 10 1 10 2 10 3 10 4
+
+Latency per round, mean to worst case (ms) 
+
+4 × 10 6
+
+6 × 10 6
+
+10 5
+
+2 × 10 5
+
+3 × 10 5
+
+4 × 10 5      
+
+> LER per round
+> WideBP-300, XZ
+> WideBP-300, XYZ
+> Beam-64, XZ
+> Beam-64, XYZ
+> Relay-601, XZ
+> Relay-601, XYZ
+
+Supplementary Fig. 1 XY Z decoding. [[144 , 12 , 12]] BB code, Z-memory experiment, p = 0 .3%. LER per round against the latency per round, from the mean (open marker) to the worst case (bar), of WideBP-300, Beam-64 and Relay-601 with 
+
+XZ and XY Z decoding, Relay-BP with the XY Z settings of its paper. 44 XY Z decoding lowers the LER of WideBP-300 and Relay-601 6-fold to 7-fold and that of Beam-64 1 .4-fold, but lengthens the mean latency of every decoder by more than an order of magnitude, as each shot takes more iterations, each on a check matrix with 13-fold more nonzero entries. With 
+
+XY Z decoding, WideBP-300 matches the LER of Relay-601 with a 66-fold shorter mean latency and a 348-fold shorter worst-case latency. 5 10 20 50 100 300 
+
+B
+
+23510 20 
+
+> Depth (iterations)
+
+a
+
+5 10 20 50 100 300 
+
+B
+
+0.18 0.20 0.22 
+
+> Time per iteration (ms)
+
+b
+
+> branches in parallel in groups of 50 BP alone
+
+5 10 20 50 100 300 
+
+B
+
+10 1
+
+10 0
+
+10 1
+
+10 2
+
+> Latency per round (ms)
+
+c
+
+> branches in parallel in groups of 50 all branches on one core
+
+Supplementary Fig. 2 Latency of WideBP on the CPU against its width. [[144 , 12 , 12]] BB code, p = 0 .1%, branches in parallel (Methods). a Mean depth. b Time per iteration. c Mean latency per round, the product of a and 
+
+b. A wider ensemble stops after fewer iterations, while an iteration takes only slightly longer, as it waits for the slowest of the B branches, at most 15% longer than one of BP alone (grey line); hence the latency falls as B grows. Beyond B = 60 (dotted line) the branches are timed in groups of 50 (dashed, open markers); at B = 50 and 60, also timed in two groups of 25 and 30 branches, the two agree within 2%. With all its branches on one core (squares in c), the latency of WideBP instead grows with B, from 0 .96 ms per round at B = 10 to 14 ms at B = 300: WideBP relies on running its branches in parallel. 5 × 10 5 shots of each memory basis were timed at B = 10, 20, 50, 75, 150 and 300 with the branches in parallel, and 2 × 10 4 at every other point. 
+
+18 10 0 10 1 10 2 10 3 10 4 10 5
+
+Normalized depth per shot, mean to worst case 
+
+2 × 10 8
+
+3 × 10 8
+
+4 × 10 8
+
+6 × 10 8
+
+10 7
+
+2 × 10 7
+
+3 × 10 7
+
+4 × 10 7
+
+> LER per round
+> 10 20 50 75 150 300 832 64 601 301
+
+a WideBP ( B) Beam Search ( w) Relay-BP ( R)
+
+10 0 10 1 10 2 10 3 10 4 10 5
+
+Normalized depth d
+
+10 7
+
+10 6
+
+10 5
+
+10 4
+
+10 3
+
+10 2
+
+10 1
+
+10 0
+
+> Fraction of shots with depth >  d
+
+b
+
+> BP WideBP-30 WideBP-75 WideBP-300 Beam-64 Relay-601
+
+Supplementary Fig. 3 Normalized depth. [[144 , 12 , 12]] BB code, p = 0 .1%, X- and Z-memory experiments pooled, normalized depth as in Methods. a LER per round against the normalized depth per shot, each configuration from its mean (open marker) to its worst case (bar); WideBP with B = 10 to 300, Relay-601, Relay-301 and Beam Search with beam widths 8, 32 and 64. b Fraction of shots whose normalized depth exceeds d. WideBP-300 is more accurate than Relay-601 and Beam-64 with a 22-fold and 5 .4-fold smaller mean and a 342-fold and 5 .6-fold smaller worst case. The depth of WideBP ends at its cap T = 150, whereas the distributions of Beam-64 and Relay-601 extend to their caps of 640 and 36 ,080 iterations. 1 10 100 1000 10000 
+
+Iteration budget D per shot 
+
+10 4
+
+10 3
+
+10 2
+
+10 1
+
+> LER per round
+> WideBP-300 Beam-64 Relay-601 BP-SF AutDEC BP
+
+Supplementary Fig. 4 LER under an iteration budget. [[144 , 12 , 12]] BB code, p = 0 .3%, X and Z combined, each decoder in the configuration of Table 2 of the main text. LER per round when a shot that needs more than D iterations on its critical path counts as a failure. WideBP-300 reaches its final LER within its cap T = 150; at this budget Beam-64 and Relay-601 are still at 2 .1 × 10 −3 and 3 .1 × 10 −2 and reach their final LER only at 640 and 36 ,080 iterations. BP-OSD is not shown, as its second stage is not counted in iterations. 
+
+19 10 6 10 7 10 8 10 9 10 10 
+
+Operations per shot, mean to worst case 
+
+2 × 10 8
+
+3 × 10 8
+
+4 × 10 8
+
+6 × 10 8
+
+10 7
+
+2 × 10 7
+
+3 × 10 7
+
+4 × 10 7
+
+> LER per round
+> 10 20 50 75 150 300 832 64 601 301
+
+WideBP ( B)Beam Search ( w)Relay-BP ( R)Supplementary Fig. 5 Operation count. [[144 , 12 , 12]] BB code, p = 0 .1%, as in Table 2 of the main text. LER per round against the operations per shot, each configuration from its mean (open marker) to its worst case (bar); WideBP with 
+
+B = 10 to 300, Relay-601, Relay-301 and Beam Search with beam widths 8, 32 and 64. WideBP needs more operations on average, WideBP-300 14-fold and 55-fold more than Relay-601 and Beam-64, but fewer in the worst case: 7 .8 × 10 9 against 8.8 × 10 9 and 1 .3 × 10 10 .0.2 0.5 1 2 5 10 20 
+
+Latency per round t ( s) 
+
+110 2
+
+10 4
+
+10 6 
+
+> Fraction of shots slower than  t worst case (T= 150) 99.99% WideBP-10 WideBP-30 WideBP-75 WideBP-300
+
+Supplementary Fig. 6 Latency distribution on the ASIC decoder. Fraction of the shots whose latency per round exceeds t for WideBP-10, 30, 75 and 300 on the 28-nm ASIC decoder, [[144 , 12 , 12]] BB code, p = 0 .1%, 3 .7 × 10 8 simulated shots in each memory basis, the two bases pooled. The iteration cap T = 150 bounds every shot at 23 .6 μs per round (vertical line). 99 .99% of the shots of WideBP-300 take at most 0 .58 μs per round. 
+
+20 5 10 20 30 
+
+Depth per shot (BP iterations)                 
+
+> 3 × 10 5
+> 3.5 × 10 5
+> 4 × 10 5
+> 4.5 × 10 5
+> 5 × 10 5
+> LER per round
+> q= 1
+> q= 2
+> q= 3
+> q= 5
+> q= 7
+> q= 10
+> a
+> 1235710
+
+Quorum q     
+
+> 3 × 10 5
+> 3.5 × 10 5
+> 4 × 10 5
+> 4.5 × 10 5
+> 5 × 10 5
+> LER per round
+> b
+> class vote (WideBP) least cost
+
+Supplementary Fig. 7 Quorum and selection rule. WideBP-150 on the [[144 , 12 , 12]] BB code, Z-memory experiment, 
+
+p = 0 .3%. a LER per round against the depth per shot for quorum q = 1 to 10, each from its mean (open marker) to its 99th percentile (filled marker), the same 10 6 shots for every q. A larger quorum requires more converged branches, which lowers the LER and lengthens the depth. b LER per round against q when the estimate is picked from the same candidates by the class vote proposed here (Eq. (1)) or, instead, by least cost; 2 × 10 6 shots. The class vote gives the lower LER for every q ≥ 2, 3 .3 × 10 −5 against 4 .3 × 10 −5 at q = 5. 10 20 30 75 150 300 
+
+Width B
+
+10 20 30 50 75 100 150 200 300 600 
+
+> Iteration cap  T
+
+a
+
+10 20 30 75 150 300 
+
+Width B
+
+10 20 30 50 75 100 150 200 300 600 
+
+> Iteration cap  T
+
+b   
+
+> 10 4
+> 10 3
+> 10 2
+> LER per round
+> 10 15 20 25
+> Mean depth per shot
+
+Supplementary Fig. 8 Width and iteration cap. WideBP with quorum q = 5 on the [[144 , 12 , 12]] BB code, Z-memory experiment, p = 0 .3%, the same 10 6 shots in every cell. a LER per round and b mean depth per shot over the width B and the iteration cap T . The LER levels off near T = 150: from T = 150 to 600, that of WideBP-300 changes by 2%, while a narrow ensemble still gains slowly at a growing depth. At every T , the LER continues to fall as B grows to 300. 
+
+21 Supplementary Tables 
+
+Supplementary Table 1 Benchmark codes and WideBP settings. Code family (BB, bivariate bicycle; HP, hyper-graph product; PP, pair partition), source of the circuits (the Relay-BP and Beam Search repositories, the authors of the code), rounds Nr, size of the detector error model and number of degenerate triples ( Z-memory experiment; X-memory for [[472 , 122 , 16]]), physical error rates, and the memory strength γ and iteration cap T of WideBP. 
+
+Code Type Circuits Nr Nd × Nf Triples p (%) γ T
+
+[[144 , 12 , 12]] BB Relay 44 12 936 × 8,784 8,640 0.1–0.5 0.2 150 [[288 , 12 , 18]] BB Relay 44 18 2,736 × 26 ,208 25,920 0.35 0.2 150, 600 [[450 , 32 , 8]] HP Beam 45 8 2,025 × 18 ,450 18,000 0.15 0.1 a 150, 600 [[472 , 122 , 16]] PP authors 16 20 3,717 × 50 ,032 49,560 0.15 0.2 150, 600 
+
+> a
+
+With each pruning set stopped at 1 ,845 faults. 
+
+Supplementary Table 2 Ablation of Algorithm 2. Each row changes one rule of Algorithm 2 and keeps the others; the rows and columns are defined in Supplementary Note 1. [[144 , 12 , 12]] BB code, Z-memory experiment, p = 0 .3%, T = 150, 
+
+q = 5, the same 10 6 shots for every row (whole triples: the first 2 × 10 5 of them). Eq. (5) has the largest effect: without it the branches prune largely the same faults and the LER of WideBP-150 nearly triples. Pruning the least probable member mainly shortens the depth. 
+
+pruning sets ( B = 150) LER (10 −5) mean depth pruned triples no subst. ¯f shared overlap construction (%) ≥ 2 (%) (%) (%) (%) / min B = 30 B = 150 B = 30 B = 150 Algorithm 2 31.9 0 0 25.3 36.5 1.16 6.94 3.43 12.6 8.5 without Eq. (5) 31.9 11.6 0.1 15.9 63.3 2.01 16.0 9.91 9.4 6.8 member at random 28.7 0 0 27.0 29.0 1.03 6.53 3.35 14.9 9.5 most probable member 26.5 0 0 29.5 44.1 1.70 9.06 5.32 19.3 12.2 triples in random order 31.9 0 0 18.1 43.8 1.39 7.73 3.81 10.7 7.1 uniformly random sets 31.9 24.0 21.8 31.9 31.9 1.01 28.6 5.75 39.0 16.5 whole triples 31.9 28.7 37.8 37.4 33.9 1.08 209 25.0 92.8 35.2 BP (no pruning, B = 1) 0 — — 0 — — 178 15.5 
+
+Supplementary Table 3 Pruning sets. The first 20 faults, numbered 1 , . . . , N f in index order, of the pruning set Ub of the first 8 branches built by Algorithm 2, and the size of each set; [[144 , 12 , 12]] BB code, Z-memory experiment, Nf = 8 ,784 faults. 
+
+b |U b| faults of Ub
+
+1 3,157 2, 3, 6, 8, 9, 10, 15, 16, 18, 21, 23, 25, 26, 34, 36, 38, 44, 46, 48, 50, . . . 2 2,881 2, 4, 5, 16, 18, 20, 22, 24, 29, 30, 32, 39, 44, 45, 49, 51, 56, 58, 59, 61, . . . 3 2,963 2, 4, 12, 18, 20, 22, 23, 30, 32, 34, 36, 37, 40, 45, 48, 50, 53, 54, 60, 62, . . . 4 3,012 2, 4, 5, 8, 11, 12, 18, 20, 22, 23, 26, 31, 35, 37, 39, 40, 42, 46, 52, 58, . . . 5 2,910 1, 3, 6, 9, 14, 16, 17, 23, 26, 28, 31, 34, 42, 44, 46, 47, 48, 51, 54, 59, . . . 6 2,967 2, 4, 6, 7, 11, 12, 18, 20, 22, 24, 29, 30, 33, 35, 38, 44, 46, 47, 58, 60, . . . 7 2,967 1, 4, 6, 7, 10, 14, 16, 18, 25, 30, 32, 34, 36, 38, 43, 44, 46, 47, 49, 51, . . . 8 2,870 2, 7, 9, 10, 15, 16, 18, 20, 22, 24, 30, 34, 36, 37, 38, 44, 46, 49, 52, 58, . . . 
+
+# Supplementary Notes 
+
+## Supplementary Note 1: Ablation of Algorithm 2 
+
+Supplementary Table 2 changes one rule of Algorithm 2 at a time and keeps the others. Algorithm 2 combines three rules: at most one pruned member per triple (Eq. (5)), the least probable member of a triple is the one pruned, and the triples are visited by their pruning count, so that a branch avoids the faults that earlier branches pruned. The rows differ from it as follows; where a rule no longer fixes the size of a set, the set takes the size of the corresponding set of Algorithm 2. 22 construction Eq. (5) member pruned order of the triples Algorithm 2 ✓ least probable pruning count without Eq. (5) — least probable pruning count member at random ✓ at random pruning count most probable member ✓ most probable pruning count triples in random order ✓ least probable random uniformly random sets — — — (faults drawn uniformly) whole triples — all three pruning count BP no pruning 
+
+The columns of Supplementary Table 2 are: 1. pruned: the mean fraction of the Nf = 8 ,784 faults that a set prunes; 2. triples ≥ 2: the mean fraction of the triples with two or more pruned members, which Eq. (5) keeps at zero; 3. no subst.: the mean fraction of the pruned faults of a set without a substitute, that is, with no triple whose other two members are kept; 4. ¯f = ∑ 
+
+> j
+
+pj nj /(B ∑ 
+
+> j
+
+pj ): the prior-weighted fraction of the faults that a branch prunes, nj the number of sets that prune fault j;5. shared: the mean fraction of the pruned faults of a branch that another branch also prunes; 6. overlap/min: ∑ 
+
+> b<b ′
+
+|U b ∩ U b′ | over its smallest value for sets of these sizes (Proposition 4 of the main text), 1 when every fault is pruned equally often; 7. LER and mean depth: those of WideBP-30 and WideBP-150 on the same 10 6 shots (whole triples: the first 2 × 10 5), each row compared with Algorithm 2 shot by shot (exact McNemar test). The first six describe the B = 150 sets. Eq. (5) has the largest effect. Without it, about a tenth of the triples lose two or more members and the sets gather on the same rare faults: a branch shares nearly twice as many of its pruned faults with another, and the LER of WideBP-150 nearly triples. Pruning the most probable member instead raises the LER by half and lengthens the mean depth by 44%. A member chosen at random leaves the LER unchanged within the statistics but lengthens the depth, so pruning the least probable member mainly speeds up the convergence of the branches. Visiting the triples in random order makes the sets overlap more and raises the LER by about a tenth. Uniformly random sets break Eq. (5) in a quarter of the triples and leave a fifth of their pruned faults without a substitute; their LER is two-thirds higher with 150 branches and 4-fold higher with 30. Sets that prune every visited triple whole break Eq. (5) in every triple they touch and leave 38% of their pruned faults without a substitute; their LER is 7-fold higher with 150 branches and 30-fold higher with 30, above that of BP. Every change in LER other than that of the random member is significant (McNemar p-value below 0 .02). 23

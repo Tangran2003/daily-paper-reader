@@ -1,8 +1,233 @@
 {
   "date": "20261215",
   "date_label": "",
-  "generated_at": "2026-12-15 11:48:56 UTC",
+  "generated_at": "2026-12-15 11:55:50 UTC",
   "recommend_exists": true,
-  "run_count": 1,
-  "papers": []
+  "run_count": 2,
+  "papers": [
+    {
+      "paper_id": "2612.10436v2",
+      "route": "202612/15/2612.10436v2-wider-not-deeper-low-latency-decoding-of-quantum-ldpc-codes-by-pruning-degenerate-faults",
+      "title": "Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 10.0,
+      "evidence": "双变量自行车qLDPC码的低延迟BP集成解码",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.13664v1",
+      "route": "202612/15/2612.13664v1-a-decoder-exploiting-lift-structure-in-binary-quantum-ldpc-codes",
+      "title": "A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "利用二元量子LDPC码提升结构的非二元置信传播解码器",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.14056v1",
+      "route": "202612/15/2612.14056v1-quantum-tanner-codes-from-cube-complexes-and-quaternionic-lattices",
+      "title": "Quantum Tanner Codes from Cube Complexes and Quaternionic Lattices",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "构造具有指定速率、正相对距离与线性时间综合征解码的 qLDPC 量子 Tanner 码族",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.14103v1",
+      "route": "202612/15/2612.14103v1-logical-compiler-for-pauli-based-computation-with-qldpc-codes",
+      "title": "Logical Compiler for Pauli-based Computation with QLDPC Codes",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "logical-operations"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "基于广义码手术与联合Pauli乘积测量的QLDPC逻辑编译器",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.17800v1",
+      "route": "202612/15/2612.17800v1-pandemonium-parallel-perturbed-detector-error-models-for-fast-and-accurate-decoding-in-quantum-error-correction",
+      "title": "PanDEMonium: Parallel Perturbed Detector Error Models for Fast and Accurate Decoding in Quantum Error Correction",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "并行扰动DEM的置信传播译码，并在双变量自行车码等上评估",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.16049v1",
+      "route": "202612/15/2612.16049v1-practical-streaming-decoding-of-surface-codes-on-a-single-cpu",
+      "title": "Practical Streaming Decoding of Surface Codes on a Single CPU",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "单CPU上电路级噪声下表面码流式解码延迟",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.17631v1",
+      "route": "202612/15/2612.17631v1-hardware-efficient-recurrent-neural-decoders-for-surface-codes-toward-real-time-fpga-deployment",
+      "title": "Hardware-Efficient Recurrent Neural Decoders for Surface Codes: Toward Real-Time FPGA Deployment",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 8.0,
+      "evidence": "面向硬件部署的实时电路级噪声表面码解码",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.13536v1",
+      "route": "202612/15/2612.13536v1-a-streaming-architecture-for-quantum-error-syndrome-compression-at-4-kelvin",
+      "title": "A Streaming Architecture for Quantum Error Syndrome Compression at 4 Kelvin",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "4K低温综合征压缩流式架构，面向实时解码带宽与延迟",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.16341v1",
+      "route": "202612/15/2612.16341v1-structure-theorem-and-angle-bound-for-transversal-gates-of-quantum-codes",
+      "title": "Structure theorem and angle bound for transversal gates of quantum codes",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "logical-operations"
+        }
+      ],
+      "score": 7.0,
+      "evidence": "量子码横截门的结构定理与旋转角下界",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.11630v1",
+      "route": "202612/15/2612.11630v1-certified-training-removes-low-weight-failures-of-neural-quantum-error-correction-decoders",
+      "title": "Certified Training Removes Low-Weight Failures of Neural Quantum Error Correction Decoders",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "电路级噪声下对神经QEC解码器低权重故障的精确枚举",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.12161v1",
+      "route": "202612/15/2612.12161v1-hint-reducing-memory-overheads-in-a-disaggregated-quantum-memory-hierarchy",
+      "title": "HINT: Reducing Memory Overheads in a Disaggregated Quantum Memory Hierarchy",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "将QLDPC码用作容错量子存储子系统以构建存储层次",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.16538v1",
+      "route": "202612/15/2612.16538v1-banana-codes-high-rate-planar-quantum-error-correction",
+      "title": "Banana codes: High-Rate Planar Quantum Error Correction",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "提出高速率平面量子码族，分析码率、距离与局域译码",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.17064v1",
+      "route": "202612/15/2612.17064v1-robust-thermal-topological-order-in-sound-quantum-codes",
+      "title": "Robust thermal topological order in sound quantum codes",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "同调乘积量子码在热噪声下的稳健量子存储，无需新解码器",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    },
+    {
+      "paper_id": "2612.19382v1",
+      "route": "202612/15/2612.19382v1-complete-characterization-of-translation-invariant-css-codes-by-their-fusion-theories",
+      "title": "Complete characterization of translation-invariant CSS codes by their fusion theories",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "用融合理论完整刻画平移不变CSS码",
+      "first_seen_at": "2026-12-15 11:55:50 UTC",
+      "updated_at": "2026-12-15 11:55:50 UTC"
+    }
+  ]
 }

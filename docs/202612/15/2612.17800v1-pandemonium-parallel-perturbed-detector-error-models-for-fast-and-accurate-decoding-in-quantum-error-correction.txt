@@ -1,0 +1,558 @@
+Title: PanDEMonium: Parallel Perturbed Detector Error Models for Fast and Accurate Decoding in Quantum Error Correction
+
+URL Source: https://arxiv.org/pdf/2612.17800v1
+
+Published Time: Mon, 14 Dec 2026 01:39:09 GMT
+
+Number of Pages: 27
+
+Markdown Content:
+# PanDEMonium : Parallel Perturbed Detector Error Models for Fast and Accurate Decoding in Quantum Error Correction 
+
+## Nicholas S. DiBrita Rice University Houston, TX, USA Ben Lindenbaum Rice University Houston, TX, USA Jason Ludmir Rice University Houston, TX, USA David A. Rom´ an-Garc´ ıa Rice University Houston, TX, USA Jack Lange Oak Ridge National Laboratory Oak Ridge, TN, USA Tirthak Patel Rice University Houston, TX, USA 
+
+Abstract 
+
+Quantum error correction needs a classical decoder that keeps pace with the hardware, so that errors do not accumulate while qubits wait for corrections. Belief propagation (BP) decoders are fast, but on many codes they converge slowly or get trapped in cycles, and their accurate variants, Relay-BP and BP+OSD, fix this with serial work that lengthens decoding. This work presents PanDEMonium , which makes any BP-family decoder embarrassingly parallel: it runs K unmodified copies of the decoder, each initialized with its own seeded perturbation of the detector error model (DEM) priors, and returns the first correction that satisfies the syndrome. Across bivariate-bicycle, surface, and color codes, PanDEMonium reduces BP’s mean iterations by 65% and its logical error rate from 7% to 3% per round, and it reduces the iterations of Relay-BP and BP+OSD by 47–65% and 64% at an equal or lower logical error rate (LER). It also speeds up GARI, which already races decoders in parallel, by 16% at a similar LER. These gains hold under iteration limits, at reduced precision, and on syndromes measured on IQM and Quantinuum quantum computers. PanDEMonium ’s code and data are available at https://github.com/positivetechnologylab/PanDEMonium .
+
+# 1 Introduction 
+
+Quantum computers will only run useful programs once quantum error correction (QEC) sup-presses their physical error rates by many orders of magnitude [16, 21]. QEC encodes logical qubits redundantly, measures parity checks every round, and relies on a classical “decoder” to infer the errors from these measurements. The decoder is a real-time system: the hardware produces a new round of syndrome data at a fixed rate, and if the decoder falls behind, a backlog accumu-lates that slows the entire computation [44, 26]. Consequently, a decoder must be provisioned for its slowest decodes rather than its average one, which makes QEC decoding a tail-latency problem [2]. This problem is becoming more pressing as the field moves from the surface code to quantum low-density parity-check (LDPC) codes, such as bivariate-bicycle (BB) codes, which protect the same logical qubits with about 10 × fewer physical qubits [5] but cannot be decoded by the fast matching decoders built for the surface code. Belief propagation (BP) has been proposed as a candidate decoder for these codes. It runs on any code, performs a fixed amount of work per iteration, and can update every node of the code’s 1arXiv:2612.17800v1 [quant-ph] 11 Dec 2026 graph independently on parallelized hardware. As such, its latency is determined by its number of iterations. Unfortunately, BP struggles with quantum codes: degeneracy and short cycles in the code’s graph trap it in oscillations, so under realistic circuit-level noise, it converges slowly on many syndromes and never converges on others [39, 41]. More advanced variants of BP fix this by adding serial work. BP+OSD falls back to Gaussian elimination whenever a shot fails to converge, which is cubic time [37], and Relay-BP, a leading decoder for BB codes, chains hundreds of memory-augmented BP runs one after another [34]. While both improve upon the convergence properties of standard BP, adding additional serial work can negatively impact latency. We observe that BP’s trajectory is highly sensitive to its initialization, namely, the prior error probabilities of the detector error model (DEM) used to initialize the decoder. Two copies of BP whose priors differ only slightly often converge at very different times on the same syndrome, and one may converge where the other never does. This sensitivity is usually treated as a weakness, requiring precise calibration to overcome. We instead treat it as a source of parallelism: if several copies of a decoder start from slightly different priors and run side by side, the first one to find a valid correction can answer for all of them. The idea of perturbing an iterative BP decoder has been explored in prior literature [39]. Earlier work retries a failed decode sequentially with perturbed priors [39, 46]; concurrent work either modifies a sparse, adaptively chosen subset of BP priors within one sequential decode [49] or chains BP attempts whose priors are blended with the previous attempt’s posteriors [7]. In this work, we deploy perturbed-prior decoders in parallel to reduce decoding latency for BP-family decoders, particularly for hard syndromes that dominate the latency tail, without modifying the decoders’ inner workings or sacrificing accuracy. Parallelized ensemble decoding has already been shown to be a promising avenue for improving decoder performance. In a parallel ensemble, multiple decoders are deployed to decode an error syndrome, and an answer is chosen based on the results of one or more ensemble members. For the surface code, ensemble techniques for matching decoders built on perturbed priors have been developed: Harmony pools the outputs of correlated-matching members whose error probabilities are perturbed [43], and Libra merges such members by matching synthesis [28]. However, these methods are not directly applicable to certain codes, such as BB and related variants. Parallel races with first-valid selection also exist: GARI races min-sum decoders with randomized update schedules on a rewired graph [32], BP-SF launches BP trials on flipped syndromes in parallel after a failed BP attempt [45], and NAED races Tanner-forest decoders whose column scores carry random noise [3]. Concurrent work has explored racing OSD beam searches over randomly jittered column orderings [27]. Each of these introduces variability into part of the decoding pipeline, and then executes the resulting variants side by side, combining their outputs by pooling, synthesis, lowest-cost selection, or first-valid selection. In this work, we explore whether perturbed priors alone, applied to an unmodified BP-family decoder, form a general way to parallelize it and decrease latency. Our methodology leaves the decoder itself untouched, allowing it to compose with memory, post-processing, graph rewiring, and other BP enhancements. Our study investigates this ensembling for several base decoders, code families, numerical precisions, and two quantum hardware platforms. 
+
+To this end, we present PanDEMonium , a decoder-agnostic technique that makes any BP-family decoder embarrassingly parallel. PanDEMonium gives each of K unmodified copies (“mem-bers”) of a base decoder its own perturbation of the DEM priors, broadcasts every syndrome to all members, and returns the first correction that satisfies the syndrome. The members share no state until selection, so they map directly onto parallel processing units. We evaluate Pan-DEMonium with four base decoders (BP, Relay-BP, GARI [32], and BP+OSD) on nine BB, surface, and color codes under simulated circuit-level noise, and on syndromes we measured on IQM and Quantinuum quantum computers. 2Our results reveal the following insights: 
+
+1. PanDEMonium turns plain BP into a decoder that is both faster and more accurate. Across all nine codes, BP+ PanDEMonium lowers the average logical error rate (LER) of BP from 7% to 3% per round, by up to 26 × on BB codes, and reduces its mean iterations by 65%; on [[72 , 12 , 6]], it matches BP+OSD without any post-processing (RQ1, RQ4). 2. PanDEMonium composes with state-of-the-art decoders: on [[72 , 12 , 6]], it reduces the mean iterations of Relay-BP by 47–65% on average and those of just the BP stage of BP+OSD by 64%, at an equal or lower LER (RQ2, RQ3). 3. PanDEMonium improves even GARI, a decoder that already races members with random-ized schedules in parallel: with the same eight members, GARI+ PanDEMonium needs 16% fewer iterations at a similar LER, so perturbed priors complement, rather than replace, the diversity that a parallel decoder already has (RQ4). 4. Under a fixed iteration limit, BP+ PanDEMonium is more accurate than BP at every limit, and it surpasses BP’s 1,000-iteration accuracy within 10 iterations on the surface codes and within 100 iterations on the color codes, which allows a real-time decoder to be provisioned for a much tighter per-round budget at the same accuracy (RQ5). 5. The gains of PanDEMonium hold down to 5-bit integer arithmetic when the range of the LLRs is fixed, indicating further space and time savings, whereas with a fixed resolution, the range of a 5-bit format saturates and BP itself fails (RQ6). 6. The perturbation size must scale with the physical error rate, because circuit-level priors do; within its best range, the simplest zero-mean uniform perturbation performs as well as a Gaussian one and one-sided ones, so only one constant needs tuning (RQ7). 7. PanDEMonium improves decoding of syndromes that we collected from real quantum com-puters: it lowers the LER of BP by 22–26% on IQM (superconducting-qubit hardware) surface-code syndromes and by 6 .5× on Quantinuum (trapped-ion hardware) color-code syn-dromes, and it makes Relay-BP 1 .5–1 .9× faster at the same accuracy, whereas on the color code it trades some accuracy of BP+OSD for speed (RQ8, RQ9). 8. Four members capture 81–90% of the LER reduction of eight members, so a small ensemble suffices for achieving performance gains on small codes, whereas the large BB codes keep improving up to eight members, the largest ensemble that we evaluate (RQ10). 
+
+# 2 Brief and Relevant Background 
+
+## 2.1 Quantum Error Correction and the Real-Time Decoding Problem 
+
+Qubits are fragile: today’s best processors reach physical error rates of about 10 −3 per two-qubit operation [21, 5], whereas large applications need logical error rates of 10 −10 or lower [16]. Quantum error correction (QEC) closes this gap by encoding a few logical qubits redundantly into many phys-ical qubits, much as ECC protects DRAM [35, 44]. Because a quantum state cannot be read without being destroyed, the system never observes its data qubits directly; instead, it repeatedly measures parity checks over small groups of them. These parity measurements are repeated over many rounds to allow for continuous, corrected operation of the quantum device [22, 13]. The check outcomes form the “syndrome”, and a classical “decoder” must infer from it a correction that undoes the error. 3Quantum Processor Decoder R1 R2 R3 R4 R5 R6 R7 R8 R9 
+
+Hard Syndrome 
+
+Queued 0 2 4 6 8 10 Time (Rounds) Figure 1: A single slow decode delays every later syndrome round, so a real-time decoder must be provisioned for its latency tail in addition to its mean, which makes decoding a tail-latency problem. The decoding process runs under a hard real-time constraint. The hardware produces a new round of syndrome data at a fixed rate and cannot pause while the decoder catches up, because idle qubits keep accumulating errors [2]. If the decoder falls behind, a backlog accumulates, and since logical operations must wait for decoding results, the backlog slows the computation exponen-tially [44, 26]. As Fig. 1 shows, even when the typical decode finishes well within one round, one hard syndrome queues every later round behind it. Consequently, the decoder must be provisioned for the high percentiles of its latency distribution, which casts QEC decoding as a tail-latency problem [11]. 
+
+## 2.2 Surface, Color, and Bivariate-Bicycle Codes 
+
+We write [[ nq, k, d ]] for a code that encodes k logical qubits into nq data qubits with distance d, the minimum number of faults that cause an undetected logical error. We study three code families. The rotated surface code encodes one logical qubit into d2 data qubits with weight-four checks on a planar grid [16], and the triangular color code encodes one logical qubit into (3 d2 + 1) /4data qubits with weight-four and weight-six checks [4]; both already run on superconducting and trapped-ion hardware [21, 42]. Bivariate-bicycle (BB) codes are quantum LDPC codes built from two polynomials in commuting cyclic shifts, with checks of weight six [5, 6]. They encode many logical qubits per block: the [[144 , 12 , 12]] code protects 12 logical qubits with 288 physical qubits, about 10 × fewer than surface codes need for the same protection [5]. However, their long-range checks create many short cycles in the code’s graph and rule out the matching decoders used for the surface code [24]. BP-family decoders, in contrast, apply unchanged to all three families. 
+
+## 2.3 Circuit-Level Noise and Detector Error Models 
+
+Under “circuit-level noise”, every gate, idle step, reset, and measurement of the syndrome-extraction circuit fails with a probability set by the physical error rate p, and a fault can flip several checks across several rounds [13, 16]. Stim compiles this behavior into a detector error model (DEM) [19, 14]. A “detector” is a parity of measurement outcomes that is deterministic without faults, and an “observable” reveals the state of a logical qubit. The DEM lists n independent error “mechanisms”; mechanism v fires with prior probability πv and flips a fixed set of detectors and observables. We collect the DEM into a check matrix H ∈ Fr×n 
+
+> 2
+
+over r detectors, an observable matrix 
+
+O ∈ Fk×n 
+
+> 2
+
+, and a prior vector π ∈ (0 , 1) n. An error e ∈ Fn 
+
+> 2
+
+produces the syndrome s = He and the observable flips ℓ = Oe (Fig. 2a). The decoder receives s, H, and π and returns a correction ˆe, and it succeeds when H ˆe = s and Oˆe = ℓ. Note that many distinct corrections have the same logical effect, a property called “degeneracy” [39]. Real DEMs are large (e.g., 16,164 mechanisms for the [[72 , 12 , 6]] BB code), and their priors are far from uniform: each component of a two-qubit depolarizing channel has prior p/ 15, whereas a measurement flip has prior close to p. This heterogeneity governs how PanDEMonium sizes its perturbations (Sec. 4.3). 4v1 v2 v3 v4 v5v3
+
+c1 c2 c3
+
+H =
+
+
+
+1 1 0 1 10 1 1 0 10 0 1 1 1
+
+
+
+s = He = (0, 1, 1)(a) A toy DEM as a Tanner graph. Priors 
+
+λv
+
+Check Update Variable Update 
+
+H ˆe = s?Converged Yes No (b) The BP decoding loop. 
+
+Figure 2: BP decodes a DEM by passing messages on its Tanner graph until the correction repro-duces the syndrome, so its latency is the number of loop iterations. In (a), mechanism v3 (red) fires and flips detectors c2 and c3, and mechanism v5 flips three detectors, making the DEM a hypergraph. 
+
+## 2.4 Belief Propagation and BP+OSD Decoding 
+
+BP is an iterative message-passing algorithm on the DEM’s Tanner graph, with one variable node per mechanism and one check node per detector [17, 38, 30]. Each variable starts from its prior log-likelihood ratio (LLR) λv = log (︁ (1 − πv)/π v)︁ , and in every iteration checks and variables exchange messages (Fig. 2b). We use normalized min-sum BP [9] with all nodes updating simultaneously: 
+
+mc→v = ( −1) sc α∏︂  
+
+> v′∈N(c)\v
+
+sgn( mv′→c) min   
+
+> v′∈N(c)\v
+
+|mv′→c|, mv→c = λv +∑︂  
+
+> c′∈N(v)\c
+
+mc′→v, (1) where N (·) denotes graph neighbors and α ≤ 1 is a normalization factor. After each iteration, BP forms the posterior Λ v = λv +∑︁ c∈N (v) mc→v and the hard decision ˆ ev = [Λ v < 0], and it stops when H ˆe = s (“converged”) or at an iteration cap. Because each iteration performs the same work and all node updates within it are independent, BP’s latency is proportional to its iteration count; we therefore measure latency in BP iterations throughout this work, a metric that is independent of any particular implementation. Unfortunately, degeneracy makes BP split its belief among equally likely corrections and os-cillate, and short cycles form “trapping sets” in which it stalls [39, 40], so BP often fails under circuit-level noise [41]. The two most widely used remedies add serial work. BP with ordered-statistics decoding (BP+OSD) falls back, whenever BP fails, to Gaussian elimination over the mechanisms that BP considers most reliable, which costs O(n3) time [37, 15]. Relay-BP mod-ifies BP itself, as we describe next. 
+
+## 2.5 Relay-BP 
+
+Relay-BP [34] is the most accurate BP decoder for BB codes. It replaces each prior LLR at iteration 
+
+t with a memory term that blends the prior with the previous posterior, ˜λ(t) 
+
+> v
+
+= (1 − γv) λv + γv Λ(t−1)  
+
+> v
+
+, (2) where the memory strength γv damps oscillations when positive and breaks symmetric traps when negative [31]. Relay-BP first runs a “pre-leg” with a uniform strength γ0, and then up to R
+
+“relay legs”, each with fresh random strengths γv ∼ U [a, b ] and each starting from the pre-vious leg’s posteriors. Whenever one of the relay legs converges, that solution is saved, keep-ing at most S solutions. Afterward, potential solutions are each scored by the weight W (ˆ e) = ∑︁   
+
+> v:ˆ ev=1
+
+λv and Relay-BP returns the solution with the lowest weight, which is the most likely correction among those that it found. Relay-BP’s legs run one after another (Fig. 3). In our configuration (Table 2), an easy syndrome finds a valid correction within the 80-iteration pre-leg, whereas a hard one can consume up to 5Easy Syndrome Hard Syndrome Stop Pre-Leg Leg 1 Leg 2 Leg 3 Leg 4 · · · 
+
+Converged Capped First Valid 0 100 200 300 400 Iterations Figure 3: Relay-BP chains memory-BP legs with fresh restarts, so an easy syndrome finds a valid correction within the pre-leg, whereas a hard syndrome exhausts several capped legs first, resulting in long latencies. 80 + 300 × 60 = 18 ,080 iterations, a spread of more than 200 ×. In other words, Relay-BP is already an ensemble of BP decoders, but a sequential one, so its diversity lengthens rather than shortens the latency of the hard syndromes that set the tail. 
+
+## 2.6 GARI 
+
+Graph augmentation and rewiring for inference (GARI) [32] targets correlated errors arising from circuit-level noise in BB codes. A Y-type error flips both X and Z checks, which creates short cycles of length four in the DEM’s Tanner graph, and such cycles are a main cause of BP’s oscillations. GARI therefore transforms the DEM to eliminate the 4-cycles that involve Y-type errors while preserving the equivalence of the decoding problem, and it decodes the transformed graph with normalized min-sum BP under a hybrid serial-layered schedule, in which each iteration sweeps through the graph in a fixed order rather than updating all nodes at once. To shorten its latency, GARI runs an ensemble of decoders with randomized update schedules in parallel and stops as soon as one of them converges, and B´ ascones et al. realized this ensemble on an FPGA [1]. In other words, GARI is a parallel ensemble, but its members differ only in their schedules, and each of its serial iterations does different work than an iteration of plain BP, BP+OSD, and Relay-BP, so we compare GARI only with its own PanDEMonium version. 
+
+# 3 Motivation for PanDEMonium 
+
+BP’s Latency is Set by a Few Hard Syndromes. Because BP does a fixed amount of work per iteration, its decoding latency is its iteration count, and the provisioning of a real-time decoder is set by the high percentiles of that count (Sec. 2.1). Under circuit-level noise, these percentiles are dominated by a small fraction of hard syndromes. Most syndromes converge within a few iterations, whereas the hard ones trap BP in oscillations, run to the iteration cap, and then either fail outright or hand the problem to a slower fallback. Consequently, a decoder that is fast on average can still be slow at the percentiles that set provisioning, and the same hard syndromes that inflate the tail also cause most logical errors. Poor convergence can also result from the DEM used to run BP being mismatched from the error characteristics of the actual hardware, which can occur due to qubit drift and other noise effects [20]. Any technique that targets these syndromes, therefore, improves both latency and accuracy. 
+
+Existing Remedies Serialize the Extra Work. The accurate BP variants handle hard syn-dromes by spending more work on them, but they spend it in series. BP+OSD runs Gaussian elimination after BP fails, which costs O(n3) time on DEMs with 10 4 to 10 5 mechanisms [37]. Relay-BP restarts BP with new memory strengths, leg after leg, so a hard syndrome can con-sume more than 200 × the iterations of an easy one (Sec. 2.5). Sequential retries with perturbed priors follow the same pattern [39]. In every case, BP’s per-iteration parallelism is used within a single decoding attempt, but the attempts themselves wait on each other, so the extra work 6Quantum Processor Decoder 
+
+s ˆe
+
+PanDEMonium Decoder Core 
+
+Offline, Once 
+
+DEM Priors π
+
+Seeds 
+
+u(j)
+
+π (j) =
+
+π + δu (j)
+
+Syndrome s to All K Members 
+
+#1 
+
+BP 180 3
+
+#2 H
+
+BP 95 3
+
+#3 
+
+BP 300 7
+
+#K 
+
+BP 240 3
+
+· · · ( ˆe(j),Tj )
+
+First Valid Wins 
+
+arg min Tj
+
+over Valid j
+
+Correction 
+
+ˆe = ˆe(j∗)Figure 4: PanDEMonium races K unmodified copies of a BP-family decoder that differ only in their perturbed DEM priors, and it returns the first correction that satisfies the syndrome, thus reducing decoding latency. DEM Priors π
+
+# +δ ×
+
+Seeded Directions u(j)
+
+Perturbed Priors π (j)
+
+#1 #2 #K 
+
+Clip 
+
+[ε, 1−ε]
+
+(1) Fixed Across Shots 
+
+Shot 1 Shot 2 Shot 3 Same π (1)
+
+(2) Shared Across δ
+
+δ1
+
+δ2
+
+Same u(1)
+
+(3) Nested in K
+
+#1 #2 #3 #K 
+
+K ′=2 K ′=3
+
+Figure 5: Each member adds a seeded direction to the DEM priors once, offline, so its priors are fixed across shots, share one direction across perturbation sizes, and nest across ensemble sizes. directly increases the latency of the hardest syndromes. 
+
+Opportunity: Run the Attempts in Parallel. BP’s trajectory depends sensitively on its initial-ization: the priors set the initial messages and enter every variable update (Eq. 1), so a small change to the priors can steer BP around a trapping set that would otherwise hold it. Hence, copies of the same decoder that start from slightly different priors behave like different decoding attempts, and they can run side by side rather than one after another. The cost is up to K× more total work across 
+
+K parallel units, which is cheap relative to the serial work that Relay-BP and BP+OSD already spend. PanDEMonium turns this opportunity into a decoder-agnostic technique (Sec. 4), and our evaluation measures the latency and accuracy gains it achieves for each base decoder (Sec. 6). 
+
+# 4 PanDEMonium’s Design and Implementation 
+
+PanDEMonium turns any BP-family decoder into a parallel ensemble by changing only how each copy is initialized. Fig. 4 shows the full pipeline. The quantum processor streams syndromes to the classical decoder, and inside the decoder PanDEMonium runs K “members”, each an unmodified copy of the same base decoder (e.g., min-sum BP, Relay-BP, GARI, or BP+OSD). Offline, PanDEMonium gives member j its own perturbed prior vector π(j), which the member 7converts into the prior LLRs λ(j) 
+
+> v
+
+= log (︁ (1 − π(j) 
+
+> v
+
+)/π (j)
+
+> v
+
+)︁ that initialize BP (Sec. 2.4). Online, every member receives the same syndrome s and decodes it independently, and a selector returns the first correction ˆ e(j) that satisfies H ˆe(j) = s. Members share no state until selection, so they map directly onto K parallel processing units with no communication between them. We choose the priors as the source of diversity for three reasons. First, the priors are the only per-mechanism input to BP: they set the initial messages and enter every variable update (Eqs. 1 and 2), so a small change can steer BP onto a different trajectory around a trapping set. Second, perturbing the priors leaves the check matrix H untouched, so any correction that a member validates against its own DEM also satisfies the syndrome of the original DEM; a perturbed member can return a less likely correction, but never an inconsistent one. Third, the priors are an input rather than part of the algorithm, so PanDEMonium requires no change to the base decoder and composes with every BP variant, including those with memory, disorder, randomized schedules, or post-processing; with a post-processing base decoder such as BP+OSD, each member runs its post-processing on its own perturbed reliabilities whenever its BP stage fails. As a result, the base decoder alone determines each member’s accuracy and per-iteration cost, whereas PanDEMonium 
+
+determines how many members run and which one answers. In our evaluation of PanDEMonium , we focus on the “parallel latency”. This parallel latency 
+
+Tj∗ is the iteration count of the first returned member, which is the decoding latency when the K
+
+members run on K parallel units with a fixed cost per iteration. Iterations are equivalent when comparing base decoders to ensembled decoders; since each ensemble member runs the same base decoder, each iteration requires the same amount of time. Note that iterations are not equivalent across different base decoders because their update rules and schedules differ; for instance, an iteration of GARI is a serial sweep over the graph rather than a single parallel update. 
+
+## 4.1 Constructing the Perturbed Priors 
+
+PanDEMonium draws one “direction” u(j) ∈ [−1, 1] n per member, with each entry sampled in-dependently from U (−1, 1) by a seeded generator, and scales all directions by a single “pertur-bation size” δ. Member j then receives the priors 
+
+π(j) = clip (︁ π + δ u (j), ε, 1 − ε)︁ , ε = 10 −12 , (3) where the clip keeps every prior a valid probability (Fig. 5). We find that uniform directions work as well as the alternatives we tested, within the spread over seeds (RQ7). Because the directions depend only on the seed and the number of mechanisms n, PanDEMonium computes all K prior vectors once per DEM, before decoding begins, and it stores one prior vector per member, which is small compared with the check matrix that every member already holds. This construction gives PanDEMonium properties that simplify both deployment and anal-ysis. Namely, the priors are fixed across shots, so each member is itself fixed and does not change shot-to-shot: the same syndrome always yields the same correction and iteration count, making the ensemble reproducible and allowing a hardware decoder to load the priors once at the beginning of the experiment. 
+
+## 4.2 Selecting the Winning Member 
+
+Each member j returns a correction ˆ e(j) and its iteration count Tj . We call member j “valid” when its correction satisfies the syndrome, and we write the set of valid members as V = {j : H ˆe(j) = s}.
+
+PanDEMonium returns the correction ˆ e(j∗) of the fastest valid member (Fig. 6): 
+
+j∗ = arg min  
+
+> j∈V
+
+Tj , (4) 8#1 3          
+
+> #2 3
+> #3 7Cap
+> #K 3
+> First Valid (j∗=2) Return ˆ e(2)
+> Wait for All
+> (Most-Likely Rule) 0100 200 300 Iterations Until First Valid Unneeded Work
+
+Figure 6: Returning the first valid member ends decoding as soon as any member converges, whereas a most-likely rule must wait for the slowest member, including members that never converge. breaking ties in favor of the lowest member index so that the result is deterministic. If V
+
+is empty, every member has exhausted its iteration cap, PanDEMonium declares a decoding failure, and the parallel latency equals the cap. We test validity against the syndrome rather than against BP convergence, so a member whose base decoder completes a non-converged run with post-processing (e.g., BP+OSD) can still win. For base decoders without post-processing, such as plain BP and Relay-BP, validity and convergence coincide, so the first valid member is simply the first member to converge. This “first valid” rule targets latency rather than likelihood. An alternative “most-likely” rule would return the valid correction with the lowest weight W (ˆ e(j)) = ∑︁ v:ˆ e(j)  
+
+> v=1
+
+λv under the unperturbed priors, which undoes any bias that a perturbation introduces. However, the most-likely rule must wait for every member to finish, including members that never converge, so its latency equals the slowest-member latency max j Tj rather than Tj∗ (Fig. 6). We adopt the first-valid rule because tail latency sets the provisioning of a real-time decoder (Sec. 2.1). Because the first valid member may return a less likely correction than the slowest member would, the first-valid rule could, in principle, raise the LER; Sec. 6 quantifies this effect. Note that Tj counts all iterations that member j performs before it returns, because each member runs its base decoder unchanged; for Relay-BP, this includes the legs that it runs after its first converged leg. 
+
+## 4.3 Sizing the Perturbation 
+
+The perturbation size δ controls a trade-off. A larger δ makes members more different from one another, which spreads their convergence times and shortens the race, whereas a smaller δ keeps each member’s model closer to the true DEM, which protects the LER. Importantly, the right δ
+
+depends on the physical error rate, because every circuit-level prior scales with p (Sec. 2.3). Afixed δ that suits a high p is too large at a low p: wherever δ exceeds a prior, a negative direction entry drives that prior to the clip value ε, and BP then treats the mechanism as impossible, which effectively removes it from the member’s DEM. Conversely, a fixed δ that suits a low p is too small at a high p, where it leaves the members nearly identical. PanDEMonium generally scales the perturbation with the physical error rate, δ ≈ p, although it is possible to tune δ to increase the performance gain. RQ7 compares the distributions from which the directions are drawn, and explores tuning δ for the surface code. 9Table 1: The nine evaluated codes span three families and distances from 3 to 18; all circuits run d rounds of Z-basis memory, and two distance-3 codes also have syndrome data measured on hardware.                                                                         
+
+> Family Code Size ( d)Rounds Detectors Mechanisms Hardware Data BB [[72 ,12 ,6]] Small 6432 16,164 –[[144 ,12 ,12]] Medium 12 1,728 67,752 –[[288 ,12 ,18]] Large 18 5,184 206,352 –Surface [[9 ,1,3]] Small 324 219 IQM [[25 ,1,5]] Medium 5120 1,677 –[[49 ,1,7]] Large 7336 5,879 –Color [[7 ,1,3]] Small 318 358 Quantinuum [[19 ,1,5]] Medium 590 2,959 –[[37 ,1,7]] Large 7252 9,698 –
+
+## 4.4 Implementation 
+
+4.4.1 Decoder Backends 
+
+We implement PanDEMonium as a thin wrapper around a common decoder abstraction, so any backend that accepts a prior vector and a syndrome can serve as a member of it. Our primary back-end is the Rust implementation of Relay-BP ( relay bp ) in double precision. The same abstraction also wraps a Rust min-sum BP decoder, BP+OSD from the ldpc package [41], a normalized min-sum implementation of GARI on its rewired DEM, and a NumPy reference BP decoder. To validate the Rust backend, we wrote a Python reference implementation of Relay-BP and confirmed that the two agree shot-by-shot. The Rust backend also supports single- and half-precision, as well as scaled-integer arithmetic, which we use to study PanDEMonium at reduced numerical precision (RQ6). Our software implementation runs the K members of each shot one after another and records each member’s correction and its iteration count, Tj . We then compute the parallel latency 
+
+Tj∗ from Eq. 4 and the total work ∑︁ j Tj from these per-member records. This approach mod-els K parallel units with a fixed cost per iteration, without requiring parallel hardware, and it makes the iteration counts independent of the machine on which we collect them. Note that the wall-clock time of our implementation therefore measures total work rather than parallel la-tency, which is why we report iterations. 
+
+4.4.2 Benchmark Harness 
+
+We built a resumable benchmark harness on top of Stim and Sinter [19], in which Stim samples syndromes from each circuit and a custom sinter.Sampler decodes them with any configured decoder. The harness splits the shots for each pair of circuits and configurations into pieces that run as a Slurm job array and merge into a single set of statistics, so an interrupted job resumes from its last completed piece. The harness also accepts syndromes recorded on quantum hardware in place of Stim-sampled shots, decoding them with the same configurations (Sec. 5). 
+
+# 5 Experimental Methodology 
+
+Codes and Circuits. We evaluate nine codes from three families (Table 1). Circuits for these codes were obtained from [34] for various noise levels and distances d. Every circuit runs d rounds of Z-basis memory, and Stim derives its DEM. RQ1, RQ5, and RQ10 use all nine codes, RQ2–RQ4 and RQ6 use [[72 , 12 , 6]], the smallest BB code, and RQ7 uses the distance-3 surface code. 10 Table 2: Each base decoder uses one configuration for both its standalone and its PanDEMonium 
+
+runs, so that the two runs differ only in the priors of their members and never in the settings of the base decoder.                                   
+
+> Decoder Parameter Value BP Normalization α/ iteration cap 1.0 / 1,000 Relay-BP Normalization α1.0 Pre-leg memory strength γ0/ budget Tuned for each code / 80 Relay legs R/ budget per leg 300 / 60 Converged legs to stop 1 or 5 Relay-leg memory range [a,b] Tuned for each code GARI Normalization α/ iteration cap 0.9922 / 400 Members / schedule 8 / Randomized serial-layered BP+OSD Normalization α/ BP iteration cap 0.9 / 1000 OSD method / order Combination sweep / 7
+> PanDEMonium Members K8Perturbation / size δUniform additive / 0 .0001 −0.0022
+
+Noise Model. For simulated shots, we use uniform circuit-level depolarizing noise at physical error rate p: a depolarizing channel of strength p after every gate and on every data qubit before each round, and a bit flip with probability p after every reset and before every measurement. We sweep p from 0.002 to 0.004 for all decoders. 
+
+Hardware Syndrome Data. We decode syndromes measured on two quantum computers. The first dataset comes from a 20-qubit IQM superconducting processor running a distance-3 rotated surface-code memory of logical |0⟩ and |1⟩ at 2, 4, 6, and 8 rounds, in three sessions over two consecutive days; each run has 20,000 shots, for a total of 480,000 shots. For each session, we build the DEM from that session’s calibration snapshot: depolarizing errors derived from the randomized-benchmarking fidelity of every single-qubit gate and every two-qubit coupler, readout errors from every qubit’s assignment errors, and idling errors from every qubit’s T1 and T2. The second dataset comes from Quantinuum’s H2 trapped-ion system. Bare-ancilla syndrome extraction is not fault-tolerant for the distance-3 color code, so we measure each weight-four stabilizer with an ancilla and a flag qubit [8], all six stabilizers in every round, for three rounds of Z-basis memory on 13 qubits with 108 two-qubit gates and 36 detectors; we verified with Stim that this circuit has distance 3 with flags and 2 without. We ran 20,000 shots on the H2-1 system, and we build the DEM from H2’s published average error rates (1 .15 × 10 −3 per two-qubit gate, 2 .9 × 10 −5 per single-qubit gate, 1.47 × 10 −3 for state preparation and measurement, and 2 .5 × 10 −4 memory error per qubit per layer). On both platforms, we count a shot as a logical error when the decoded observable flip differs from the measured one. Because the true hardware error is unknown at the exact time a shot is executed, these shots test the decoded observable rather than the full correction. 
+
+Perturbations and Randomness. To focus on the analysis of the effects of perturbation size δ,we fix the directions u(j) across perturbation sizes, so two configurations that differ only in δ perturb every mechanism in the same direction but by a different amount. The effects of randomness in the sampling of u(j) are removed by averaging over multiple random seeds in the evaluation. Finally, the members are nested in K, so an ensemble of K′ < K members consists of the first K′ members of the larger ensemble; consequently, a sweep over K adds members rather than redrawing them. Note that when the base decoder has its own randomness, as Relay-BP does in its memory strengths, all members share the same seed for it, so that members differ only in their priors, and not in 11 memory strength or other parameters. By default, PanDEMonium runs with K = 8 members and uniform additive perturbations of size δ ≈ p (Sec. 4.3); however, in some instances, δ is tuned to improve convergence. RQ7 and RQ10 vary the perturbation and K.
+
+Decoders Evaluated. We pair each of four base decoders with its PanDEMonium version (Ta-ble 2): BP and BP+ PanDEMonium , Relay-BP and Relay-BP+ PanDEMonium , GARI and GARI+ PanDEMonium , and BP+OSD and BP+OSD+ PanDEMonium . The Relay-BP con-figuration is the reference configuration released with the [[144 , 12 , 12]] data [34], and we run it with both stopping rules. Within each pair, the PanDEMonium members use the base decoder’s configuration unchanged and share its random seeds, so that members differ only in their priors. GARI (we use the GARI-NMS variant) itself possesses an ensembling method, so we compare to both the ensemble and non-ensemble versions. For its own ensemble, we again use eight members. These members have randomized update schedules; the eight members of GARI+ PanDEMonium 
+
+use a shared random schedule and assign different perturbed priors to each member. All de-coders run in double precision, except in RQ6, which evaluates the effects of scaled-integer formats, which occur on specialized decoder hardware [33]. 
+
+Metrics. We report the logical error rate (LER) per round for simulated shots, which normalizes the failure rate per shot by the d rounds of each circuit, and the LER per shot for hardware shots, where the number of rounds is allowed to vary. In both cases, we count a shot as a failure if the correction violates the syndrome or incorrectly predicts a flip of a logical observable, that is, if 
+
+H ˆe̸ = s or Oˆe̸ = ℓ, (5) so that a decoder cannot hide non-convergence behind an arbitrary correction. We also count shots that fail to converge as failures, in keeping with a strict latency budget. The exception is BP+OSD, which necessarily converges due to its post-processing. We measure latency in iterations of the base decoder. For a PanDEMonium ensemble, the “parallel latency” is the iteration count Tj∗ of the first returned member (Eq. 4), and we report the mean parallel latency as “mean iterations”. We also report the distribution of parallel latencies across all shots in an experiment to assess PanDE-Monium ’s effectiveness in reducing the tails of these distributions. Since Gaussian elimination is not a BP iteration, we report the latency of BP+OSD as its BP iterations, with the understanding that shots reaching the iteration cap incur the additional runtime of OSD. 
+
+Collection Procedure and Software. For each pair of circuit and configuration, we collect shots until we observe 650–1000 logical errors. The exception is [[288, 12, 18]], which uses only 2000 shots due to prohibitive simulation time. Shots are paired so that decoders see the same syndromes for each combination of code and error rate. We report Wilson confidence intervals on every LER. We use Stim 1.16.0, Sinter 1.16.0, ldpc 2.4.1, relay-bp 0.2.2, NumPy 2.5, and SciPy 1.18, batching shots across up to 4 HPE Cray XD220 CPU nodes, each with 64 cores. 
+
+Reproduction and use of AI. Our open-source repository contains the decoder implementation, the simulated syndromes used for evaluation, and the data collected on both hardware platforms. We used Claude models (Fable 5.1 and Opus 5.5) and Grammarly AI to help write the analysis code and edit the text; the authors verified all results. 
+
+# 6 Evaluation, Results, and Analysis 
+
+We organize our evaluation around ten research questions. RQ1–RQ4 apply PanDEMonium to each base decoder in turn (BP, Relay-BP, GARI, and BP+OSD), RQ5 and RQ6 test it under 12 2 3 410 −2                
+
+> 10 0
+> 10 2
+> Logical Error Rate per Round (%)
+> Surface 234
+> Color 234
+> BB 23410 0
+> 10 1
+> 10 2
+> 10 3
+> Mean Iterations
+> Surface 234
+> Color 234
+> BB Physical Error Rate (×10 −3 )BP BP+PanDEMonium d = small medium large
+
+Figure 7: BP+ PanDEMonium lowers both the LER and the mean iterations of BP on all nine codes, by up to 26 × and 10 ×, with the largest gains on the BB codes and the larger surface codes at low physical error rates (small, medium, and large codes have distance 3, 5, and 7 for surface and color, and 6, 12, and 18 for BB). iteration limits and at reduced precision, RQ7 and RQ10 ablate the perturbation and the number of members, and RQ8 and RQ9 decode syndromes measured on IQM and Quantinuum hardware. In every figure, each base decoder is drawn in light, dashed, with hollow markers, and its Pan-DEMonium version follows, drawn in dark, solid, with filled markers. 
+
+## 6.1 RQ1: Does PanDEMonium Make BP Faster and More Accurate? 
+
+We first apply PanDEMonium to the simplest base decoder, plain min-sum BP, on all nine codes at physical error rates from 0.002 to 0.004 (Fig. 7). As expected, BP alone struggles under circuit-level noise: averaged over the 27 points, its LER is 7% per round, and on the larger color codes, its mean iteration count approaches the 1,000-iteration cap (e.g., 875 iterations on the distance-7 color code at p = 0 .003), which indicates that it never converges on most of their shots. BP+ PanDEMonium 
+
+rescues many of these shots, because a shot fails only when every member fails, and a perturbed member often escapes the trapping set that holds the others. As a result, BP+ PanDEMonium 
+
+lowers the average LER to 3% per round and reduces the mean iterations by 65% on average, with no point at which it is slower or less accurate than BP. The size of the gain depends heavily on the code. The BB codes and the distance-5 and distance-7 surface codes benefit the most, with LERs reduced by 2 .8–26 ×; for instance, on the [[144 , 12 , 12]] code at p = 0 .002, BP+ PanDEMonium reduces the LER from 0.9% to 0.03% per round. In contrast, the distance-3 surface and color codes gain only 1 .4–1 .8×, because BP already converges on most of their shots and leaves few hard syndromes for the members to rescue. The mean iterations drop by up to 10 × (from 20.6 to 2.0 iterations on the distance-3 surface code and from 223 to 24.3 on the distance-7 surface code, both at p = 0 .002). Interestingly, both gains shrink as p grows: on [[72 , 12 , 6]], the LER improves by 21 × at p = 0 .002 but by 4 .5× at 
+
+p = 0 .004. This is likely because a higher error rate produces more syndromes that are hard for every member at once, so the members increasingly fail together. 13 10 −3          
+
+> 10 −1
+> 10 1
+> Logical Error Rate per Round (%)
+> BP+OSD Relay-BP GARI 23410 0
+> 10 3
+> Mean Iterations
+> 234234
+> Physical Error Rate (×10 −3 )BP+OSD BP+OSD+PanDEMonium Relay-BP Relay-BP+PanDEMonium GARI GARI (8 schedules) GARI+PanDEMonium
+
+Figure 8: On [[72 , 12 , 6]], PanDEMonium reduces the mean iterations of Relay-BP by 1 .8–2 .0×,of GARI’s own eight-member ensemble by 11–24%, and of the BP stage of BP+OSD by 64%, at an equal or similar LER, which shows that perturbed priors compose with post-processing, memory, and graph augmentation 
+
+Observation 1. PanDEMonium makes plain BP both faster and more accurate on every code, lowering its average LER from 7% to 3% per round and its mean iterations by 65%, with gains of up to 26 × on BB codes. As an implication, decoder designers can obtain a substantially better BP decoder for quantum LDPC codes by spending parallel rather than sequential work, without changing the decoder itself. 
+
+## 6.2 RQ2: Does PanDEMonium Compose with Post-Processing? 
+
+BP+OSD is accurate, but whenever its BP stage fails, it runs that stage to its iteration cap and then performs cubic-time elimination (Sec. 2.4). Because BP+OSD+ PanDEMonium returns as soon as any member’s BP stage converges, it avoids both on every shot that at least one member decodes by BP alone (Fig. 8). We find that PanDEMonium substantially reduced the num-ber of OSD calls; on [[72,12,6]] at p = 0 .003, the number of calls drops from 10.9% of shots to only 2.3%, indicating that BP+OSD+ PanDEMonium invokes elimination considerably less often. BP+OSD+ PanDEMonium also lowers the LER at every p, from 0.65% to 0.48% per round on av-erage. Remarkably, BP+ PanDEMonium without any post-processing matches or beats BP+OSD on this code (Fig. 7): its LER is 0.040% versus 0.037% per round at p = 0 .002, 0.31% versus 0.33% at p = 0 .003, and 1.4% versus 1.6% at p = 0 .004, with fewer iterations and no post-processing. 14 10 0 10 1 10 2 10 3    
+
+> 10 −4
+> 10 −2
+> 10 0
+> 10 2
+> Shots Not Converged within T Iterations (%)  BP+OSD 10 010 210 4
+> Relay-BP 10 010 110 2
+> GARI Iterations, T BP+OSD BP+OSD+PanDEMonium Relay-BP Relay-BP+PanDEMonium GARI GARI (8 schedules) GARI+PanDEMonium
+
+Figure 9: On [[72 , 12 , 6]] at p = 0 .003, PanDEMonium also shrinks the tail of the iteration count: the share of shots that BP+OSD never decodes within 1,000 iterations falls from 10.9% to 2.3%. We also observe a substantial reduction in high-iteration-count syndromes when used with Relay-BP and GARI. 
+
+Observation 2. BP+OSD+ PanDEMonium reduces the BP iterations of BP+OSD by 64% while lowering its LER. Parallel perturbation and post-processing are complementary: 
+
+PanDEMonium resolves most hard syndromes in parallel and leaves cubic-time elimination as a rare fallback for the few syndromes that no member decodes by BP. 
+
+## 6.3 RQ3: Does PanDEMonium Improve Relay-BP? 
+
+Relay-BP already reaches high accuracy, but it does so by chaining legs in sequence (Sec. 2.5), and its stopping rule sets how long the chain runs. Stopping after the first found solution is fast, whereas collecting multiple solutions and returning the one with the lowest weight can improve accuracy at the cost of speed. We therefore evaluate Relay-BP and Relay-BP+ PanDEMonium 
+
+with both stopping rules on [[72 , 12 , 6]] (Fig. 8 shows the five-solution rule). Our analysis reveals that Relay-BP+ PanDEMonium reduces the mean number of iterations for Relay-BP under both rules. When Relay-BP stops after one solution, the reduction grows with p, from 2 .1× at p = 0 .002 to 4 .6× at p = 0 .004 (from 101 to 22 iterations), for 65% fewer iterations on average. This is because hard syndromes need more legs before their first converged leg at higher error rates, and every leg that the fastest member saves shortens the race. When Relay-BP stops after five solutions, Relay-BP+ PanDEMonium needs 1 .8–2 .0× fewer iterations, or 47% fewer on average; the gain is likely smaller because each member must still run the legs that collect its later solutions after its first one. Importantly, the LER of Relay-BP+ PanDEMonium is equal to or lower than that of Relay-BP at every p under both rules (e.g., 0.25% versus 0.27% per round at p = 0 .004 with five solutions), so the speedup comes at no cost in accuracy. The tail shrinks as well (Fig. 9): at p = 0 .003, 2.3% of shots require more than 1,000 iterations under Relay-BP, but 0.6% under Relay-BP+ PanDEMonium .
+
+Observation 3. Relay-BP+ PanDEMonium reduces the mean iterations of Relay-BP by 47–65% on average and by up to 4 .6×, at an equal or lower LER. As a consequence, even the most accurate BP decoder leaves a parallel speedup unused, and real-time decoders built on Relay-BP should allocate spare parallel units to perturbed copies of it. 15 10 0 10 1 10 2 10 3
+
+10 0
+
+10 1
+
+10 2
+
+> Logical Error Rate per Shot (%)
+
+Surface 10 0 10 1 10 2 10 3
+
+Color 10 0 10 1 10 2 10 3
+
+BB Iteration Limit BP BP+PanDEMonium d = small medium large Figure 10: Within every iteration limit, BP+ PanDEMonium reaches a lower LER than BP, and on the surface codes it surpasses the accuracy that BP reaches within 1,000 iterations using only 10 iterations. 
+
+## 6.4 RQ4: Does PanDEMonium Improve an Already Parallel Ensemble? 
+
+GARI is another BP-family decoder that races members in parallel (Sec. 2.6), so we now test whether PanDEMonium still helps when the base decoder has its own source of parallel diversity. We compare GARI’s own ensemble of eight members, which differ in their randomized update sched-ules, with GARI+ PanDEMonium , whose eight members keep their schedules consistent across members, and instead receive their own perturbed priors. Averaged over the eight physical error rates from 0.002 to 0.009 on [[72 , 12 , 6]] (Fig. 8 shows the three lowest), GARI+ PanDEMonium 
+
+needs 16% fewer mean iterations than GARI’s ensemble, by 11% at p = 0 .002 and 24% at p = 0 .004, at a similar LER (3% versus 3% per round on average; identical at p ≥ 0.006 but 1 .1–1 .4× higher at p ≤ 0.004, where the first-valid rule returns a fast member’s less likely correction). Compared with a single GARI decoder, GARI+ PanDEMonium needs 31% fewer iterations and lowers the LER from 3.8% to 3.1% per round. Note that the absolute saving grows with p, because the mean iterations of GARI rise from about 3 at p = 0 .002 to more than 200 at p = 0 .009. The relative gain is smaller than for BP and Relay-BP, likely because GARI’s rewired graph already removes many of the short cycles that trap plain BP, and its randomized schedules diversify its members, leaving fewer hard syndromes for the perturbed priors to rescue. 
+
+Observation 4. PanDEMonium makes even an already parallel ensemble faster at a similar accuracy, reducing the iterations of GARI by 16%. Perturbed priors complement other sources of diversity and can be adopted by parallel decoders such as GARI by loading one prior vector per member, without adding any additional parallel units. 
+
+## 6.5 RQ5: Which Decoder Is Most Accurate Within an Iteration Limit? 
+
+A real-time decoder must answer within a fixed budget, so the question that sets provisioning is not just which decoder is most accurate, but which decoder is most accurate within a given iteration limit. We therefore sweep the iteration limit D at p = 0 .003 and count every shot that exceeds it as a failure (Fig. 10). As expected, BP+ PanDEMonium achieves a lower LER than BP for all limits and all codes. More importantly, it requires a much smaller limit to achieve a given accuracy. On the surface codes, BP+ PanDEMonium with a limit of only 10 iterations is already more accurate than BP with 1,000 iterations, a 100 × smaller budget. On the color codes and on 16 5 7 9 11 10 0          
+
+> 10 1
+> 10 2
+> Logical Error Rate per Round (%)
+> BP 57911 0.0 0.2 0.4
+> Relay-BP 57911 10 2
+> 10 3
+> Mean Iterations
+> BP 57911 10 2
+> 10 3
+> Relay-BP Total Bits BP BP+PanDEMonium Relay-BP Relay-BP+PanDEMonium f64 fi xed resolution
+> fi xed range
+
+Figure 11: PanDEMonium keeps its gains at every integer width whose range holds the LLRs: with a fixed range, BP+ PanDEMonium needs 3 .0× fewer iterations than BP down to 5 bits and Relay-BP+ PanDEMonium 1.7–1 .8× fewer than Relay-BP down to 6 bits, at a LER within the confidence intervals of double precision (f64), whereas with a fixed resolution a 5-bit range saturates the LLRs and BP itself fails. [[72 , 12 , 6]], BP+ PanDEMonium with 100 iterations is more accurate than BP with 1,000 (e.g., 8.6% versus 15.1% per shot on [[72 , 12 , 6]]). For the two larger BB codes, both decoders exceed the 10-iteration limit on nearly every shot, and the advantage of BP+ PanDEMonium emerges after about 100 iterations, reaching a 4 .9–7 .5× lower LER at 1,000 iterations. 
+
+PanDEMonium also shortens the latency tail of all three decoders (Fig. 9). For BP+OSD, BP fails to converge within its budget of 1,000 iterations on 10.9% of shots, each of which must then be passed to the much costlier OSD stage; with PanDEMonium , this falls to 2.3%, 4 .8× fewer. For Relay-BP, the fraction of shots still running after 1,000 iterations falls from 2.3% to 0.60% (3 .8×), and the 99th-percentile latency from 1,684 to 708 iterations (2 .4×). For non-parallel GARI, the frac-tion of shots unconverged after 10 falls from 3.7% to 0.84% (4 .4×), compared with 2.6% for GARI’s own ensemble of eight randomized schedules, and after 100 sweeps from 0.19% to 0.04%, compared with 0.11%. Again, reducing these tail latencies prevents blocking of error correction cycles. 
+
+Observation 5. Under a fixed iteration limit, BP+ PanDEMonium outperforms BP on every code and matches its accuracy with a 10–100 × smaller limit on the surface and color codes. 
+
+PanDEMonium is also particularly effective at reducing latency for difficult syndromes. 
+
+## 6.6 RQ6: Does PanDEMonium Retain Its Gains at Reduced Numerical Preci-sion? 
+
+Hardware decoders replace floating point with narrow integers to save area, and Maurer et al. found that 4- to 6-bit scaled integers suffice for Relay-BP [33]. Reduced precision poses a specific risk for PanDEMonium : once the prior LLRs are quantized, any perturbation smaller than one quantization step rounds away, and members with different priors become identical. We evaluate BP and Relay-BP and their PanDEMonium versions on [[72 , 12 , 6]] at p = 0 .004 with scaled-integer formats from 5 to 11 total bits, under two quantization schemes, one that fixes the resolution of the LLRs and one that fixes their range (Fig. 11). With a fixed range, BP+ PanDEMonium 
+
+needs 3 .0× fewer iterations than BP (155 versus 466–492) at every width down to 5 bits, Relay-17 0.0 0.5 1.0 1.5 Logical Error Rate per Round (%)                 
+
+> U(−1, 1) U(−1, 0) U(0, 1) N(0, 1) 10 −6 10 −4 10 −2
+> 10 0
+> 10 1
+> Mean Iterations
+> 10 −6 10 −4 10 −2 10 −6 10 −4 10 −2 10 −6 10 −4 10 −2
+> Perturbation Size δ
+> BP BP+PanDEMonium, mean of 3 seeds range over seeds
+
+Figure 12: The perturbation size has a larger effect than its distribution: at its best size, every scheme halves the LER of BP and cuts its mean iterations by 18–28 ×, and the two zero-mean schemes, U( −1, 1) and N(0, 1), keep their gains over the widest range of perturbation sizes. BP+ PanDEMonium needs 1 .7–1 .8× fewer than Relay-BP down to 6 bits, and the LERs of both stay within the confidence intervals of double precision. With a fixed resolution, the iterations of both base decoders rise sharply below 7 bits, and at 5 bits, BP and BP+ PanDEMonium alike reach the cap on three-quarters of the shots because the narrow range saturates the LLRs that BP relies on to converge. These results indicate that PanDEMonium composes with the integer formats of hardware decoders, provided that each perturbation exceeds one quantization step. 
+
+Observation 6. PanDEMonium retains its speedup at the integer precisions used by hard-ware decoders, down to 5 bits for BP and 6 bits for Relay-BP. As an implication, a quantized implementation of PanDEMonium should size up its perturbation relative to the quantization step, so that every member’s priors remain distinct after rounding at every width. 
+
+## 6.7 RQ7: How Should the Priors Be Perturbed? 
+
+PanDEMonium can draw its directions from any distribution and apply them additively (Sec. 4.3). We ablate four perturbation schemes, namely uniform additive of three range types ((-1, 1), (-1, 0), and (0, 1)) and Gaussian additive on mean and standard deviation of 0 and 1, respectively, on the distance-3 surface code (Fig. 12). Every scheme shows the trade-off that we anticipated in Sec. 4.3: below δ = 10 −4 the members are nearly identical and recover the base decoder (1.2% per round and 31 iterations), whereas at its best size every scheme reaches a similar optimum, a LER of 0.51–0.58% per round and 1.1–1.7 mean iterations. The schemes differ in how wide that optimum is: the one-sided U( −1, 0) collapses in the middle of the sweep, where it raises the LER to 1.4%, above BP itself, because a purely negative shift drives the small priors to the clip value and removes their mechanisms; the one-sided U(0, 1) needs a 10 × larger δ and degrades beyond 
+
+δ = 0 .3; and the zero-mean U( −1, 1) and N(0, 1) stay within 1 .3× of their best over two decades of δ. Since the Gaussian offers no substantial advantage over the uniform within the spread over 18 2 4 6 8Syndrome Rounds 050 100 Logical Error Rate (%)       
+
+> 0.78× 0.74× 0.74× 0.78× 2468Syndrome Rounds 10 1
+> 10 2
+> 10 3
+> Mean Iterations
+> 0.59× 0.52× 0.79× BP BP+PanDEMonium Relay-BP Relay-BP+PanDEMonium BP+OSD BP+OSD+PanDEMonium
+
+Figure 13: On IQM surface-code syndromes, PanDEMonium lowers the LER of BP by 22–26% at every depth and roughly halves the mean latency of every base decoder, without raising the LER of Relay-BP or BP+OSD (three sessions and both memory states, 120,000 shots per point). The mean latency of BP is dominated by shots that never converge and run to its 1,000-iteration cap. seeds, PanDEMonium uses uniform additive perturbations by default for its simplicity. 
+
+Observation 7. The perturbation size has a larger effect than its distribution: most schemes reach a similar optimum, and zero-mean perturbations keep it over the widest range of sizes. Practitioners should tune one parameter, the ratio of the perturbation size to the physical error rate, and can generally keep the simplest zero-mean uniform scheme. 
+
+## 6.8 RQ8 and RQ9: Does PanDEMonium Help on Syndromes from Real Hard-ware? 
+
+Simulated noise matches the decoder’s DEM by construction, whereas hardware noise does not: real devices exhibit non-uniform, drifting, and correlated errors that a calibrated DEM can only approxi-mate. We therefore decode the IQM surface-code syndromes (RQ8) and the Quantinuum color-code syndromes (RQ9) with BP, Relay-BP, and BP+OSD and their PanDEMonium versions, using the same decoder settings as in simulation (Sec. 5), so that any difference from simulation stems from the data rather than from the decoders, and we pool every result over all runs of a platform unless stated otherwise, so that every comparison rests on at least 20,000 shots. 
+
+IQM Surface Code (RQ8). As expected from simulation, PanDEMonium helps plain BP the most, because BP fails to converge on many hardware syndromes and a perturbed member often converges where the others do not (Fig. 13). BP+ PanDEMonium lowers the LER of BP by 22– 26% at every depth, from 22.6% to 17.6% at two rounds and from 74.6% to 58.2% at eight rounds, and it does so in all 24 runs, across all three sessions and both memory states (per-run ratios of 0.71–0 .83 ×). At the same time, it reduces the mean latency of BP by 1 .7–2 .6×. Interestingly, Relay-BP+ PanDEMonium and BP+OSD+ PanDEMonium leave the LER of their base decoders unchanged (per-run ratios of 0 .99–1 .02 ×) but are substantially faster: Relay-BP+ PanDEMonium 
+
+halves the mean latency of Relay-BP at every depth (0 .52–0 .54 ×), and BP+OSD+ PanDEMonium 
+
+reduces the mean latency of BP+OSD by 1 .3–1 .8×. Note that the mean latency of BP is set almost entirely by the shots on which it never converges: each of them runs to the 1,000-iteration cap, and together they account for 97–98% of all its iterations, whereas the shots that BP does converge on need only 4.5–37 iterations on average. The same holds for the 80-iteration BP stage of BP+OSD. Relay-BP, in contrast, converges on every shot, because each new leg escapes the oscillation that 19 traps BP, so its latency is never set by a cap. 
+
+Observation 8. On surface-code syndromes from superconducting hardware, PanDEMo-nium lowers the LER of BP by 22–26% in all 24 runs and makes Relay-BP and BP+OSD 1.3–1 .9× faster at an unchanged LER. Thus, the gains of PanDEMonium survive the mis-match between a calibration-derived DEM and real-device noise, and they hold across sessions on different days, across both memory states, and across circuit depths. 
+
+Quantinuum Color Code (RQ9). The color code tells the same story for BP and Relay-BP, but more strongly (Fig. 14). The H2-1 syndromes are noisier than H2’s published error rates predict: detection events occur 2 .3× as often as under the DEM, and 78% of the excess comes from a single stabilizer and its flag, so every decoder works with a mismatched model. Without decoding, 2.69% of the shots flip the logical observable, and plain BP does worse than that (6.01%): it fails to converge on 5.1% of the shots, which account for 84% of its logical errors. Because a perturbed member almost always converges (the ensemble fails to converge on only 0.07% of the shots), BP+ PanDEMonium lowers the LER of BP by 6 .5×, to 0.92%, and cuts its mean latency by 18 ×,from 54.7 to 3.1 iterations; as on IQM, the mean of BP is dominated by its non-converged shots, which make up 92% of its iterations, while its converged shots need only 4.3 iterations on average. Relay-BP+ PanDEMonium matches the LER of Relay-BP (0.51% versus 0.48%) while reducing its mean latency by 1 .5×, from 14.5 to 9.4 iterations. For reference, the lookup-table decoder that stores the most likely explanation for every one- and two-fault syndrome that Quantinuum uses for this code reaches 0.47%. In contrast, BP+OSD+ PanDEMonium reduces the mean latency of BP+OSD by 3 .4× but slightly increases its LER from 0.68% to 0.83%. This is because every BP+OSD member returns a valid correction, so the first-valid rule selects whichever member’s BP stage converges first, which is sometimes a less likely correction than the one OSD would have found after BP alone failed. A ten times smaller perturbation does not remove this effect, which confirms that it stems from the selection rule rather than from distorted priors. 
+
+Observation 9. On color-code syndromes from trapped-ion hardware, whose detection events occur 2 .3× as often as its published error rates predict, PanDEMonium lowers the LER of BP by 6 .5× and makes Relay-BP 1 .5× faster at the same LER, and it trades a slightly higher LER of BP+OSD for 3 .4× fewer iterations. 
+
+## 6.9 RQ10: How Many Members Does PanDEMonium Need? 
+
+The number of members K sets both the gain and the cost of PanDEMonium , since each member needs one parallel unit and adds up to one decoder’s worth of work. Because members are nested (Sec. 4.1), each ensemble in our sweep extends the previous one rather than redrawing it, and we evaluate BP+ PanDEMonium with K = 1 to 8 members on all nine codes at p = 0 .003 (Fig. 15). We observe clear diminishing returns: four members already capture 81–90% of the reduction in LER that eight members achieve over BP, and 74–88% of the reduction in mean iterations. Notably, the larger codes saturate later: two members capture 75% of the eight-member gain on the distance-3 surface code but only 38–47% on the two larger BB codes, and the LER of the BB codes still falls between seven and eight members. Interestingly, a single perturbed member is already more accurate than BP on the surface and color codes (e.g., 4.7% versus 6.1% per round on the distance-7 surface code) but less accurate on the BB codes (e.g., 3.3% versus 2.8% per round on [[72 , 12 , 6]]), whereas two members outperform BP on every code. Hence, on the BB codes, the gain of PanDEMonium stems from the race between members rather than from the perturbation itself. 20 BP Relay-BP BP+OSD 0246Logical Error Rate (%)  6.01 0.92 0.48 0.51 0.68 0.83 BP Relay-BP BP+OSD 10 0  
+
+> 10 1
+> 10 2
+> Mean Iterations  54.7 3.1 14.5 9.4 7.1 2.1 BP BP+PanDEMonium Relay-BP Relay-BP+PanDEMonium BP+OSD BP+OSD+PanDEMonium
+
+Figure 14: On color-code syndromes from Quantinuum’s H2-1 trapped-ion system, PanDEMonium 
+
+lowers the LER of BP by 6 .5× and its mean latency by 18 × and makes Relay-BP 1 .5× faster at similar LER. 2 4 6 810 −1 
+
+10 0
+
+10 1
+
+10 2
+
+> Logical Error Rate per Round (%)
+
+Surface 2 4 6 8
+
+Color 2 4 6 8
+
+BB 2 4 6 810 0
+
+10 1
+
+10 2
+
+10 3
+
+> Mean Iterations
+
+Surface 2 4 6 8
+
+Color 2 4 6 8
+
+BB Ensemble Size BP BP+PanDEMonium d = small medium large 
+
+Figure 15: Four members capture 81–90% of the LER reduction of eight members, and the BB codes, whose hard syndromes offer more room for diversity, keep improving up to eight members. 
+
+Observation 10. A small ensemble of four members captures most of the gain of PanDE-Monium , and larger codes benefit from more members. Broadly, the number of parallel units should scale with code size, and modest hardware with four to eight parallel units already improves decoding for codes that near-term devices run. 
+
+# 7 Related Work and Discussion 
+
+Improving BP for Quantum Codes. Poulin and Chung [39] identified degeneracy and short cycles as the main obstacles to BP on quantum codes and proposed retrying a failed decode with randomly perturbed priors, one retry after another; Wang et al. [46] refined this idea with feedback-based prior adjustment. Panteleev and Kalachev [37] introduced BP+OSD, and Roffe et al. [41] showed that it performs well across quantum LDPC codes; later work shortened its cubic-time post-processing with localized clusters [25], ambiguity clustering [47], and ordered Tanner forests [12]. Other work modifies BP itself, through guided decimation [48], stabilizer inactivation [10], general-ized BP [36], memory terms [31], and the disordered, relayed memory of Relay-BP [34]. As Table 3 shows, the most accurate of these decoders spend their extra work in sequence. PanDEMonium is 21 Table 3: Accurate BP-family decoders add serial post-processing or run many BP passes in se-quence; only GARI, BP-SF, and PanDEMonium race BP decoders in parallel.                       
+
+> Decoder Key Idea Latency Set By BP+OSD [37] Elimination on ranked columns Iterations + elimination BP-LSD [25] Elimination on local clusters Iterations + cluster solve BPGD [48] Fix reliable variables, rerun BP Sequential BP runs Relay-BP [34] Chain disordered-memory legs Sequential BP runs PriorTilt [49] Readjust sparse priors within one BP run Sequential BP runs qDither [7] Chain attempts on randomly blended priors Sequential BP runs TCBP-JOBS [27] Parallel OSD searches on jittered orders BP + neural network + OSD search BP-SF [45] Parallel BP on flipped syndromes Initial BP run + first valid member GARI [32] Rewire DEM, race schedules First valid member
+> PanDEMonium (this work) Race copies on perturbed priors First valid member
+
+complementary to all of them: it changes none of their updates and instead runs perturbed copies of each in parallel. In concurrent work, Ye and Delfosse [49] modify a sparse, adaptively chosen subset of BP priors within one sequential decode. After some initial ordinary BP iterations, Pri-orTilt shifts the priors of the few nodes. During decoding, it periodically recomputes these shifts, stopping at the first valid correction. In another concurrent work, Cai et al. [7] proposed dithered BP (qDither). When a standard min-sum attempt fails, qDither chains further BP attempts, each starting from priors that blend with the previous attempt’s posteriors. It returns the first valid correction, or the lowest-weight of several. Both PriorTilt and qDither perturb priors, similar to PanDEMonium , however this perturbation happens sequentially, while PanDEMonium fixes each member’s priors offline and runs the members in parallel. In principle, either a PriorTilt or a qDither decoder could serve as a PanDEMonium ensemble member. 
+
+Ensemble Decoding. Classical coding theory has long used decoder ensembles, such as BP over multiple parity-check matrices [23] or over code automorphisms [18], and automorphism ensembles were recently carried to quantum LDPC codes [29]. Shutty et al. [43] ensembled matching decoders for the surface code. Like PanDEMonium , this method draws diversity from perturbed priors, but it targets accuracy rather than latency, waits for every member before pooling, and relies on matching, which does not apply directly to BB codes. Jones [28] proposed matching synthesis, which combines the corrections of several approximate matching decoders. Similar to [43], it is built on matching, which prevents it from being applied directly to BB codes. Wang et al. [45] proposed BP-SF, which first runs BP and, if it fails, selects the bits that oscillated most during that run, flips small combinations of them, and decodes each resulting syndrome with an independent BP trial in parallel, returning the first valid correction. BP-SF shares PanDEMonium ’s first-valid selection but perturbs the syndrome rather than the priors, and its trials begin only after the initial BP attempt fails, whereas PanDEMonium ’s members all start when the syndrome arrives. Maan et al. [32] proposed GARI, which rewires the DEM to remove the short cycles caused by correlated errors and then races min-sum decoders with randomized update schedules, stopping at the first that converges (Sec. 2.6). PanDEMonium differs in its sources of diversity and generality: it perturbs the priors rather than the schedule, leaves the DEM unchanged, and applies to any BP-family decoder, including Relay-BP, BP+OSD, and GARI itself, where the two sources of diversity combine. In concurrent work, Howe et al. [27] calibrate fault probabilities from BP trajectories with a small neural network and, on shots where BP fails, run OSD followed by beam search over column orderings, jittered with Gumbel noise, in parallel on a GPU. TCBP-JOBS thus perturbs 22 OSD’s column ordering rather than BP’s priors. 
+
+Hardware Realizations. Real-time decoders are ultimately realized in hardware. Maurer et al. [33] implemented Relay-BP on an FPGA with 4- to 6-bit integer arithmetic, B´ ascones et al. [1] implemented GARI’s parallel ensemble on an FPGA, and architecture work has designed fast approximate decoders for the surface code [26, 11]. PanDEMonium maps naturally onto such platforms, since its members share no state until selection: an FPGA or ASIC can instantiate 
+
+K BP cores side by side, and a GPU can run members as independent batches. Our evaluation establishes the relative performance of PanDEMonium against its base decoders, which is why we measure latency in BP iterations, a metric that carries over to any implementation with a fixed cost per iteration. Our results on reduced precision indicate that this relative advantage persists across the integer formats used by hardware decoders. 
+
+Why PanDEMonium Is Different. PanDEMonium rests on one simple observation: BP’s sensitivity to its initialization, usually seen as a weakness, can serve as a source of parallelism. This observation yields a technique with three properties that no prior decoder combines. First, 
+
+PanDEMonium is decoder-agnostic: it wraps plain BP or any variant of it without changing a line of their code, and it improves each, including the parallel ensemble of GARI. Second, Pan-DEMonium improves latency and accuracy simultaneously because the hard syndromes that drive the latency tail also cause most logical errors, and a race over perturbed members rescues them. Third, PanDEMonium is embarrassingly parallel and deterministic, so it converts spare parallel hardware directly into a shorter tail. Remarkably, this simplicity is enough for plain BP to match or outperform BP+OSD on [[72 , 12 , 6]] without any post-processing, and the gains carry over to syndromes measured on IQM and Quantinuum hardware. Our work thus shows that the par-allel race, rather than ever more elaborate sequential decoders, offers a simple and general path to fast and accurate real-time decoding. 
+
+# 8 Conclusion 
+
+This work presented PanDEMonium , a decoder-agnostic technique that makes any BP-family decoder embarrassingly parallel by racing copies of it on perturbed DEM priors and returning the first valid correction. Across nine BB, surface, and color codes, PanDEMonium lowered the logical error rate of plain BP from 7% to 3% per round and its mean iterations by 65%, enough to match BP+OSD on [[72 , 12 , 6]] without post-processing. It also reduced the iterations of Relay-BP, GARI, and BP+OSD at similar logical error rate, including GARI’s own parallel ensemble, reached BP’s accuracy within 10–100 × smaller iteration limits, retained its gains down to 5-bit integer arithmetic, and improved decoding of syndromes measured on IQM and Quantinuum hardware. Our ablations showed that the perturbation size must scale with the physical error rate and that four members capture most of the gain. In summary, our findings suggest reevaluating how resources are allocated for real-time, BP-based decoders: rather than only increasing decoder complexity with additional sequential processing, designers should utilize compute resources to create perturbed copies of the decoder for ensembling. 
+
+# Acknowledgments 
+
+This work was performed at Rice University and the Oak Ridge National Laboratory. It was supported by the Ken Kennedy Institute and the Smalley-Curl Institute at Rice University. It was supported by the U.S. Department of Energy, Office of Science, National Quantum Information 23 Science Research Centers, Quantum Science Center. This manuscript has been authored in part by UT-Battelle, LLC under Contract No. DE-AC05-00OR22725 with the U.S. Department of Energy. The United States Government retains, and the publisher, by accepting the article for publication, acknowledges that the United States Government retains a non-exclusive, paid-up, irrevocable, worldwide license to publish or reproduce the published form of this manuscript, or allow others to do so, for United States Government purposes. The Department of Energy will provide public access to these results of federally sponsored research in accordance with the DOE Public Access Plan (http://energy.gov/downloads/doe-public-access-plan). 
+
+# References 
+
+[1] Daniel B´ ascones, Arshpreet Singh Maan, Valentin Savin, and Francisco Garcia-Herrero. Ascalable FPGA architecture for real-time decoding of quantum LDPC codes using GARI. 
+
+arXiv preprint arXiv:2605.01035 , 2026. [2] Francesco Battistel, Christopher Chamberland, Kauser Johar, Ramon W. J. Overwater, Fabio Sebastiano, Luka Skoric, Yosuke Ueno, and Muhammad Usman. Real-time decoding for fault-tolerant quantum computing: Progress, challenges and outlook. Nano Futures , 7(3):032003, 2023. [3] Mainak Bhattacharyya and Ankur Raina. A highly accurate fast decoding framework for QLDPC codes accelerated by noise perturbation and ensemble decoding. arXiv preprint arXiv:2608.09583 , 2026. [4] H´ ector Bombin and Miguel A. Martin-Delgado. Topological quantum distillation. Physical Review Letters , 97(18):180501, 2006. [5] Sergey Bravyi, Andrew W. Cross, Jay M. Gambetta, Dmitri Maslov, Patrick Rall, and Theodore J. Yoder. High-threshold and low-overhead fault-tolerant quantum memory. Nature ,627:778–782, 2024. [6] Nikolas P. Breuckmann and Jens Niklas Eberhardt. Quantum low-density parity-check codes. 
+
+PRX Quantum , 2(4):040101, 2021. [7] Zhengyu Cai, Mohamad Ali Jarkas, Bokun Zhao, and Warren J. Gross. Dithered belief prop-agation for real-time quantum memory decoding. arXiv preprint arXiv:2611.07144 , 2026. [8] Rui Chao and Ben W. Reichardt. Quantum error correction with only two extra qubits. 
+
+Physical Review Letters , 121(5):050502, 2018. [9] Jinghu Chen and Marc P. C. Fossorier. Near optimum universal belief propagation based decoding of low-density parity check codes. IEEE Transactions on Communications , 50(3):406– 414, 2002. [10] Julien Du Crest, Mehdi Mhalla, and Valentin Savin. Stabilizer inactivation for message-passing decoding of quantum LDPC codes. In 2022 IEEE Information Theory Workshop (ITW) , pages 488–493, 2022. [11] Poulami Das, Christopher A. Pattison, Srilatha Manne, Douglas M. Carmean, Krysta M. Svore, Moinuddin Qureshi, and Nicolas Delfosse. AFS: Accurate, fast, and scalable error-decoding for fault-tolerant quantum computers. In Proceedings of the IEEE International Symposium on High-Performance Computer Architecture (HPCA) , pages 259–273, 2022. 24 [12] Antonio deMarti iOlius, Imanol Etxezarreta Martinez, Joschka Roffe, and Josu Etxezarreta Martinez. An almost-linear time decoding algorithm for quantum LDPC codes under circuit-level noise. npj Quantum Information , 2026. arXiv:2409.01440. [13] Eric Dennis, Alexei Kitaev, Andrew Landahl, and John Preskill. Topological quantum memory. 
+
+Journal of Mathematical Physics , 43(9):4452–4505, 2002. [14] Peter-Jan H. S. Derks, Alex Townsend-Teague, Ansgar G. Burchards, and Jens Eisert. De-signing fault-tolerant circuits using detector error models. Quantum , 9:1905, 2025. [15] M.P.C. Fossorier and Shu Lin. Soft-decision decoding of linear block codes based on ordered statistics. IEEE Transactions on Information Theory , 41(5):1379–1396, 1995. [16] Austin G. Fowler, Matteo Mariantoni, John M. Martinis, and Andrew N. Cleland. Surface codes: Towards practical large-scale quantum computation. Physical Review A , 86(3):032324, 2012. [17] Robert G. Gallager. Low-density parity-check codes. IRE Transactions on Information Theory ,8(1):21–28, 1962. [18] Marvin Geiselhart, Ahmed Elkelesh, Moustafa Ebada, Sebastian Cammerer, and Stephan ten Brink. Automorphism ensemble decoding of Reed-Muller codes. IEEE Transactions on Communications , 69(10):6424–6438, 2021. [19] Craig Gidney. Stim: A fast stabilizer circuit simulator. Quantum , 5:497, 2021. [20] Anqi Gong, Sebastian Cammerer, and Joseph M. Renes. Toward low-latency iterative decoding of QLDPC codes under circuit-level noise. arXiv preprint arXiv:2403.18901 , 2024. [21] Google Quantum AI and Collaborators. Quantum error correction below the surface code threshold. Nature , 638:920–926, 2025. [22] Daniel Gottesman. Stabilizer Codes and Quantum Error Correction . PhD thesis, California Institute of Technology, 1997. arXiv:quant-ph/9705052. [23] Thorsten Hehn, Johannes B. Huber, Olgica Milenkovic, and Stefan Laendner. Multiple-bases belief-propagation decoding of high-density cyclic codes. IEEE Transactions on Communica-tions , 58(1):1–8, 2010. [24] Oscar Higgott and Craig Gidney. Sparse Blossom: correcting a million errors per core second with minimum-weight matching. Quantum , 9:1600, January 2025. [25] Timo Hillmann, Lucas Berent, Armanda O. Quintavalle, Jens Eisert, Robert Wille, and Joschka Roffe. Localized statistics decoding for quantum low-density parity-check codes. Na-ture Communications , 16:8214, 2025. [26] Adam Holmes, Mohammad Reza Jokar, Ghasem Pasandi, Yongshan Ding, Massoud Pedram, and Frederic T. Chong. NISQ+: Boosting quantum computing power by approximating quan-tum error correction. In Proceedings of the ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA) , pages 556–569, 2020. [27] Ben Howe, Satvik Maurya, Jan Olle, Ivan Basov, Muyuan Li, Justin G. Lietz, Kevin Young, and Krysta M. Svore. TCBP-JOBS: GPU-accelerated quantum error correction decoding and noise learning with near-optimal accuracy. arXiv preprint arXiv:2611.21321 , 2026. 25 [28] Cody Jones. Improved accuracy for decoding surface codes with matching synthesis. arXiv preprint arXiv:2408.12135 , 2024. [29] Stergios Koutsioumpas, Hasan Sayginel, Mark Webster, and Dan E. Browne. Automorphism ensemble decoding of quantum LDPC codes. arXiv preprint arXiv:2503.01738 , 2025. [30] Frank R. Kschischang, Brendan J. Frey, and Hans-Andrea Loeliger. Factor graphs and the sum-product algorithm. IEEE Transactions on Information Theory , 47(2):498–519, 2001. [31] Kao-Yueh Kuo and Ching-Yi Lai. Exploiting degeneracy in belief propagation decoding of quantum codes. npj Quantum Information , 8:111, 2022. [32] Arshpreet Singh Maan, Francisco Garcia-Herrero, Alexandru Paler, and Valentin Savin. De-coding correlated errors in quantum LDPC codes. Nature Communications , 17:3965, 2026. arXiv:2510.14060. [33] Thilo Maurer, Markus B¨ uhler, Michael Kr¨ oner, Frank Haverkamp, Tristan M¨ uller, Drew Van-deth, and Blake R. Johnson. Real-time decoding of the gross code memory with FPGAs. arXiv preprint arXiv:2510.21600 , 2025. [34] Tristan M¨ uller, Thomas Alexander, Michael E. Beverland, Markus B¨ uhler, Blake R. Johnson, Thilo Maurer, and Drew Vandeth. Improved belief propagation is sufficient for real-time decoding of quantum memory. arXiv preprint arXiv:2506.01779 , 2025. [35] Michael A. Nielsen and Isaac L. Chuang. Quantum Computation and Quantum Information: 10th Anniversary Edition . Cambridge University Press, 2010. [36] Josias Old and Manuel Rispler. Generalized belief propagation algorithms for decoding of surface codes. Quantum , 7:1037, 2023. [37] Pavel Panteleev and Gleb Kalachev. Degenerate Quantum LDPC Codes With Good Finite Length Performance. Quantum , 5:585, November 2021. [38] Judea Pearl. Probabilistic Reasoning in Intelligent Systems: Networks of Plausible Inference .Morgan Kaufmann, 1988. [39] David Poulin and Yeojin Chung. On the iterative decoding of sparse quantum codes. Quantum Information and Computation , 8(10):987–1000, 2008. [40] Nithin Raveendran and Bane Vasi´ c. Trapping sets of quantum LDPC codes. Quantum , 5:562, 2021. [41] Joschka Roffe, David R. White, Simon Burton, and Earl T. Campbell. Decoding across the quantum low-density parity-check code landscape. Physical Review Research , 2(4):043423, 2020. [42] C. Ryan-Anderson, J. G. Bohnet, K. Lee, D. Gresh, A. Hankin, J. P. Gaebler, D. Francois, A. Chernoguzov, D. Lucchetti, N. C. Brown, T. M. Gatterman, S. K. Halit, K. Gilmore, J. A. Gerber, B. Neyenhuis, D. Hayes, and R. P. Stutz. Realization of real-time fault-tolerant quantum error correction. Phys. Rev. X , 11:041058, Dec 2021. [43] Noah Shutty, Michael Newman, and Benjamin Villalonga. Efficient near-optimal decoding of the surface code through ensembling. arXiv preprint arXiv:2401.12434 , 2024. 26 [44] Barbara M. Terhal. Quantum error correction for quantum memories. Reviews of Modern Physics , 87(2):307–346, 2015. [45] Ming Wang, Ang Li, and Frank Mueller. Fully parallelized bp decoding for quantum LDPC codes can outperform BP-OSD. In 2026 IEEE International Symposium on High Performance Computer Architecture (HPCA) , pages 1–14, 2026. [46] Yun-Jiang Wang, Barry C. Sanders, Bao-Ming Bai, and Xin-Mei Wang. Enhanced feed-back iterative decoding of sparse quantum codes. IEEE Transactions on Information Theory ,58(2):1231–1241, 2012. [47] Stasiu Wolanski and Ben Barber. Ambiguity clustering: An accurate and efficient decoder for qLDPC codes. arXiv preprint arXiv:2406.14527 , 2024. [48] Hanwen Yao, Waleed Abu Laban, Christian H¨ ager, Alexandre Graell i Amat, and Henry D. Pfister. Belief propagation decoding of quantum LDPC codes with guided decimation. In 2024 IEEE International Symposium on Information Theory (ISIT) , pages 2478–2483, 2024. [49] Min Ye and Nicolas Delfosse. PriorTilt: Decoding quantum ldpc codes with sparse perturba-tions of belief propagation priors. arXiv preprint arXiv:2611.13373 , 2026. 27

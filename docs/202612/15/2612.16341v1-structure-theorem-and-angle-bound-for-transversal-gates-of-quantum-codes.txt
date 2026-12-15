@@ -1,0 +1,1104 @@
+Title: Structure theorem and angle bound for transversal gates of quantum codes
+
+URL Source: https://arxiv.org/pdf/2612.16341v1
+
+Published Time: Fri, 11 Dec 2026 02:23:52 GMT
+
+Number of Pages: 19
+
+Markdown Content:
+## Structure theorem and angle bound for transversal gates of quantum codes 
+
+Koki Ehara 1, ∗ and Junichi Haruna 2, 3, †
+
+> 1
+
+Department of Basic Science, The University of Tokyo, Tokyo, Japan 
+
+> 2
+
+Graduate School of Informatics, Kyoto University, Sakyo-ku, Kyoto, 606-8501, Japan 
+
+> 3
+
+Center for Quantum Information and Quantum Biology, University of Osaka, Japan 
+
+For every quantum code on a finite-dimensional Hilbert space, we show that the group of logical actions of the transversal diagonal gates is the Pontryagin dual of a quotient of two integer lattices determined by the code projector. The logical actions of all transversal gates form a finite group exactly when every sum of single-qudit Hermitian operators preserving the code is detectable, which strengthens the Eastin–Knill theorem. We derive a tight lower bound on the total rotation angle of a transversal diagonal gate in terms of its logical phase difference and the diagonal distance. 
+
+Introduction. —Transversal gates [1–3] act indepen-dently on the physical qudits of a quantum code, and therefore they do not spread errors within a code block. Their power is limited by the Eastin–Knill theorem [3], which states that the transversal logical gates of a code that detects all single-qudit errors form a finite group up to a global phase. Which logical gates a given code admits, and how this is related to its error-correcting capability, is a central question in fault-tolerant quantum computation. For qubit Calderbank–Shor–Steane (CSS) and stabilizer codes, the transversal diagonal logical gates have been extensively studied [4–10]. For these codes, a transversal non-Clifford gate constrains the code parameters [11–14]. Trade-offs between transversal gates and the code param-eters are also known for continuous symmetries [15, 16], and they bound the precision of a transversal gate of a code with d ≥ 2 [17, 18]. Beyond stabilizer codes, nonadditive and permutation-invariant codes [19, 20] realize further groups of transver-sal gates [21, 22], such as the binary icosahedral group [23– 25]. The XP formalism determines the transversal diago-nal logical gates with a given precision for a class of codes that includes nonadditive codes [26]. He et al. [27] described the transversal diagonal gates of a qubit code by an integer matrix built from the code projector. They showed that the logical actions form a finite group when every single-qubit Z error is detectable. However, three questions remain open for general quan-tum codes. First, what is the group of logical actions of the transversal diagonal gates? Second, what is a nec-essary and sufficient condition for the finiteness of the transversal logical gates? Third, how does the distance quantitatively constrain a transversal gate? In this work, we study the transversal gates U1 ⊗ · · · ⊗ 
+
+Un of an arbitrary subspace code on n qudits of finite dimension, where each Uj is a single-qudit unitary. Every such gate is diagonal in some product basis, and we therefore start from the transversal diagonal gates, which are the transversal gates that are diagonal in a fixed product basis. The first result is a structure theorem, which identifies the group of logical actions of the transversal diagonal gates with the Pontryagin dual of a quotient of two integer lattices determined by the code projector. The second result is a criterion for the finiteness of this group in terms of the error detection capability of the code. Applied to every product basis, it gives a necessary and sufficient version of the Eastin–Knill theorem. The third result is a lower bound on the total rotation angle of a transversal diagonal gate in terms of its logical phase difference and the distance. We also show that this bound is tight. The proofs are given in the Supplemental Material [28]. 
+
+Setup. —We consider n ≥ 1 qudits, where the j-th qudit has a Hilbert space with an orthonormal basis |vj ⟩ labeled by the elements vj of a finite set V with |V | ≥ 2. This setup includes qudits of different dimensions, since we can embed each qudit into the direct sum of the Hilbert spaces of all qudits, whose basis we label by V . The physical Hilbert space is the n-fold tensor product Hp := ( C|V |)⊗n,and its product basis is |x⟩ := |x1⟩ ⊗ · · · ⊗ | xn⟩ with 
+
+x = ( x1, . . . , x n) ∈ V n. The code space is a subspace 
+
+Hc ⊂ H p of dimension at least two. We write P for the orthogonal projector onto Hc and Px,y := ⟨x|P |y⟩ for its matrix elements. We write T := R/Z for the group of angles in units of 2 π, so that an angle t ∈ T corresponds to the phase 
+
+e2πit ∈ U(1). A transversal gate that is diagonal in this product basis is specified by angles θ = ( θj,v j ) ∈ Tn×| V |
+
+with j ∈ { 1, . . . , n } and vj ∈ V , and it is given by 
+
+Uθ := 
+
+> n
+
+⨂︂ 
+
+> j=1
+
+∑︂ vj ∈V
+
+e2πiθ j,v j |vj ⟩⟨ vj | =∑︂  
+
+> x∈Vn
+
+e2πi θ ·qx |x⟩⟨ x| .
+
+(1) Here, qx ∈ Zn×| V | is the integer vector with compo-nents ( qx)j,v j := δxj ,v j , which we call the “charge” of 
+
+|x⟩. For θ ∈ Tn×| V | and q ∈ Zn×| V |, we write θ · q := ∑︁  
+
+> j,v j
+
+θj,v j qj,v j ∈ T, so that θ · qx =∑︁ j θj,x j . We call 
+
+Uθ a transversal diagonal gate. Unless another basis is specified, we call an operator diagonal when it is diagonal in the product basis |x⟩.A unitary U is a logical gate exactly when it preserves the code space, U Hc = Hc, which is equivalent to U P =
+
+P U . The transversal logical diagonal gates form a group arXiv:2612.16341v1 [quant-ph] 10 Dec 2026 2
+
+L. We call a logical gate “logically trivial” when it acts as a scalar on the code space, and the logically trivial gates in L form its subgroup I,
+
+L := {Uθ | Uθ P = P U θ }, (2) 
+
+I := {Uθ | Uθ P = cP for some c ∈ U(1) }. (3) Two elements of L have the same logical action up to a global phase exactly when they differ by an element of 
+
+I, and the quotient L/I is the group of logical actions of transversal diagonal gates. 
+
+Structure of the logical actions. —We determine the group of logical actions L/I using two pieces of data of the code space. The first is its support supp Hc := {x ∈
+
+V n | Px,x ̸ = 0 }, which is the set of basis states that appear in some code state. The second is the set of pairs ( x, y )with Px,y ̸ = 0, which we call “connected.” For a diagonal unitary U =∑︁ x∈V n f (x) |x⟩⟨ x|, the matrix elements of 
+
+U P − P U are ( f (x) − f (y)) Px,y . Hence U is a logical gate if and only if f (x) = f (y) whenever Px,y ̸ = 0, and it is logically trivial if and only if f is constant on supp Hc.These conditions lead us to define two subgroups of 
+
+Zn×| V | generated by the differences qx − qy ,
+
+Qsupp := ⟨qx − qy | x, y ∈ supp Hc⟩Z, (4) 
+
+Qconn := ⟨qx − qy | x, y ∈ supp Hc, P x,y ̸ = 0 ⟩Z, (5) which satisfy Qconn ⊂ Q supp .For a subgroup K ⊂ Zn×| V |, we write K⊥ := {θ ∈
+
+Tn×| V | | θ · q = 0 for all q ∈ K}. Applying the conditions above to f (x) = e2πi θ ·qx , we find that Uθ belongs to L
+
+exactly when θ ∈ Q ⊥
+
+> conn
+
+, and to I exactly when θ ∈ Q ⊥
+
+> supp
+
+,so that L/I ∼= Q⊥
+
+> conn
+
+/Q⊥
+
+> supp
+
+.We define the quotient group 
+
+Q := Qsupp /Qconn , (6) which we call the “charge group.” This group is a finitely generated abelian group, generated by the classes of the vectors qx − qy with x, y ∈ supp Hc. Every finitely gener-ated abelian group is a direct sum of copies of Z and of cyclic groups Zm := Z/m Z [29], so that 
+
+Q ∼= Zr ⊕⨁︂ 
+
+> i
+
+Zmi (7) for an integer r ≥ 0, called the rank, and finitely many integers mi ≥ 2. We call Zr the free part and ⨁︁ i Zmi the torsion part. This yields the following structure theorem. 
+
+Theorem 1 (Structure theorem) . For every code, 
+
+L/I ∼= Hom( Q, U(1)) ∼= U(1) r ×∏︂ 
+
+> i
+
+Zmi . (8) 
+
+In particular, L/I is a finite group if and only if r = 0 .
+
+Here, Hom( G, U(1)) is the group of homomorphisms from an abelian group G to U(1), which is the Pontryagin dual of G [30]. These homomorphisms are called the char-acters of G. The first isomorphism sends a gate Uθ ∈ L 
+
+to the character of Q given by q ↦ → e2πi θ ·q for q ∈ Q supp ,which is the phase that Uθ assigns to each charge differ-ence. Every character of Q arises from a gate in this way, because every character of the subgroup Qsupp extends to Zn×| V |. The second follows from Hom( Z, U(1)) ∼= U(1) and Hom( Zm, U(1)) ∼= Zm.The free part gives r continuous rotations, and the torsion part gives discrete gates of orders mi. We can compute the decomposition in Eq. (7) from Smith normal forms of integer matrices whose columns generate Qsupp 
+
+and Qconn in Eqs. (4) and (5). Physically, the charge group Q is generated by the charge differences between the basis states in supp Hc,where the charges of a connected pair are identified, and a logical action assigns a phase to each difference. The free part corresponds to integer-valued charges, like a particle number, and the torsion part corresponds to Zmi -valued charges, like a parity. In rotor and bosonic codes of CSS type, the torsion part of a homology group with integer coefficients likewise gives logical qudits [31, 32]. For Tiger codes, a polynomial phase gate e2πip (ˆ n) preserves the code space if and only if 
+
+p is constant modulo one on the Fock states in each code basis state [33], which parallels the condition θ ∈ Q ⊥
+
+> conn
+
+.Qubit codes can have orders mi other than powers of two. An example with m1 = 3 is the four-qubit code of distance two spanned by 
+
+|¯0⟩ := 1
+
+√3 |0000 ⟩ + 1
+
+√6∑︂ |x|=3 
+
+|x⟩ ,
+
+|¯1⟩ := 1
+
+√3 |1111 ⟩ − 1
+
+√6∑︂ |x|=1 
+
+|x⟩ , (9) where |x| is the Hamming weight of x. This code has 
+
+Q ∼= Z3, and diag(1 , e 2πi/ 3)⊗4 acts as the logical gate diag(1 , e 2πi/ 3). 
+
+Finiteness and error detection. —We next characterize the finiteness of L/I by the error detection capability of the code. We say that an operator E is detectable exactly when the Knill–Laflamme condition [34] 
+
+P EP = cP (10) holds for some c ∈ C. The distance d of the code is the smallest number of qudits that support an undetectable operator. The diagonal distance ddiag (≥ d) is the same quantity for operators diagonal in the product basis. For real angles θ ∈ Rn×| V |, the gate in Eq. (1) is Uθ =
+
+e2πiH θ with the generator 
+
+Hθ := 
+
+> n
+
+∑︂ 
+
+> j=1
+
+∑︂ vj ∈V
+
+θj,v j |vj ⟩⟨ vj |j =∑︂  
+
+> x∈Vn
+
+(θ · qx) |x⟩⟨ x| , (11) 3where |vj ⟩⟨ vj |j acts on the j-th qudit, so that Hθ is a sum of single-qudit real diagonal operators. By Theorem 1, L/I is finite exactly when r = 0. The rank r counts the number of independent one-parameter families of logical actions in the continuous part U(1) r.Such a family is given by the gates Utθ = e2πitH θ with 
+
+t ∈ R. These gates are logical for all t exactly when Hθ
+
+commutes with P , and their logical actions are trivial for all t exactly when Hθ acts as a scalar on the code space. The rank r is therefore the number of independent generators that commute with P , modulo those that act as scalars on the code space. The derivation of Theorem 1, repeated for the generators Hθ in place of the gates Uθ,shows that these generators form the real vector space Hom( Q, R), whose dimension is r because Hom( Z, R) ∼= R
+
+and Hom( Zm, R) = 0. A generator that commutes with P satisfies P H θ P =
+
+Hθ P , so that the Knill–Laflamme condition in Eq. (10) becomes Hθ P = cP . Such a generator is thus detectable if and only if it acts as a scalar on the code space. Therefore, 
+
+r is the number of generators that commute with P and are independent modulo the detectable ones. Recall that 
+
+Hθ is a sum of single-qudit diagonal operators, which relates r to the diagonal distance. Every single-qudit diagonal operator, and hence every Hθ, is detectable if and only if ddiag ≥ 2. This yields the following theorem. 
+
+Theorem 2 (Diagonal Eastin–Knill theorem) . For every code, L/I is a finite group if and only if every generator 
+
+Hθ that commutes with P is detectable. In particular, 
+
+L/I is finite whenever ddiag ≥ 2.
+
+For qubit codes, it was shown in Ref. [27] that L/I
+
+is finite whenever ddiag ≥ 2. Theorem 2 extends this result to general quantum codes and gives a necessary and sufficient condition. The condition ddiag ≥ 2 is sufficient but not necessary. For example, for the two-qubit code spanned by ( |00 ⟩ + |01 ⟩ + |10 ⟩)/√3 and |11 ⟩, the operator 
+
+Z1 is undetectable, while every generator that commutes with P acts as a scalar on the code space, so that L/I is trivial. 
+
+Relation to the Eastin–Knill theorem. —We next ex-tend Theorem 2 to all transversal gates and compare it with the Eastin–Knill theorem [3]. The results above are stated for the fixed product basis. However, we only used that the basis is a tensor product of orthonormal bases of the qudits. The results therefore hold for a general product basis, which consists of the states R |x⟩ with 
+
+R := R1 ⊗ · · · ⊗ Rn for single-qudit unitaries Rj . In this basis, the transversal diagonal gates are RU θ R†, and their generators are RH θ R†.Let LT be the group of transversal logical gates U1 ⊗· · · ⊗ Un, and let IT be its subgroup of logically trivial gates, so that LT/IT is the group of logical actions of transversal gates. Every transversal gate is diagonal in some product basis, and the generators RH θ R† of all product bases together are the sums H =∑︁ j hj of single-qudit Hermitian operators hj . This leads to the following corollary. 
+
+Corollary 1 (Eastin–Knill theorem in necessary and sufficient form) . The group LT/IT is finite if and only if every sum H =∑︁ j hj of single-qudit Hermitian operators that commutes with P is detectable. 
+
+The necessity can be shown straightforwardly. If a sum H that commutes with P is undetectable, it has two distinct eigenvalues on the code space, and the logical actions of the transversal gates e2πitH with t ∈ R form a continuous one-parameter group. The sufficiency follows the Lie-group argument of Eastin and Knill [3], which uses the detectability only of the sums H that commute with P .The Eastin–Knill theorem states that LT/IT is finite for every code with distance d ≥ 2 [3]. Corollary 1 contains this statement, because for a code with d ≥ 2 every single-qudit operator, and hence every sum H, is detectable. The condition of Corollary 1 is weaker than d ≥ 2, and it is also necessary. A necessary and sufficient condition for universal transversal gates under a general error model [35] and a representation-theoretic form of the Eastin–Knill the-orem [36] are also known. Each of them excludes a con-tinuous group of logical actions under a detectability condition. 
+
+Lower bound on the total rotation angle. —We next bound how much a transversal diagonal gate must rotate the qudits to have a nontrivial logical action. To state the bound, we write ∥t∥ := min k∈Z |t − k| for the distance from t ∈ T to the nearest integer. For a gate Uθ , we define the width wj of the j-th qudit as the length of the shortest arc of the circle T that contains all the angles θj,v j with vj ∈ V (Fig. 1). Adding a constant to the angles of the j-th qudit only multiplies 
+
+Uθ by a global phase and does not change the width. We can therefore take the angles as real numbers with 0 ≤ θj,v j ≤ wj . We define the total rotation angle as 
+
+W (θ) := 
+
+> n
+
+∑︂ 
+
+> j=1
+
+wj . (12) Let Uθ ∈ L have a nontrivial logical action, so that it has two distinct eigenvalues e2πiα 1 and e2πiα 2 on the code space. We define a logical phase difference of Uθ as 
+
+δ := α2 − α1 ∈ T, which is nonzero. The total rotation angle is then bounded below as follows. 
+
+Theorem 3 (Lower bound on the total rotation angle) .
+
+Let Uθ ∈ L have a logical phase difference δ. Then 
+
+W (θ) ≥
+
+⎧⎪⎪⎨⎪⎪⎩
+
+ddiag 
+
+2 if ddiag is even ,ddiag − 12 + ∥δ∥ if ddiag is odd .
+
+(13) 4           
+
+> 0
+> θj, 0
+> θj, 1
+> θj, 2
+> θj, 3
+> wj
+> FIG. 1. Width wjof the j-th qudit for |V|= 4. The angles
+> θj,v jare points on the circle Tof unit circumference, and wjis the length of the shortest arc (thick line) that contains them.
+
+The proof consists of two steps. With the angles taken as 0 ≤ θj,v j ≤ wj , the eigenvalues of Hθ in Eq. (11) satisfy 0 ≤ θ · qx ≤ W (θ). Let | ¯ψ1⟩ and | ¯ψ2⟩ be eigenvectors of 
+
+Uθ in the code space with eigenvalues e2πiα 1 and e2πiα 2 .We define Θl := {θ · qx |⟨︁ x⃓⃓ ¯ψl⟩︁ ̸ = 0 }, l = 1 , 2. (14) In the first step, we can construct a diagonal operator 
+
+p(Hθ) whose expectation values in | ¯ψ1⟩ and | ¯ψ2⟩ differ. Here, p is the Lagrange interpolating polynomial that vanishes on Θ 1 and equals unity on Θ 2. This operator 
+
+p(Hθ) is a sum of products of at most |Θ1| + |Θ2| − 1single-qudit diagonal operators, where |Θl| is the number of elements of Θ l. Since it is undetectable, we obtain 
+
+|Θ1| + |Θ2| ≥ ddiag + 1. This step uses the same moment conditions that Ref. [27] uses as necessary conditions in a code search. In the second step, we order the points of Θ 1 ∪ Θ2 as 
+
+t0 < t 1 < · · · . Every t ∈ Θl satisfies e2πit = e2πiα l . Two distinct points t and t′ therefore satisfy 
+
+|t − t′| ≥ {︄ 1 if t, t ′ ∈ Θl,
+
+∥δ∥ if t ∈ Θ1 and t′ ∈ Θ2. (15) Among three consecutive points, two belong to the same set, so that ti+2 − ti ≥ 1. Since 0 ≤ t0 and tddiag ≤
+
+W (θ), grouping the ddiag differences ti+1 −ti in pairs gives Eq. (13), where for odd ddiag the remaining difference is at least ∥δ∥.Since the right-hand side is nondecreasing in ddiag and 
+
+ddiag ≥ d, the bound also holds with the distance d in place of ddiag . In this form, it applies to every transversal logical gate U1 ⊗ · · · ⊗ Un, where the angles θj,v j are given by the eigenvalues e2πiθ j,v j of Uj .Theorem 3 has three direct consequences. First, the diagonal distance is bounded by the total rotation angle as ddiag ≤ 2W (θ) + 1 − 2∥δ∥, so that a nontrivial logical action with a small total rotation angle requires a small diagonal distance. Second, if ddiag ≥ 2 and W (θ) < 1, then Uθ is logically trivial. Third, fixing the angles turns Eq. (13) into a lower bound on the number of qudits. For qubits, if Uθ rotates every qubit by ±1/N with an integer N ≥ 2, then W (θ) = 
+
+n/N and 
+
+n ≥
+
+⎧⎪⎪⎨⎪⎪⎩
+
+N d diag 
+
+2 if ddiag is even ,N (ddiag − 1) 2 + N ∥δ∥ if ddiag is odd .
+
+(16) For example, a code on which T ⊗n acts as a logical T
+
+gate has N = 8 and ∥δ∥ = 1 /8, and it satisfies n ≥
+
+4ddiag − 3 for odd ddiag and n ≥ 4ddiag for even ddiag .Thus ddiag ≤ (n + 3) /4, and the diagonal distance, which is the distance against Z-type errors for qubits, is at most about a quarter of the number of qubits. For comparison, the transversal Singleton bound of Ref. [14] gives n ≥ 3dZ − 2 for a CSS code with one logical qubit and a transversal T gate, where dZ is the distance against Z-type errors. This corresponds to a relative distance dZ /n of at most about 1 /3. For the gate T ⊗n, our bound gives ddiag /n of at most about 1 /4for every qubit code, including non-CSS and nonadditive codes. 
+
+Tightness of the bound. —The four-qubit code in Eq. (9) satisfies our bound with equality. This code has d = 2 and ddiag = 3, and its gate has W = 4 /3, which equals the right-hand side of Eq. (13) for ddiag = 3 and ∥δ∥ = 1 /3. The bound with d in place of ddiag gives the weaker bound 
+
+W ≥ 1. More generally, we can construct permutation-invariant codes of every distance d ≥ 2 that satisfy our bound with equality. For integers N and M with d ≤ M ≤ N − d,the gate diag(1 , e 2πi/N )⊗n acts on such a code as the logical gate diag(1 , e 2πiM/N ). The code has the diagonal distance ddiag = d and n = dN/ 2 qubits for even d and 
+
+n = ( d − 1) N/ 2 + M qubits for odd d. Equation (16) holds with equality when d is even or M ≤ N/ 2. For odd d and even N , they agree with the codes of Ref. [37]. For d = 3, these codes include those of Ref. [21] and are among those of Ref. [38]. We extend them to even d and to odd N following the construction of Refs. [39, 40]. Our bound is also tight for the T gate. For N = 8 and 
+
+M = 1, we can construct codes with diagonal distance 
+
+ddiag on n = 4 ddiag − 3 qubits for every odd ddiag , for which ddiag ≤ (n + 3) /4 holds with equality, although their code distance is unity. For the distance d, a code on which T ⊗n acts as a logical 
+
+T gate requires n ≥ 9 for d = 2 and n ≥ 11 for d = 3. We can construct codes that satisfy both bounds with equality. The code on 11 qubits has the same length as the known permutation-invariant code [21, 38], on which 
+
+T ⊗11 acts as the logical T 3 gate. These values hold for the same gate T on every qubit. If the powers of T may differ between the qubits, a seven-qubit code with d = 3 is known [23]. 
+
+Example. —The structure theorem also gives the angles for a prescribed logical action. For the 15-qubit Reed– Muller code [41], the Smith normal form gives Q ∼= Z8,5and it returns the uniform angles θj, 1 − θj, 0 = 1 /8 for a generator of the group of logical actions. This is the known action of T ⊗15 as the logical T † gate, and its total rotation angle W = 15 /8 satisfies our bound W ≥ 9/8 for 
+
+ddiag = 3. 
+
+Summary and outlook. —In this work, we have deter-mined the group of logical actions of the transversal di-agonal gates of an arbitrary quantum code on a finite-dimensional Hilbert space and related it to the error detection capability in the same basis. This group is the Pontryagin dual of the charge group Q. It is finite if and only if every sum of single-qudit diagonal Hermitian operators that commutes with P is detectable. Each of its nontrivial elements requires a total rotation angle that is bounded below in terms of the diagonal distance. Our results suggest that the limitations on transversal gates are governed for each basis by the undetectable errors of the code. It would be interesting to compute the charge group Q for known families of codes and to clarify which structure of a quantum code it reflects. Ex-tensions to circuits with multi-qudit diagonal gates and to infinite-dimensional local Hilbert spaces will be reported in forthcoming papers. 
+
+Acknowledgments. —K.E. is supported by JST SPRING Grant No. JPMJSP2108 and JST NEXUS Grant No. JPMJNX26C2. J.H. is supported by MEXT Quantum Leap Flagship Program (MEXT Q-LEAP) Grant No. JPMXS0120319794, JST COI-NEXT Grant No. JP-MJPF2014, and JST CREST Grant No. JPMJCR24I3. 
+
+Use of AI tools. —Anthropic models (Claude Opus 5.5 and Claude Fable 5.2) and OpenAI models (GPT-6 Astra and GPT-6.2 Astra) were used in this work. They assisted with deriving the proofs, formalizing them in Lean, check-ing calculations, searching the literature, and drafting and editing the manuscript. The authors directed this work, verified all proofs and results themselves, and take responsibility for the final manuscript.  
+
+> ∗
+
+kokieha0331@g.ecc.u-tokyo.ac.jp  
+
+> †
+
+j.haruna1111@gmail.com [1] P. W. Shor, Fault-tolerant quantum computation, in Pro-ceedings of the 37th Conference on Foundations of Com-puter Science (IEEE, 1996) pp. 56–65. [2] D. Gottesman, Theory of fault-tolerant quantum compu-tation, Phys. Rev. A 57 , 127 (1998). [3] B. Eastin and E. Knill, Restrictions on transversal en-coded quantum gate sets, Phys. Rev. Lett. 102 , 110502 (2009). [4] J. Haruna, Homological origin of the transversal imple-mentability of logical diagonal gates in quantum CSS codes, Prog. Theor. Exp. Phys. 2026 , 083A03 (2026). [5] K. Ehara and J. Haruna, Homological classification of logical diagonal gates in the Clifford hierarchy (2026), arXiv:2611.39364. [6] M. A. Webster, A. O. Quintavalle, and S. D. Bartlett, Transversal diagonal logical operators for stabiliser codes, New J. Phys. 25 , 103018 (2023). [7] E. Camps-Moreno, H. H. L´ opez, G. L. Matthews, N. Ren-gaswamy, and R. San-Jos´ e, Transversal gates for quantum CSS codes (2026), arXiv:2601.21514. [8] J. Hu, Q. Liang, and R. Calderbank, Designing the quan-tum channels induced by diagonal gates, Quantum 6, 802 (2022). [9] J. T. Anderson and T. Jochym-O’Connor, Classification of transversal gates in qubit stabilizer codes, Quantum Inf. Comput. 16 , 771 (2016). [10] N. Rengaswamy, R. Calderbank, M. Newman, and H. D. Pfister, On optimality of CSS codes for transversal T ,IEEE J. Sel. Areas Inf. Theory 1, 499 (2020). [11] F. Pastawski and B. Yoshida, Fault-tolerant logical gates in quantum error-correcting codes, Phys. Rev. A 91 ,012305 (2015). [12] T. Jochym-O’Connor, A. Kubica, and T. J. Yoder, Dis-jointness of stabilizer codes and limitations on fault-tolerant logical gates, Phys. Rev. X 8, 021047 (2018). [13] S. Koutsioumpas, D. Banfield, and A. Kay, The smallest code with transversal T (2022), arXiv:2210.14066. [14] S. Prakash, A Singleton bound for codes with transversal non-Clifford gates, and a Tsfasman-Vl˘ adut ¸-Zink construc-tion for large alphabets (2026), arXiv:2612.00424. [15] P. Faist, S. Nezami, V. V. Albert, G. Salton, F. Pastawski, P. Hayden, and J. Preskill, Continuous symmetries and approximate quantum error correction, Phys. Rev. X 10 ,041018 (2020). [16] A. Kubica and R. Demkowicz-Dobrza´ nski, Using quantum metrological bounds in quantum error correction: a simple proof of the approximate Eastin–Knill theorem, Phys. Rev. Lett. 126 , 150503 (2021). [17] Z.-W. Liu and S. Zhou, Approximate symmetries and quantum error correction, npj Quantum Inf. 9, 119 (2023). [18] Z.-W. Liu and S. Zhou, Quantum error correction meets continuous symmetries: fundamental trade-offs and case studies (2021), arXiv:2111.06360. [19] H. Pollatsek and M. B. Ruskai, Permutationally invariant codes for quantum error correction, Linear Algebra Appl. 
+
+392 , 255 (2004). [20] J. A. Gross, Designing codes around interactions: the case of a spin, Phys. Rev. Lett. 127 , 010504 (2021). [21] E. Kubischta and I. Teixeira, Permutation-invariant quan-tum codes with transversal generalized phase gates, IEEE Trans. Inf. Theory 71 , 485 (2025). [22] X. He, S. Lu, and B. Zeng, Lean-verified discovery of exact nonadditive quantum codes with artificial intelligence assistants, PRX Intelligence 1, 023018 (2026). [23] C. Zhang, Z. Wu, S. Huang, and B. Zeng, Transver-sal gates in nonadditive quantum codes (2025), arXiv:2504.20847. [24] E. Kubischta and I. Teixeira, Family of quantum codes with exotic transversal gates, Phys. Rev. Lett. 131 , 240601 (2023). [25] E. Kubischta and I. Teixeira, Quantum codes from twisted unitary t-groups, Phys. Rev. Lett. 133 , 030602 (2024). [26] M. A. Webster, B. J. Brown, and S. D. Bartlett, The XP stabiliser formalism: a generalisation of the Pauli stabiliser formalism with arbitrary phases, Quantum 6,815 (2022). [27] X. He, C. Zhang, S. Huang, and B. Zeng, Finite classifica-tion of transversal diagonal gates beyond stabilizer codes 6
+
+(2026), arXiv:2610.29955. [28] See Supplemental Material of “Structure theorem and angle bound for transversal gates of quantum codes”. [29] D. S. Dummit and R. M. Foote, Abstract Algebra , 3rd ed. (Wiley, 2004). [30] W. Rudin, Fourier Analysis on Groups (Interscience, New York, 1962). [31] C. Vuillot, A. Ciani, and B. M. Terhal, Homological quan-tum rotor codes: logical qubits from torsion, Commun. Math. Phys. 405 , 53 (2024). [32] Y. Xu, Y. Wang, C. Vuillot, and V. V. Albert, Letting the tiger out of its cage: bosonic coding without concate-nation, Phys. Rev. X 15 , 041025 (2025). [33] C. Poirson, A. Leverrier, and C. Vuillot, Algebraic struc-ture of Tiger codes (2026), arXiv:2607.22460. [34] E. Knill and R. Laflamme, Theory of quantum error-correcting codes, Phys. Rev. A 55 , 900 (1997). [35] P. Gupta, A. Morello, and B. C. Sanders, Universal transversal gates (2024), arXiv:2410.07045. [36] E. Kubischta and I. Teixeira, Intrinsic quantum codes (2025), arXiv:2511.14840. [37] Y. Ouyang, Y. Jing, and G. K. Brennen, Measurement-free code-switching protocol for low-overhead quantum compu-tation using permutation-invariant codes, PRX Quantum 
+
+6, 040341 (2025). [38] A. Aydin, M. A. Alekseyev, and A. Barg, A family of permutationally invariant quantum codes, Quantum 8,1321 (2024). [39] R. Movassagh and Y. Ouyang, Constructing quantum codes from any classical code and their embedding in ground space of local Hamiltonians, Quantum 8, 1541 (2024). [40] Y. Ouyang, Permutation-invariant quantum codes, Phys. Rev. A 90 , 062317 (2014). [41] S. Bravyi and A. Kitaev, Universal quantum computation with ideal Clifford gates and noisy ancillas, Phys. Rev. A 
+
+71 , 022316 (2005). 7
+
+# Supplemental Material of 
+
+## Structure theorem and angle bound for transversal gates of quantum codes 
+
+> CONTENTS
+
+I. Preliminaries 7A. Support and diagonal operators 7B. Characters and subgroups of ZL 7II. Proofs of the main results 9A. Proof of Theorem 1 9B. Proof of Theorem 2 10 C. Proof of Corollary 1 11 D. Proof of Theorem 3 11 III. Tightness of the bound 13 A. The four-qubit code 13 B. Permutation-invariant codes 14 C. The transversal T gate 17  
+
+> I. PRELIMINARIES
+
+We use the setup and notation of the main text.  
+
+> A. Support and diagonal operators
+
+We first show that Qconn ⊂ Q supp , which the definition of the charge group Q uses. Since P is an orthogonal projector, we have Px,x =∑︁ y∈V n |Px,y |2, so that Px,y ̸ = 0 implies x, y ∈ supp Hc. This gives Qconn ⊂ Q supp .We next prove a lemma, which gives necessary and sufficient conditions for a diagonal operator to commute with P
+
+and to act as a scalar on the code space. 
+
+Lemma S1 (Logicality condition) . We consider a diagonal operator D with the diagonal elements f (x) ∈ C for 
+
+x ∈ V n.(a) DP = P D if and only if f (x) = f (y) for every connected pair (x, y ).(b) DP = cP with c ∈ C if and only if f (x) = c for every x ∈ supp Hc.Proof. (a) The matrix elements of DP − P D are ( f (x) − f (y)) Px,y , which proves the claim. (b) The diagonal element of ( D − c)P at x ∈ supp Hc is ( f (x) − c)Px,x , so that f (x) = c on supp Hc is necessary. It is also sufficient, because the rows of P outside supp Hc vanish.   
+
+> B. Characters and subgroups of ZL
+
+We review standard facts on the subgroups of ZL and their characters, where L ≥ 1 is an integer, and we set 
+
+L = n|V | in the proofs of the main results. We identify U(1) with T through e2πit ↔ t.A character of an abelian group K is a homomorphism from K to U(1). We define the set of characters of K as Hom( K, U(1)) := {χ : K → T | χ(a + b) = χ(a) + χ(b) for all a, b ∈ K}. (S1) This set is an abelian group under pointwise addition ( χ + χ′)( a) := χ(a) + χ′(a). This group is called the Pontryagin dual of K [30]. 8We first show that we can extend the domain K′ of every character χ′ of a subgroup K′ ⊂ K to K. This means that there is a character χ of K with χ(a) = χ′(a) for all a ∈ K′. We then say that χ′ can be extended to K, and we call χ
+
+an extension of χ′. We assume that K is finitely generated, which means that there are elements g1, . . . , g ℓ ∈ K with 
+
+K ={︂ 
+
+> ℓ
+
+∑︂ 
+
+> i=1
+
+cigi⃓⃓⃓ c1, . . . , c ℓ ∈ Z}︂ . (S2) 
+
+Lemma S2 (Extension of characters) . Let K be a finitely generated abelian group and K′ ⊂ K a subgroup. Every character of K′ can be extended to K.Proof. Let χ′ be a character of K′ and let g ∈ K \ K′. The set {c ∈ Z | cg ∈ K′} is a subgroup of Z and equals mZ
+
+for some m ≥ 0. If m ≥ 1 we choose u ∈ T with 
+
+mu = χ′(mg ), (S3) which is possible because every element of T is divisible by m, and if m = 0 we choose u arbitrarily. We set 
+
+χ(h + cg ) := χ′(h) + cu (S4) for h ∈ K′ and c ∈ Z. If h1 + c1g = h2 + c2g, then ( c1 − c2)g = h2 − h1 ∈ K′, so that c1 − c2 = mz for an integer z and 
+
+χ′(h2 − h1) = zχ ′(mg ) = ( c1 − c2)u. (S5) Hence χ is a well-defined character of K′ + Zg that extends χ′.Since K is finitely generated, adding generators one at a time gives an extension to K.We next define the annihilator of a subgroup of ZL and show that the quotient of two annihilators is a Pontryagin dual. For q ∈ ZL and θ in TL or RL, we write θ · q := ∑︁ La=1 θaqa. For a subgroup K ⊂ ZL, we define the annihilator 
+
+K⊥ and the real orthogonal complement K⊥ 
+
+> R
+
+as 
+
+K⊥ := {θ ∈ TL | θ · q = 0 for all q ∈ K}, K⊥ 
+
+> R
+
+:= {θ ∈ RL | θ · q = 0 for all q ∈ K}. (S6) 
+
+Lemma S3 (Quotient of annihilators) . For subgroups K′ ⊂ K ⊂ ZL, we have 
+
+(K′)⊥/K ⊥ ∼= Hom( K/K ′, U(1)) . (S7) 
+
+Proof. We define the map Φ : ( K′)⊥ → Hom( K/K ′, U(1)), θ ↦ → Φθ , by Φθ ([ q]) := θ · q, (S8) where [ q] is the class of q ∈ K in K/K ′. The value θ · q depends only on [ q], so that Φ is a well-defined homomorphism. The kernel of Φ consists of all θ with θ · q = 0 for all q ∈ K, which is K⊥.For the surjectivity, let ξ ∈ Hom( K/K ′, U(1)). The map q ↦ → ξ([ q]) is a character of K that vanishes on K′, and by Lemma S2 it extends to a character χ of ZL. Let θa ∈ T be the value of χ on the a-th standard basis vector of ZL.Then 
+
+χ(q) = 
+
+> L
+
+∑︂ 
+
+> a=1
+
+θaqa = θ · q (S9) for all q ∈ ZL, so that θ ∈ (K′)⊥ and Φ θ = ξ.We then determine the Pontryagin dual of a finitely generated abelian group. A finitely generated abelian group 
+
+K is isomorphic to Zr ⊕⨁︁ i Zmi with a unique integer r = rank K and integers mi ≥ 2 [29]. Every character χ of a direct sum K1 ⊕ K2 is written as χ(a1, a 2) = χ1(a1) + χ2(a2) with characters χ1 of K1 and χ2 of K2, so that Hom( K1 ⊕ K2, U(1)) ∼= Hom( K1, U(1)) × Hom( K2, U(1)) . (S10) 9A character of Z is determined by the image of 1, and a character of Zm by an element u ∈ T with mu = 0, so that Hom( Z, U(1)) ∼= U(1) and Hom( Zm, U(1)) ∼= Zm. Therefore Hom( K, U(1)) ∼= U(1) r ×∏︂ 
+
+> i
+
+Zmi , (S11) and Hom( K, U(1)) is finite if and only if rank K = 0. Finally, we show that the rank of the quotient K/K ′ is the difference of the dimensions of the orthogonal complements (K′)⊥ 
+
+> R
+
+and K⊥ 
+
+> R
+
+.
+
+Lemma S4 (Ranks) . For subgroups K′ ⊂ K ⊂ ZL, we have 
+
+dim R(K′)⊥ 
+
+> R
+
+− dim R K⊥ 
+
+> R
+
+= rank( K/K ′). (S12) 
+
+Proof. A subgroup of ZL has a Z-basis [29]. By the Smith normal form of integer matrices [29], we can choose a 
+
+Z-basis b1, . . . , b k of K, an integer k′ ≤ k, and positive integers a1, . . . , a k′ such that a1b1, . . . , a k′ bk′ is a Z-basis of K′.The quotient is 
+
+K/K ′ ∼= Zk−k′
+
+⊕
+
+> k′
+
+⨁︂ 
+
+> i=1
+
+Zai , (S13) whose rank is k − k′.We show that b1, . . . , b k are linearly independent over R. The equation 
+
+> k
+
+∑︂ 
+
+> i=1
+
+cibi = 0 (S14) for c ∈ Rk is a system of linear equations with integer coefficients, and Gaussian elimination gives a basis of its solution space that consists of rational vectors. A rational solution multiplied by a common denominator of its components is an integer solution, which vanishes because b1, . . . , b k is a Z-basis. The only solution is therefore c = 0. Hence dim R span R K = k, and likewise dim R span R K′ = k′. The space K⊥ 
+
+> R
+
+is the orthogonal complement of span R K in RL,so that dim R K⊥ 
+
+> R
+
+= L − k, dim R(K′)⊥ 
+
+> R
+
+= L − k′, (S15) which proves the claim. 
+
+II. PROOFS OF THE MAIN RESULTS A. Proof of Theorem 1 
+
+Proof. The gate Uθ is a diagonal operator with the diagonal elements e2πi θ ·qx , and a unitary U satisfies U Hc = Hc if and only if U P = P U . By Lemma S1(a), Uθ ∈ L is therefore equivalent to 
+
+θ · (qx − qy ) = 0 in T for every connected pair ( x, y ), (S16) which is the condition θ ∈ Q ⊥
+
+> conn
+
+. By Lemma S1(b), Uθ ∈ I is equivalent to 
+
+θ · (qx − qy ) = 0 in T for all x, y ∈ supp Hc, (S17) which is the condition θ ∈ Q ⊥
+
+> supp
+
+.Since Uθ Uθ′ = Uθ+θ′ , the map θ ↦ → [Uθ] is a surjective homomorphism from Q⊥ 
+
+> conn
+
+to L/I with kernel Q⊥
+
+> supp
+
+.Together with Lemma S3 for K′ = Qconn and K = Qsupp , we obtain 
+
+L/I ∼= Q⊥
+
+> conn
+
+/Q⊥ 
+
+> supp
+
+∼= Hom( Q, U(1)) . (S18) The composite isomorphism sends the class [ Uθ ] to the character Φ θ of Q defined in Eq. (S8) for this choice of K′ and 
+
+K, which is Φθ ([ q]) = θ · q for q ∈ Q supp . (S19) The charge group Q is finitely generated, because Qsupp is generated by finitely many vectors qx − qy . By Eq. (S11), 
+
+L/I is finite if and only if rank Q = 0, which holds if and only if Q is finite. 10 
+
+B. Proof of Theorem 2 
+
+An operator E is detectable if P EP = cP for some c ∈ C, which is a linear condition on E [34]. The distance d is the smallest number of qudits that support an undetectable operator, and the diagonal distance ddiag is the same quantity for operators diagonal in the product basis. With |vj ⟩⟨ vj |j =∑︁ x∈V n δxj ,v j |x⟩⟨ x| acting on the j-th qudit, the generators of the main text are the operators 
+
+Hθ := 
+
+> n
+
+∑︂ 
+
+> j=1
+
+∑︂ vj ∈V
+
+θj,v j |vj ⟩⟨ vj |j =∑︂  
+
+> x∈Vn
+
+(θ · qx) |x⟩⟨ x| , θ ∈ Rn×| V |. (S20) 
+
+Proposition S5. For every code, the following statements hold. (a) A generator Hθ commutes with P if and only if θ ∈ Q conn ⊥ 
+
+> R
+
+.(b) A generator Hθ that commutes with P is detectable if and only if θ ∈ Q supp ⊥ 
+
+> R
+
+.(c) The generators Hθ are detectable for all θ ∈ Rn×| V | if and only if ddiag ≥ 2.Proof. (a) The operator Hθ is diagonal with the diagonal elements θ · qx. By Lemma S1(a), Hθ P = P H θ is equivalent to 
+
+θ · (qx − qy ) = 0 in R for every connected pair ( x, y ), (S21) which is the condition θ ∈ Q conn ⊥ 
+
+> R
+
+.(b) If Hθ P = P H θ, then P H θ P = Hθ P , so that P H θ P = cP is equivalent to Hθ P = cP . By Lemma S1(b), this holds for some c if and only if θ · qx is constant on supp Hc, which is 
+
+θ · (qx − qy ) = 0 in R for all x, y ∈ supp Hc. (S22) This is the condition θ ∈ Q supp ⊥ 
+
+> R
+
+.(c) Every operator |vj ⟩⟨ vj |j is a generator, every generator is a real linear combination of these operators, and every diagonal operator on one qudit is a complex linear combination of them. By linearity of detectability, all generators are detectable if and only if all diagonal operators on one qudit are detectable, which is ddiag ≥ 2. 
+
+Proof of Theorem 2. By Theorem 1, L/I is finite if and only if rank Q = 0. By Lemma S4 with K′ = Qconn and 
+
+K = Qsupp , we have dim R Qconn ⊥ 
+
+> R
+
+− dim R Qsupp ⊥ 
+
+> R
+
+= rank Q. (S23) Since Qsupp ⊥ 
+
+> R
+
+⊂ Q conn ⊥ 
+
+> R
+
+, we have rank Q = 0 if and only if Qconn ⊥ 
+
+> R
+
+= Qsupp ⊥ 
+
+> R
+
+. By Proposition S5(a) and (b), this equality holds if and only if every generator Hθ that commutes with P is detectable, which is the first statement of the theorem. If ddiag ≥ 2, every generator is detectable by Proposition S5(c), which is the second statement. The condition ddiag ≥ 2 is sufficient but not necessary for the finiteness. An example is the two-qubit code spanned by ( |00 ⟩ + |01 ⟩ + |10 ⟩)/√3 and |11 ⟩. The operator Z1 is undetectable, because its expectation values in these two states are 1 /3 and −1. The differences qx − q00 belong to Qconn as follows. 
+
+q01 − q00 ∈ Q conn since (00 , 01) is connected ,q10 − q00 ∈ Q conn since (00 , 10) is connected ,q11 − q00 = ( q10 − q00 ) + ( q01 − q00 ) ∈ Q conn . (S24) Hence Qsupp = Qconn and Q = 0. 11  
+
+> C. Proof of Corollary 1
+
+The group LT consists of the unitaries U = U1 ⊗ · · · ⊗ Un with U Hc = Hc, and IT is its subgroup of logically trivial elements. The group IT is a normal subgroup of LT, because it is the kernel of the homomorphism that sends U
+
+to the class of U |Hc modulo global phases. We prove that LT/IT is finite if and only if every sum H =∑︁ nj=1 hj of single-qudit Hermitian operators that commutes with P is detectable. 
+
+Proof of Corollary 1. Necessity. Suppose that a sum H =∑︁ j hj of single-qudit Hermitian operators commutes with P
+
+and is undetectable. Then P HP = HP is not a multiple of P , and the restriction of H to Hc has two eigenvalues a̸ = b.For real t, the unitary e2πitH = e2πith 1 ⊗ · · · ⊗ e2πith n belongs to LT, and its restriction to Hc has the eigenvalues 
+
+e2πita and e2πitb . Their ratio e2πit (a−b) is not changed by a global phase and takes every value in U(1) as t varies, so that LT/IT is infinite. 
+
+Sufficiency. Suppose that every such sum that commutes with P is detectable. We consider the compact group G
+
+and the continuous homomorphism μ from G to the unitary group of Hp defined by 
+
+G := U( |V |)n, μ(u1, . . . , u n) := u1 ⊗ · · · ⊗ un, (S25) and the subgroups 
+
+GL := {u ∈ G | μ(u)P = P μ (u)}, GI := {u ∈ GL | μ(u) ∈ I T}. (S26) The subgroup GL is closed in G and hence compact, and μ(GL) = LT. We show that GI contains a neighborhood of the identity of GL, which implies that GI has finite index in GL.Let N be the set of all u = ( u1, . . . , u n) ∈ G such that every eigenvalue e2πiϕ of every uj satisfies |ϕ| < 1/(2 n). This condition is equivalent to ∥uj − 1∥ < 2 sin( π/ (2 n)) in the operator norm, so that N is an open neighborhood of the identity. For u ∈ N , let hj be the Hermitian matrix obtained from uj by replacing each eigenvalue e2πiϕ with 
+
+ϕ ∈ (−1/(2 n), 1/(2 n)), and let H := ∑︁ nj=1 hj . Then 
+
+μ(u) = 
+
+> n
+
+⨂︂ 
+
+> j=1
+
+e2πih j = e2πiH , (S27) and the eigenvalues of H lie in ( −1/2, 1/2). Since ϕ ↦ → e2πiϕ is injective on ( −1/2, 1/2), distinct eigenvalues of H
+
+correspond to distinct eigenvalues of μ(u), and Lagrange interpolation gives a polynomial p with H = p(μ(u)). Let u ∈ GL ∩ N . Since μ(u) commutes with P , so does H = p(μ(u)). By assumption, there is c ∈ R with P HP = cP ,and with HP = P H we obtain 
+
+HP = cP, μ(u)P = e2πiH P = e2πic P. (S28) Hence GL ∩ N ⊂ GI . A subgroup that contains a neighborhood of the identity is open, and its cosets are disjoint open sets that cover the compact group GL, so that GI has finite index in GL. The map μ induces a surjective homomorphism GL/G I → L T/IT, and LT/IT is finite. The argument for the sufficiency follows the proof of Eastin and Knill [3], with the Lie algebra replaced by the logarithm of a unitary close to the identity. Their argument needs the detectability assumption only for the sums H
+
+that commute with P . 
+
+> D. Proof of Theorem 3
+
+Proof. Subtracting from the angles of the j-th qudit a constant that does not depend on vj multiplies Uθ by a scalar, so that the gate remains logical with the same logical phase differences and the same widths. For every j, we subtract the initial point of the shortest arc that contains the angles of the j-th qudit. The angles are then represented by real numbers with 0 ≤ θj,v j ≤ wj for all j and vj ∈ V , and we regard θ as an element of Rn×| V |. Since θ · qx =∑︁ nj=1 θj,x j ,we obtain 0 ≤ θ · qx ≤ W (θ) for all x ∈ V n. (S29) 12 Let | ¯ψ1⟩ , | ¯ψ2⟩ ∈ H c be normalized eigenvectors of Uθ with 
+
+Uθ | ¯ψl⟩ = e2πiα l | ¯ψl⟩ , l = 1 , 2, δ = α2 − α1̸ = 0 . (S30) We set Θl := {θ · qx |⟨︁ x⃓⃓ ¯ψl⟩︁ ̸ = 0 } ⊂ R, l = 1 , 2. (S31) Since Uθ |x⟩ = e2πi θ ·qx |x⟩, every point t ∈ Θl satisfies e2πit = e2πiα l . Two points of the same set therefore differ by an integer, and a point of Θ 1 and a point of Θ 2 differ by ±δ modulo Z. In particular, Θ 1 ∩ Θ2 = ∅.We show that 
+
+|Θ1| + |Θ2| ≥ ddiag + 1 . (S32) Let p be the Lagrange interpolating polynomial of degree at most |Θ1| + |Θ2| − 1 that vanishes on Θ 1 and equals unity on Θ 2. With Hθ of Eq. (S20), the operator 
+
+p(Hθ ) = ∑︂  
+
+> x∈Vn
+
+p(θ · qx) |x⟩⟨ x| (S33) satisfies ⟨︁ 
+
+¯ψl⃓⃓ p(Hθ )⃓⃓ ¯ψl⟩︁ =∑︂  
+
+> x∈Vn
+
+p(θ · qx) |⟨︁ x⃓⃓ ¯ψl⟩︁ |2 ={︄ 0, l = 1 ,
+
+1, l = 2 . (S34) The power Hkθ is a sum of products of k operators |vj ⟩⟨ vj |j , and each product is a diagonal operator on at most k
+
+qudits. Hence p(Hθ) is a sum of diagonal operators on at most |Θ1| + |Θ2| − 1 qudits. If ddiag ≥ | Θ1| + |Θ2|, all of them are detectable, and so is p(Hθ ) by linearity. Then p(Hθ ) has the same expectation value in | ¯ψ1⟩ and | ¯ψ2⟩, which contradicts Eq. (S34). Therefore ddiag < |Θ1| + |Θ2|.By Eqs. (S32) and (S29), we can choose ddiag + 1 points of Θ 1 ∪ Θ2 with 0 ≤ t0 < t 1 < · · · < t ddiag ≤ W (θ). We claim that 
+
+ti+1 − ti ≥ ∥ δ∥, ti+2 − ti ≥ 1. (S35) The difference of two distinct points of Θ 1 ∪ Θ2 is a nonzero integer or a real number equal to ±δ modulo Z, and in both cases its absolute value is at least ∥δ∥. Among three consecutive points ti < t i+1 < t i+2 , two belong to the same set Θ l, and their difference is a nonzero integer (Fig. S1). These two points lie between ti and ti+2 , which gives 
+
+ti+2 − ti ≥ 1. We group the differences of consecutive points in pairs. For even ddiag , we obtain 
+
+W (θ) ≥ tddiag − t0 = 
+
+> ddiag /2
+
+∑︂ 
+
+> i=1
+
+(t2i − t2i−2) ≥ ddiag 
+
+2 , (S36) and for odd ddiag ,
+
+W (θ) ≥ tddiag − t0 = 
+
+> (ddiag −1) /2
+
+∑︂ 
+
+> i=1
+
+(t2i − t2i−2) + ( tddiag − tddiag −1) ≥ ddiag − 12 + ∥δ∥. (S37) This proves Eq. (13). The right-hand side of Eq. (13) is nondecreasing in ddiag , because replacing ddiag by ddiag + 1 increases it by ∥δ∥ for even ddiag and by 1 − ∥ δ∥ for odd ddiag . Since d ≤ ddiag , Eq. (13) also holds with ddiag replaced by d.
+
+Corollary S6. Let Uθ ∈ L have a logical phase difference δ.(a) ddiag ≤ 2W (θ) + 1 − 2∥δ∥.(b) If ddiag ≥ 2, then W (θ) ≥ 1.13 
+
+(a) 
+
+ti ti+1 ti+2 
+
+nonzero integer (b) 
+
+ti ti+1 ti+2 
+
+nonzero integer (c) 
+
+ti ti+1 ti+2 
+
+nonzero integer point of Θ 1
+
+point of Θ 2
+
+FIG. S1. Three consecutive points ti < t i+1 < t i+2 of Θ 1 ∪ Θ2. Two of the three points belong to the same set, and their difference is a nonzero integer. In each of the cases (a), (b), and (c), and in the cases with Θ 1 and Θ 2 exchanged, ti+2 − ti ≥ 1. 
+
+(c) For qubits, if θj, 1 − θj, 0 = ±1/N for all j with an integer N ≥ 2, then 
+
+n ≥
+
+⎧⎪⎪⎨⎪⎪⎩
+
+N d diag 
+
+2 if ddiag is even ,N (ddiag − 1) 2 + N ∥δ∥ if ddiag is odd .
+
+(S38) 
+
+Proof. (a) For odd ddiag , Eq. (13) is W (θ) ≥ (ddiag − 1) /2 + ∥δ∥. For even ddiag , it is W (θ) ≥ ddiag /2, and 1 − 2∥δ∥ ≥ 0. (b) The right-hand side of Eq. (13) is nondecreasing in ddiag and equals unity for ddiag = 2. (c) For qubits, wj = ∥θj, 1 − θj, 0∥ = 1 /N , so that W (θ) = n/N .For N = 8 and ∥δ∥ = 1 /8, part (c) gives n ≥ 4ddiag for even ddiag and n ≥ 4ddiag − 3 for odd ddiag , which implies the bound ddiag ≤ (n + 3) /4 of the main text. 
+
+III. TIGHTNESS OF THE BOUND A. The four-qubit code 
+
+We show that the four-qubit code of Eq. (9) has ddiag = 3, d = 2, and Q ∼= Z3, and that the gate diag(1 , e 2πi/ 3)⊗4
+
+acts as the logical gate diag(1 , e 2πi/ 3) and satisfies the bound of Eq. (13) with equality. For distinct i, j, k , a direct computation shows that 
+
+P Z iP = 0 , P Z iZj P = 13 P, P Z iZj ZkP = 23 (|¯0⟩⟨ ¯0| − | ¯1⟩⟨ ¯1|) . (S39) The diagonal operators on two qubits i, j are spanned by 1, Zi, Zj , and ZiZj , which are detectable. The operator 
+
+ZiZj Zk is undetectable, so that ddiag = 3. We also have 
+
+P X iP = P Y iP = 0 , (S40) which gives d ≥ 2 together with P Z iP = 0. For i̸ = j, we have 
+
+⟨¯0|XiZj |¯1⟩ = −√23 , (S41) so that d = 2. A pair ( x, y ) is connected if the weights |x| and |y| both lie in {0, 3} or both lie in {1, 4}, so that qx − qy ∈ Q conn 
+
+for such a pair. Figure S2 shows the support and the connected pairs. The charge group Q is therefore generated by the class [ q1111 − q0000 ], and [ qx − q0000 ] = [ q1111 − q0000 ] for every x with |x| ∈ { 1, 4}. Since the pair ( x, 0000) is connected for every x with |x| = 3, we have 3( q1111 − q0000 ) = ∑︂ 
+
+> |x|=3
+
+(qx − q0000 ) ∈ Q conn , (S42) 14 
+
+Hp
+
+0011 0101 0110 1001 1010 1100 
+
+|x| = 2 
+
+Qsupp 
+
+Qconn Qconn 
+
+0000 0111 1011 1101 1110 
+
+|x| ∈ { 0, 3}
+
+1111 1000 0100 0010 0001 
+
+|x| ∈ { 1, 4}
+
+q1111 − q0000 
+
+FIG. S2. Support of the four-qubit code of Eq. (9). The circles are the basis states |x⟩ of Hp. The black and white circles are the states with x ∈ supp Hc, and the gray circles are the remaining states, which have |x| = 2. A line joins each connected pair. The differences qx − qy of the states within each shaded region generate Qconn , and the differences of all states in the region labeled Qsupp generate Qsupp .
+
+so that 3[ q1111 − q0000 ] = 0. This class is nonzero, because the homomorphism q ↦ →∑︁ j qj, 1 mod 3 vanishes on Qconn 
+
+and equals unity on q1111 − q0000 . We therefore obtain 
+
+Q = {0, [q1111 − q0000 ], 2[ q1111 − q0000 ]} ∼= Z3. (S43) By Theorem 1, the group of logical actions is L/I ∼= Z3. It is generated by the logical gate diag(1 , e 2πi/ 3), which is implemented by diag(1 , e 2πi/ 3)⊗4. As for the bound, every qubit has the width wj = 1 /3 and the logical phase difference is δ = 1 /3, so that W (θ) = 4 /3 = ( ddiag − 1) /2 + ∥δ∥.
+
+B. Permutation-invariant codes 
+
+We construct permutation-invariant codes with ddiag = ℓ for every integer ℓ ≥ 1 and show that they satisfy the bound of Eq. (13) with equality. For integers N ≥ 2, ℓ ≥ 1, 1 ≤ M < N , and 0 ≤ k ≤ ℓ, we define 
+
+nk := 
+
+⎧⎪⎪⎨⎪⎪⎩
+
+kN 
+
+2 if k is even ,
+
+(k − 1) N
+
+2 + M if k is odd ,
+
+(S44) and 
+
+n := nℓ, λk := ∏︂  
+
+> 0≤j≤ℓj̸=k
+
+(nk − nj )−1, s := ∑︂  
+
+> keven
+
+|λk|. (S45) The points 0 = n0 < n 1 < · · · < n ℓ = n alternate between the residues 0 and M modulo N . Since nk − nj is positive for j < k and negative for j > k , the coefficients satisfy 
+
+λk = ( −1) ℓ−k|λk|. (S46) The Dicke state of n qubits with weight w is defined as 
+
+|Dnw⟩ := (︃ nw)︃ 
+
+> −1/2
+
+∑︂ 
+
+> x∈{ 0,1}n
+> |x|=w
+
+|x⟩ , (S47) 15 where |x| is the Hamming weight of x and (︁ nw)︁ is the binomial coefficient. This state is invariant under any permutation of the qubits. We first show two properties of the coefficients λk and a property of the Dicke states. 
+
+Lemma S7 (Interpolation coefficients and Dicke states) . The coefficients λk and the Dicke states |Dnw⟩ have the following properties. (a) Every polynomial f of degree less than ℓ satisfies 
+
+> ℓ
+
+∑︂ 
+
+> k=0
+
+λkf (nk) = 0 . (S48) 
+
+(b) The coefficients λk satisfy ∑︂  
+
+> kodd
+
+|λk| =∑︂  
+
+> keven
+
+|λk| = s. (S49) 
+
+(c) For every operator E on t qubits, the expectation value ⟨Dnw|E|Dnw⟩ is a polynomial in w of degree at most t.Proof. (a) Every polynomial f of degree at most ℓ agrees with its Lagrange interpolation on the points n0, . . . , n ℓ,
+
+f (z) = 
+
+> ℓ
+
+∑︂ 
+
+> k=0
+
+f (nk)∏︂  
+
+> 0≤j≤ℓj̸=k
+
+z − nj
+
+nk − nj
+
+. (S50) The coefficient of zℓ on the right-hand side is ∑︁ k λkf (nk), which vanishes if the degree of f is less than ℓ.(b) For f = 1, Eq. (S48) reads ∑︁ k λk = 0. By Eq. (S46), the sums of |λk| over odd k and over even k agree. (c) Since the Dicke states are permutation invariant, we can take the t qubits to be the first t qubits, and E is a linear combination of the operators |a⟩⟨ b| ⊗ 1 with a, b ∈ { 0, 1}t. The state |Dnw⟩ is the uniform superposition of the (︁ 
+
+> nw
+
+)︁ strings of weight w, and (︁ n−tw−| a|)︁ of them begin with a, so that 
+
+⟨Dnw|(︁ |a⟩⟨ b| ⊗ 1)︁ |Dnw⟩ = δ|a|,|b|(︃ n − tw − | a|)︃(︃ 
+
+nw)︃ 
+
+> −1
+
+= δ|a|,|b|
+
+(n − t)! 
+
+n!
+
+> |a|− 1
+
+∏︂ 
+
+> i=0
+
+(w − i)
+
+> t−| a|− 1
+
+∏︂ 
+
+> i=0
+
+(n − w − i). (S51) The right-hand side is a polynomial in w of degree at most t.Using these quantities, we define the code states 
+
+|¯0⟩ := 1
+
+√s∑︂ k even √︁ 
+
+|λk| | Dnnk ⟩ , |¯1⟩ := 1
+
+√s∑︂ k odd √︁ 
+
+|λk| | Dnnk ⟩ . (S52) They are superpositions of Dicke states and are therefore permutation invariant. They are orthonormal, because Dicke states of different weights are orthogonal and Eq. (S49) holds. We consider the transversal diagonal gate 
+
+Uθ := diag(1 , e 2πi/N )⊗n =∑︂ 
+
+> x∈{ 0,1}n
+
+e2πi |x|/N |x⟩⟨ x| . (S53) We first show that Uθ acts on the code as the logical gate diag(1 , e 2πiM/N ). The gate Uθ multiplies a Dicke state of weight w by e2πiw/N , and the weights satisfy 
+
+nk ≡{︄ 0 if k is even ,M if k is odd (mod N ). (S54) 16 We therefore obtain 
+
+Uθ |¯0⟩ = |¯0⟩ , Uθ |¯1⟩ = e2πiM/N |¯1⟩ . (S55) We next show that the code has ddiag ≥ ℓ. Let E be a diagonal operator on t < ℓ qubits. Since E preserves the weight, we have ⟨︂ 
+
+Dnnk⃓⃓⃓ E⃓⃓⃓ Dnnk′⟩︂ = 0 for k̸ = k′. (S56) The off-diagonal matrix elements ⟨¯0|E|¯1⟩ and ⟨¯1|E|¯0⟩ therefore vanish, and the diagonal matrix elements are 
+
+⟨¯0|E|¯0⟩ = 1
+
+s∑︂ k even 
+
+|λk|⟨︁ Dnnk⃓⃓ E⃓⃓ Dnnk⟩︁ ,
+
+⟨¯1|E|¯1⟩ = 1
+
+s∑︂ k odd 
+
+|λk|⟨︁ Dnnk⃓⃓ E⃓⃓ Dnnk⟩︁ . (S57) By Eq. (S46), we have |λk| = ( −1) ℓλk for even k and |λk| = −(−1) ℓλk for odd k, so that 
+
+⟨¯0|E|¯0⟩ − ⟨ ¯1|E|¯1⟩ = (−1) ℓ
+
+s
+
+> ℓ
+
+∑︂ 
+
+> k=0
+
+λk⟨︁ Dnnk⃓⃓ E⃓⃓ Dnnk⟩︁ . (S58) By Lemma S7(c), f (w) := ⟨Dnw|E|Dnw⟩ is a polynomial in w of degree at most t < ℓ . Lemma S7(a) then shows that the right-hand side of Eq. (S58) vanishes. The operator E is therefore detectable. We also show that the code has d ≥ ℓ if ℓ ≤ M ≤ N − ℓ. In this case, two distinct weights nk and nk′ satisfy 
+
+|nk − nk′ | ≥ min( M, N − M ) ≥ ℓ, (S59) and an arbitrary operator E on t < ℓ qubits changes the weight by at most t. Equation (S56) therefore holds for every operator E on t < ℓ qubits. The argument for the diagonal operators uses only Eq. (S56) and Lemma S7, so that every operator E on t < ℓ qubits is detectable. Since ddiag ≥ d by definition, we obtain ddiag ≥ d ≥ ℓ in this case. Finally, we show that the code has ddiag ≤ ℓ. The gate Uθ of Eq. (S53) rotates every qubit by 1 /N and has the logical phase difference δ := M/N . Theorem 3 therefore gives 
+
+nN ≥
+
+⎧⎪⎪⎨⎪⎪⎩
+
+ddiag 
+
+2 if ddiag is even ,ddiag − 12 + ∥δ∥ if ddiag is odd .
+
+(S60) The left-hand side is the total rotation angle 
+
+W = nN = nℓ
+
+N =
+
+⎧⎪⎪⎨⎪⎪⎩
+
+ℓ
+
+2 if ℓ is even ,ℓ − 12 + δ if ℓ is odd .
+
+(S61) The right-hand side of Eq. (S60) is nondecreasing in ddiag , and its value at ddiag = ℓ + 1 is larger than W of Eq. (S61), because ∥δ∥ > 0 and δ < 1. Equation (S60) therefore gives ddiag ≤ ℓ. Together with ddiag ≥ ℓ, we obtain 
+
+ddiag = ℓ, (S62) and d = ddiag = ℓ if ℓ ≤ M ≤ N − ℓ.With ddiag = ℓ, the bound of Eq. (S60) reads 
+
+W ≥
+
+⎧⎪⎪⎨⎪⎪⎩
+
+ℓ
+
+2 if ℓ is even ,ℓ − 12 + ∥δ∥ if ℓ is odd .
+
+(S63) 17 Since ∥δ∥ = δ for M ≤ N/ 2, Eq. (S61) satisfies this bound with equality if ℓ is even or M ≤ N/ 2. For odd ℓ and 
+
+M > N/ 2, the code with M replaced by N − M and with |¯0⟩ and |¯1⟩ exchanged satisfies the bound with equality for the same δ.We comment on the relation of the codes of Eq. (S52) to the literature. For all parameters, these codes arise from the construction of Movassagh and Ouyang [39, 40], which chooses separated Dicke weights and determines the coefficients from the kernel of the matrix of expectation values. For odd ℓ and even N , the codes agree with the codes of Ref. [37], where the distance was shown to be at least ℓ for ℓ ≤ M ≤ N − ℓ.   
+
+> C. The transversal Tgate
+
+We apply the construction of Eq. (S52) to the transversal T gate, which corresponds to N = 8 and M = 1. In this case, we obtain a qubit code with one logical qubit and arbitrary diagonal distance ddiag ≥ 1 on 
+
+n ={︄ 4ddiag if ddiag is even ,
+
+4ddiag − 3 if ddiag is odd (S64) qubits, on which T ⊗n acts as a logical T gate. The bound ddiag ≤ (n + 3) /4 of the main text is therefore tight for every odd ddiag . However, these codes have the distance d = 1, because X1 is undetectable. We next consider qubit codes with d ≥ 2 on which T ⊗n is a logical gate with a logical phase difference δ = 1 /8. We show that these codes have n ≥ 9 and that this bound is tight. Corollary S6(c) gives n ≥ 8, and we exclude n = 8. The gate T ⊗8 multiplies a computational basis state |x⟩ with 
+
+x ∈ { 0, 1}8 by e2πi |x|/8, so that an eigenvector of T ⊗8 is a superposition of basis states |x⟩ whose weights |x| agree modulo 8. Let | ¯ψ1⟩ and | ¯ψ2⟩ be normalized eigenvectors in the code with the logical phase difference 1 /8. Without loss of generality, we assume that the eigenvalue of | ¯ψ2⟩ is e2πi/ 8 times the eigenvalue of | ¯ψ1⟩. There is then an integer 0 ≤ w0 ≤ 7 such that every basis state |x⟩ in the two states satisfies 
+
+|x| ≡ {︄ w0 (mod 8) for | ¯ψ1⟩,w0 + 1 (mod 8) for | ¯ψ2⟩. (S65) We use the detectability of the operators |1j ⟩⟨ 1j |, which holds for every j since d ≥ 2. Their sum multiplies a basis state |x⟩ by its weight |x|, and we obtain ⟨︁ 
+
+¯ψ1⃓⃓(︁∑︁ 8 
+
+> j=1
+
+|1j ⟩⟨ 1j |)︁⃓⃓ ¯ψ1⟩︁ =⟨︁ ¯ψ2⃓⃓(︁∑︁ 8 
+
+> j=1
+
+|1j ⟩⟨ 1j |)︁⃓⃓ ¯ψ2⟩︁ . (S66) We first exclude the case 1 ≤ w0 ≤ 6. In this case, the basis states in | ¯ψ1⟩ have the weight w0 and the basis states in | ¯ψ2⟩ have the weight w0 + 1. The two sides of Eq. (S66) are then w0 and w0 + 1, which excludes this case. We next exclude the case w0 = 0. In this case, we have ⃓⃓ 
+
+¯ψ1⟩︁ = α⃓⃓ 08⟩︁ + β⃓⃓ 18⟩︁ ,⃓⃓ ¯ψ2⟩︁ =
+
+> 8
+
+∑︂ 
+
+> j=1
+
+γj |ej ⟩ , (S67) where α, β, γ j ∈ C and ej is the bit string of weight one with a one at the j-th qubit. The normalization of the two states, the detectability of Xj for every j, and Eq. (S66) require 
+
+⎧⎪⎪⎪⎪⎪⎪⎪⎪⎨⎪⎪⎪⎪⎪⎪⎪⎪⎩
+
+1 = |α|2 + |β|2 =
+
+> 8
+
+∑︂ 
+
+> j=1
+
+|γj |2,
+
+0 = ⟨︁ ¯ψ1⃓⃓ Xj⃓⃓ ¯ψ2⟩︁ = ¯ αγ j ,
+
+0 = 8 |β|2 −
+
+> 8
+
+∑︂ 
+
+> j=1
+
+|γj |2.
+
+(S68) These conditions are incompatible. The first condition gives γj̸ = 0 for some j, the second condition then gives α = 0, and the first condition gives |β|2 = 1, whereas the first and third conditions give |β|2 = 1 /8. 18 For w0 = 7, we use that X⊗8T ⊗8X⊗8 equals ( T ⊗8)† up to a phase. Replacing the code by its image under X⊗8 and the pair of states by ( X⊗8 | ¯ψ2⟩ , X ⊗8 | ¯ψ1⟩) preserves the distance and the logical phase difference 1 /8, and it reduces this case to w0 = 0. The three cases together exclude n = 8, and we obtain n ≥ 9. The bound n ≥ 9 is tight for the code spanned by the states 
+
+|¯0⟩ := 1
+
+√8⃓⃓ 19⟩︁ +√︃ 772 
+
+> 9
+
+∑︂ 
+
+> i=1
+
+|ei⟩ , |¯1⟩ := 1
+
+√18 
+
+> 9
+
+∑︂ 
+
+> i=1
+
+(︁ 
+
+|ei,i +1 ⟩ − | ei,i +2 ⟩)︁ , (S69) where ei,k is the bit string with ones at the qubits i and k modulo 9. We can show by a direct computation that these states satisfy the Knill–Laflamme conditions for all single-qubit operators. Finally, we consider qubit codes with d ≥ 3. For an integer N ≥ 2, we write UN := diag(1 , e 2πi/N ). We derive a bound for the gates U ±1 
+
+> N
+
+, which gives n ≥ 11 for the T gate. 
+
+Proposition S8. Let N ≥ 4 be an integer. If ⨂︁ nj=1 U εj 
+
+> N
+
+with εj ∈ { 1, −1} is a logical gate of a qubit code with d ≥ 3
+
+and has a logical phase difference δ with ∥δ∥ = 1 /N , then n ≥ N + 3 .Proof. Conjugating the qubits with εj = −1 by X changes the gate into U ⊗nN up to a scalar, and it preserves the distance and the logical phase differences. We therefore assume εj = 1 for every j without loss of generality. Suppose that n ≤ N + 2. We first reduce this case to n = N + 2. We append m := N + 2 − n qubits in the state |0⟩
+
+and replace every code state | ¯ψ⟩ by | ¯ψ⟩ ⊗ | 0m⟩. Since UN |0⟩ = |0⟩, the gate U ⊗(N +2)  
+
+> N
+
+acts on the new code states with the same eigenvalues. For an operator E on at most two qubits and code states | ¯ψ⟩ and | ¯ψ′⟩, we have (︁⟨︁ 
+
+¯ψ⃓⃓ ⊗ ⟨ 0m|)︁ E(︁⃓⃓ ¯ψ′⟩︁ ⊗ | 0m⟩)︁ =⟨︁ ¯ψ⃓⃓ E′⃓⃓ ¯ψ′⟩︁ , E′ := ⟨0m|E|0m⟩ , (S70) where E′ acts on at most two of the original qubits and is therefore detectable. The new code thus satisfies the Knill–Laflamme conditions for all operators on at most two qubits, and we assume n = N + 2 in the following. Let | ¯ψ1⟩ and | ¯ψ2⟩ be normalized eigenvectors in the code with the given phase difference. Without loss of generality, we assume that the eigenvalue of | ¯ψ2⟩ is e2πi/N times the eigenvalue of | ¯ψ1⟩. There is then an integer 0 ≤ w0 ≤ N − 1such that every basis state |x⟩ in the two states satisfies 
+
+|x| ≡ {︄ w0 (mod N ) for | ¯ψ1⟩,w0 + 1 (mod N ) for | ¯ψ2⟩. (S71) The span of the two states inherits the Knill–Laflamme conditions. Let Ω 1, Ω2 ⊂ { 0, . . . , n } be the sets of the weights that occur in the two states. We define the weight counting operator ˆw := 
+
+> n
+
+∑︂ 
+
+> j=1
+
+|1j ⟩⟨ 1j | , (S72) which multiplies a basis state |x⟩ by its weight |x|. For a polynomial p of degree at most two, p( ˆ w) is a sum of operators on at most two qubits, so that ⟨ ¯ψ1|p( ˆ w)| ¯ψ1⟩ = ⟨ ¯ψ2|p( ˆ w)| ¯ψ2⟩. If |Ω1| + |Ω2| ≤ 3, interpolation gives such a p that vanishes on Ω 1 and equals unity on Ω 2, which is a contradiction. Hence |Ω1| + |Ω2| ≥ 4. We next determine the sets Ω 1 and Ω 2. For n = N + 2 and N ≥ 4, the inequality |Ω1| + |Ω2| ≥ 4 and the condition on |x| modulo N leave two cases (Ω 1, Ω2) = (︁ {0, N }, {1, N + 1 })︁ or (︁ {1, N + 1 }, {2, N + 2 })︁ . (S73) The operator X⊗n together with the exchange of the two states maps the second case to the first. We therefore assume the first case and write ⃓⃓ 
+
+¯ψ1⟩︁ = α |0n⟩ + |ψ(N )1 ⟩ ,⃓⃓ ¯ψ2⟩︁ =
+
+> n
+
+∑︂ 
+
+> i=1
+
+γi |ei⟩ + |ψ(N +1) 2 ⟩ , (S74) where the superscripts denote the weights, α̸ = 0, and not all γi vanish. We define the operator 
+
+Oi := |0i⟩⟨ 1i| (N + 1 − ˆw) = N |0i⟩⟨ 1i| − ∑︂  
+
+> j̸=i
+
+|0i⟩⟨ 1i| ⊗ | 1j ⟩⟨ 1j | , (S75) 19 which is a sum of operators on at most two qubits, so that ⟨ ¯ψ1|O i| ¯ψ2⟩ = 0. On the other hand, |ek⟩ and |ψ(N +1) 2 ⟩
+
+are eigenvectors of ˆ w with eigenvalues 1 and N + 1, so that Oi | ¯ψ2⟩ = N γ i |0n⟩ and ⟨ ¯ψ1|O i| ¯ψ2⟩ = N ¯αγ i. Hence all γi
+
+vanish, which is a contradiction. The assumption n ≤ N + 2 is therefore excluded, and we obtain n ≥ N + 3. For N = 8, Proposition S8 gives n ≥ 11 for a code with d ≥ 3 on which T ⊗n has a logical phase difference 1 /8. This bound is tight. We define 
+
+|u⟩ := 
+
+> 11
+
+∑︂ 
+
+> i=1
+
+|ei⟩ , |v⟩ := 
+
+> 11
+
+∑︂ 
+
+> i=1
+
+(︁ 
+
+|ei,i +1 ⟩ − | ei,i +2 ⟩)︁ , (S76) where ei,k is the bit string with ones at the qubits i and k modulo 11, and 
+
+|¯0⟩ := √︃ 7176 |u⟩ +√︃ 9352 X⊗11 |v⟩ , |¯1⟩ := X⊗11 |¯0⟩ . (S77) We find that these states form an orthonormal basis of a code with d = ddiag = 3, on which T ⊗11 acts as 
+
+e2πi/ 8 diag(1 , e 2πi/ 8). We can show by a direct computation that these states are orthonormal and satisfy the Knill–Laflamme conditions for all operators on at most two qubits, which gives d ≥ 3. The operator 
+
+E := |11⟩⟨ 11| ⊗ | 12⟩⟨ 12| ⊗ | 13⟩⟨ 13| (S78) is undetectable, since ⟨¯0|E|¯0⟩ = 117 /352 and ⟨¯1|E|¯1⟩ = 112 /352, and we obtain d = ddiag = 3. Finally, the state |¯0⟩
+
+is a superposition of basis states |x⟩ with |x| ∈ { 1, 9}, and the state |¯1⟩ is a superposition of basis states |x⟩ with 
+
+|x| ∈ { 2, 10 }, so that T ⊗11 acts on them with eigenvalues e2πi/ 8 and e4πi/ 8 and gives a logical T gate up to a phase. We compare this code with the known code of Eq. (S52) with N = 8, M = 3, and ℓ = 3 on eleven qubits [21, 38]. The logical phase difference of T ⊗11 has magnitude ∥δ∥ = 3 /8 on the known code and ∥δ∥ = 1 /8 on the code of Eq. (S77). The known code is therefore outside the assumption ∥δ∥ = 1 /8 of Proposition S8, and the tightness of the bound n ≥ 11 follows from the code of Eq. (S77).

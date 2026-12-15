@@ -1,0 +1,3227 @@
+Title: Robust thermal topological order in sound quantum codes
+
+URL Source: https://arxiv.org/pdf/2612.17064v1
+
+Published Time: Fri, 11 Dec 2026 03:38:47 GMT
+
+Number of Pages: 58
+
+Markdown Content:
+# Robust thermal topological order in sound quantum codes 
+
+Wojciech De Roeck 1, Andrew Lucas 2, and Nathan Vandenbosch 1
+
+> 1
+
+Institute for Theoretical Physics, KU Leuven, 3001 Leuven, Belgium 
+
+> 2
+
+Department of Physics and Center for Theory of Quantum Matter, University of Colorado Boulder, Boulder, CO 80309, USA 
+
+December 11, 2026 
+
+Abstract 
+
+We prove that thermal topological order is robust to perturbations in quantum codes obeying a suitable soundness condition at sufficiently low temperature. Higher homological product codes, including the four-dimensional toric code, are natural applications of the general result. The dressed logical symmetry algebra of the unperturbed code is an emergent higher-form symmetry of the perturbed code, implying that quantum information is robustly stored in the perturbed system without requiring a new perturbation-dependent decoder. Our proof uses a generalized spacetime cluster expansion of the thermal partition function, applicable to perturbations around commuting but non-classical Hamiltonians. 
+
+# 1 Introduction 
+
+1.1 Motivation for our work 
+
+Quantum codes are a paradigmatic example of a stable gapped phase of quantum matter [1]. Two local Hamiltonians joined by a uniformly gapped path belong to the same ground-state phase. Quasiadiabatic continuation along the path relates their ground spaces by a quasilocal unitary [2, 3]. There are a number of reasons why studying quantum codes from this perspective has been fruitful. (1) Most interesting quantum codes, such as the toric code [4], exhibit topological order: their ground states cannot be connected in this way to a trivial short-range entangled state. For preparation-depth lower bounds for topological code states, including dissipative preparation, see [5]. (2) This topological order is robust to arbitrary few-body perturbations ,meaning that codes represent absolutely stable phases (to weak perturbations) from the ground state perspective. (3) Exotic families of modern quantum low-density parity-check (LDPC) codes have been developed [6, 7], which exhibit exciting properties: they are q-local (few-body) Hamiltonians, exhibiting extensive ground state entropy (which is stable), together with extreme robustness to errors [8, 9]. By now, there is a rather complete theory of the stability of topological order in the ground states of quantum codes [1, 10, 11, 12]. In this paper, we are interested in extending the notions of stability for quantum codes as phases of matter from zero temperature to finite temperature. Indeed, thinking about the stability of a phase at finite temperature is a far more ancient subject in physics – we live at finite temperature and the interesting phases around us (solids, ferromagnets, etc.) are all stable to thermal fluctuations. For classical phases like ferromagnets, there do exist longstanding stability theorems at finite temperature [13], both to classical and quantum perturbations that respect the symmetry. (Symmetry-breaking perturbations qualitatively change the phase diagram, as they render a false vacuum metastable [14].) It is natural to ask whether 1arXiv:2612.17064v1 [math-ph] 10 Dec 2026 quantum codes may also form stable phases at finite temperature. However, this is a more subtle question for two reasons. Firstly, unlike classical magnets, there is no local order parameter for a quantum code: instead, a "quantum code phase" can be understood as spontaneously breaking a higher-form symmetry [15]. This means that certain technical tools used to characterize the robustness of a symmetry-broken phase must be generalized. Secondly, and more importantly, one expects that quantum codes have the chance to be stable to symmetry-breaking perturbations – indeed, an analogous phenomenon is very well-established for the ground-state stability of codes. One therefore expects at least some technical complications will arise when trying to generalize the existing theory of the stability of classical magnets (which can also be understood as codes) to a more general theory of the stability of quantum codes. It is not expected that every quantum code which is stable in the ground state sense above, will also be stable at finite temperature. Indeed, we can compare two quantum codes, both of which are robust as ground-state phases: the toric code in two (spatial) dimensions vs. four dimensions. In two dimensions, excitations in the unperturbed model are point-like anyons, which can freely proliferate once they are created. It is therefore known that at finite temperature, the thermal Gibbs state ρ ∝ e−βH of this model is topologically trivial in the finite-temperature circuit sense of [16]. In four dimensions, excitations are loop-like and suppressed at low temperatures [17, 18]; 
+
+ρ is now impossible to prepare with a constant-depth channel at sufficiently low temperatures [16]. We define this property as thermal topological order . These are known statements about the unperturbed codes. For an entanglement diagnostic of the same dimensional distinction, see [19]. The question we will address in this paper is: are such properties robust to perturbations? We will answer this question for the four-dimensional toric code, and many generalizations thereof, in this paper. Our main result is that the following four properties 1 imply thermal topological order is robust to arbitrary geometrically-local perturbations: (1) no order parameter (logical operator) in a ball of radius RN = Ω(log n); (2) local topological order (a.k.a quadratic check soundness) in the same regions; (3) quadratic soundness: intuitively, every sufficiently low-energy excitation acts on a bounded number of qubits; (4) there are redundancy conditions (metachecks) that constrain the possible excitations of the model, and every solution to these metachecks of sufficiently small size corresponds to a physical error. For the four-dimensional toric code, the scale RN can be taken to be of order L, the linear system size. Under these conditions, we consider Hamiltonian H = H0 − V , where V is extensive but acts weakly on any given qubit, and H0 corresponds to the commuting and frustration-free Hamiltonian defining a quantum stabilizer code, satisfying the above assumptions. Our main results, stated in Theorems 1 and 2, are  
+
+> 1These properties are stated in Assumption 2 in coding language. Assumption 2 implies the slightly weaker Assumption 2 ′, which are stated in the language of quantum many-body systems and imply all our result. Assumption 2 ′are easier to verify for our examples in Section 4
+
+2(1) There is an "emergent higher-form symmetry" captured by the dressed logical algebra [18, 20]: in particular, we can construct logical operators L which are approximately conserved under time evolution with the full Hamiltonian: ⃓⃓⃓ 
+
+Tr (︂ ρβ eiHt Le −iHt L)︂ − 1⃓⃓⃓ ≤ C|t| e−cR N .
+
+(2) We transfer a preparation-depth lower bound D for the maximally mixed code state 
+
+P/ Tr P to a lower bound D − cR N for the low-temperature Gibbs state of H. This gives a diverging depth obstruction when D − cR N → ∞ .A pleasant implication of this result is that one may leave information in a low energy (mixed) state of H, let it evolve for a long time under the dynamics of H, return and recover the protected information without doing any intermediate decoding. Therefore, the name of “passive memory" commonly ascribed to codes with thermal topological order is sensible, including when the system is subjected to closed, unitary dynamics without getting to re-thermalize with a heat bath. One important conjecture which we did not resolve in the present paper is to establish that the thermal topological order lies in the same phase of matter as the unperturbed code. A practical definition for this would be the existence of a local channel that converts the Gibbs state of the perturbed code to the unperturbed code, and vice versa [21]. We do expect that this is the case, and it would be interesting to settle this question elsewhere. Lastly, it may be interesting to revisit questions about the stability of gauge theory using the ideas developed in this work. Recent literature [22, 23, 24] has considered the thermal stability of classical gauge theories to symmetry-breaking perturbations. It would be fascinating to generalize beyond qubit stabilizer codes and understand whether models approaching U(1) lattice gauge theories may represent stable phases of matter, which relates to longstanding conjectures about the robustness of the emergent photon in the Coulomb phase [2, 25]; in condensed matter physics, these issues arise in the study of spin ice [25, 26]. The formalism which we develop rigorously for simpler stabilizer codes in this paper may suggest the right way to define notions of emergent higher-form symmetries in more general gauge theories, as well as prove their stability to generic (weak) perturbations. 
+
+1.2 Building a cluster expansion for stabilizer codes 
+
+In this subsection, we summarize the main technical innovation of this work: a generalization of the standard cluster expansion methods for classical many-body lattice models (with quantum perturbations) to commuting, but intrinsically quantum, models. Rigorous low-temperature analysis of quantum lattice systems goes back to Ginibre’s work on phase transitions in quantum spin systems and lattice gases [27], and Robinson’s treatment of the strongly anisotropic Heisenberg model [28]. Thomas and Yin subsequently developed low-temperature expansions for Gibbs states of quantum Ising models [29, 30], while Kennedy constructed a convergent expansion for the easy-axis quantum Heisenberg ferromagnet [31]. For quantum perturbations of classical systems, spacetime contour expansions establish stability of low-temperature phase diagrams under suitable Peierls and ground-state assumptions [13, 32]. Extensions treat the lifting of infinite classical ground-state degeneracy [33], effective interactions generated by quantum fluctuations [34], and intermediate-temperature phases described by restricted ensembles [35]. More recently, the contour representation has been used for efficient low-temperature partition-function algorithms [36]. In all the works above, the aim is to obtain stability of the phase with respect to weak perturbation, via a convergent expansion. That is also the aim in the present paper. 3Our construction follows the spacetime expansion approach, but takes a commuting stabilizer Hamiltonian H0 as its reference system, which need not be diagonalizable in a local product basis. It is of the general form 
+
+H0 = 12∑︂ x
+
+(1 − Cx), [Cx, C y] = 0 .
+
+where the operators Cx are mutually commuting Pauli checks. The number of checks is N , and this is proportional to the number of qubits n. A check is excited when its eigenvalue is −1. The set of excited checks is called the syndrome . We now sketch the graphical expansion for the partition function of the perturbed Hamiltonian H = H0 − V .
+
+1.2.1 The polymer representation 
+
+Let P be the ground-state projector of H0. Starting from a Dyson expansion, we write the normalized partition function as a polymer model 
+
+Zβ
+
+Tr P =
+
+> ∞∑︂
+> k=0
+
+1
+
+k!∫︂ (γ1,...,γ k )compatible 
+
+dγ 1 · · · dγ k Zβ (γ1, . . . , γ k), Zβ = Tr e−βH , (1.1) where the polymers γ1, . . . , γ k are the connected components of a space-time history, as illustrated in Figure 1. 0
+
+> ¯
+> ¿
+> space (schematic)
+
+γ1γ2γ3γ4γ5γ6γ7
+
+Figure 1: Graphical representation of the polymer model. Imaginary time runs from 0 to β.Each dotted vertical segment marks the time during which a check is excited. In other words, at each time τ , the checks through which a dotted line passes form the syndrome S at that time. A solid horizontal bar represents a Pauli string from the perturbation V acting at the indicated time. The seven connected spacetime components are the polymers γ1, . . . , γ 7.For simplicity, consider first a bulk polymer γ, one that does not meet the temporal boundary. In Figure 1, all polymers except γ6 and γ7 are bulk polymers. The contribution of a single polymer 
+
+γ to (1.1) is 
+
+Zβ (γ) = w(γ)⟨Qγ ⟩P , w(γ) = e−ℓvert (γ)v(Qm) · · · v(Q1), ⟨A⟩P = Tr( P AP )Tr P ,
+
+where 41. Each horizontal bar in Figure 1 represents a Pauli string Q, and the perturbation V is written as a sum of such strings, V =∑︁ Q v(Q)Q.2. Qγ = Qm · · · Q1 is the product of these strings, with Q1 corresponding to the smallest time τ
+
+and Qm to the largest time τ .3. ℓvert (γ) is the total length of the dotted segments in γ.For several polymers, their contribution involves the normalized trace of the time-ordered product 
+
+T (. . . ) of all their Pauli strings, 
+
+Zβ (γ1, . . . , γ k) = (︄∏︂ 
+
+> i
+
+w(γi))︄ ⟨T (Qγ1 , . . . , Q γk )⟩P .
+
+We would like this contribution to factorize, 
+
+Zβ (γ1, . . . , γ k) = ∏︂ 
+
+> i
+
+Zβ (γi), (1.2) because that leads to good control on the free energy Fβ = − log Zβ . This factorization would follow from factorization of ⟨T (. . . )⟩P . Since all the Q’s are Pauli strings, any two of them either commute or anticommute. For two polymers we therefore get 
+
+T (Qγ1 , Q γ2 ) = L(γ1, γ 2) Qγ2 Qγ1 , L(γ1, γ 2) ∈ { +1 , −1},
+
+where we call L(γ1, γ 2) the linking sign . If both Pauli strings Qγ1 and Qγ2 act as scalars on the code space, in the sense that 
+
+P Q γ P = ⟨Qγ ⟩P P, (1.3) then 
+
+Zβ (γ1, γ 2) = L(γ1, γ 2)Zβ (γ1)Zβ (γ2).
+
+so that factorization requires L = 1. For a sufficiently small 2 bulk polymer γ, the local topological order assumption (Assumption 2 ′(ii)) gives precisely this scalar action 1.3. To get a feeling for the linking signs L, let us consider a few examples, see Figure 2. 
+
+1.2.2 Cluster expansion for interacting polymers 
+
+As is clear from Figure 2, we cannot expect L = +1 for every pair of polymers in our models. The topological obstruction to L = +1 from the 2d toric code, occurs just as well in the 4d toric code, and in most of the codes that we treat. To incorporate these linking signs, we define a pair factor by 1 + η(γ, γ ′) = {︄ L(γ, γ ′), if the polymers are compatible ,
+
+0, otherwise .
+
+For bulk polymers satisfying (1.3), we can then rewrite 
+
+Zβ (γ1, . . . , γ k) = 
+
+> k
+
+∏︂ 
+
+> i=1
+
+Zβ (γi)∏︂ 
+
+> 1≤i<j ≤k
+
+[︁ 
+
+1 + η(γi, γ j )]︁ . (1.4) This expression is now in the correct form to set up a cluster expansion, but of course, some conditions need to be satisfied. In particular, we will verify the Kotecký–Preiss criterion [37, 38]:        
+
+> 2Quantifying this smallness is done by the parameter RN, introduced already above. In particular, since we require that RN< d where dis the code distance, the scalar action of small polymers follows.
+
+5Paramagnet   
+
+> arbitrary perturbation
+> CZxx=
+
+Ising        
+
+> symmetric perturbation
+> CZ Z ;F; V xxx=[] = 0 + 1
+
+Ising          
+
+> non-symmetric perturbation
+> CZ Z ;F; V xxx=[]0+ 1 ≠
+
+2D toric code 
+
+> electric and magnetic excitations star and plaquette checks
+
+YES 
+
+> factorization
+
+YES 
+
+> factorization
+
+NO 
+
+> factorization fails in general
+
+NO 
+
+> factorization fails in general Separate excursions
+
+L = +1 
+
+> Nested domains
+
+L = +1 
+
+> Nested domains
+
+L = 1¡
+
+> Disjoint but linked loops
+
+L = 1¡                        
+
+> Local spin histories
+> No hidden phase label.
+> Same weight in both phases
+> Reversing the surrounding domain leaves the activity unchanged.
+> Phase-dependent activity
+> The inner detects QiZ °j=¡
+> the enclosing reversed domain.
+> Mutual braiding phase
+> QQ°°em
+> and are scalar on the code space, but .L=1¡
+> Cluster expansion Cluster expansion Pirogov-Sinai theory Cluster expansion
+> with topological interactions between polymers
+> FX=
+> Y
+> xximplements the Ising symmetry.
+> ¿
+
+X
+
+X°1
+
+°2 
+
+> ¿
+
+X Xa b⋯
+
+X Xa b⋯
+
+¡ +
+
+> Xj Xj
+
++ 
+
+> ¿
+
+X Xa b⋯
+
+X Xa b⋯
+
+¡ +
+
+> Xj Yj
+
++
+
+em
+
+> spacetime projection
+
+Figure 2: When do disjoint polymers factorize? In the Ising panels, + and − label the local spin phase. Reversing the surrounding domain leaves the inner polymer’s weight unchanged for a symmetric perturbation, but can change its sign when the perturbation breaks the symmetry. The distinction between the two Ising columns is familiar from quantum Pirogov–Sinai theory [32]. In the toric-code panel the two curves are electric and magnetic histories. They are disjoint in spacetime, yet their linking gives L = −1. If |1 + η| ≤ 1 and there is a nonnegative function a on polymers such that ∫︂ 
+
+dγ ′ |Zβ (γ′)| | η(γ, γ ′)| ea(γ′) ≤ a(γ) for every γ, (1.5) then a convenient cluster expansion for log Zβ exists. This formulation has its roots in the Mayer expansion [39] and the Penrose tree-graph identity [40]. The reference we use is Theorem 1 of Ueltschi [38]. The last panel of Figure 2 shows why this pair function η cannot derive from a physical short-range interaction. Two linked polymers γ, γ ′, thus such that γ′ contributes to the integral in (1.5), can be separated by a distance of the order of the lengths of the loops, hence an arbitrarily long distance. Nevertheless, the bound (1.5) is true for toric codes, including in 2 d. The reason, taking the situation panel 4 of Figure 2 as an example, is that |Zβ (γ′)| decays exponentially in the length of the associated loop, whereas the other loop, associated to γ, can pierce the filled interior of the loop of γ′ in a number of sites that is quadratic in its length. For a general code, the analogue of filling the interior of the loop is to write the Pauli string Qγ
+
+of a small bulk polymer as a product of nearby checks, up to phase. Assumption 2 ′(ii) controls how far these checks can lie from the polymer. This is what allows us to count polymers with a negative linking sign. 6Therefore, as the cluster expansion is applicable, one could use the above expansion as an alternative approach to prove ground state stability (including topological order) of the ground state sector. A related construction, but grouping topologically inseparable polymers, was outlined for nonabelian lattice gauge models in Appendix B of [41]. 
+
+1.2.3 Incorporating the temporal boundary 
+
+So far we have considered bulk polymers. However, at any nonzero temperature we must also sum over the excited checks present at the temporal boundary, which manisfest themselves in polymers touching the temporal boundary. Already in the absence of any perturbation, the counting of these polymers differs between the two- and four-dimensional toric codes, as we illustrate in Figure 3. Figure 3: Boundary excitations in the toric code. The syndrome at a given time is the set S
+
+of excited checks. Both panels show one defect species and a history with the same syndrome throughout [0 , β ]. Each dotted line follows one excited check through imaginary time. Fix the marked check x and count the possible configurations containing it. To connect this to polymers and the Kotecký–Preiss criterion, it is important to note that only a single polymer γ′ is drawn in both panels. Indeed, even though the two dotted lines in the first panels are disconnected, we cannot view them as separate polymers since they cannot exist by themselves. The polymer γ is not shown on the figure, but we imagine it to be fixed around the fixed check x.
+
+Two dimensions 2D toric code 
+
+> Two point defects
+
+4D toric code 
+
+> A closed loop of excited checks
+> No perturbation insertions
+> Weight
+> No perturbation insertions
+> Weight
+
+# w(°) = e¡2¯ w(°) = e¡¯m      
+
+> Entropy: one check xfixed Entropy: one check xfixed
+
+## #©y ≠ xª ³ N
+
+> The partner can be anywhere.
+
+#©S 3 x : S connected ; jSj = mª ∙ C m 
+
+> Cis independent of system size.
+
+# ³ Ne ¡2¯ ∙ C me¡¯m = e¡(¯ ¡ log C)m  
+
+> Not uniformly small at fixed temperature Exponential suppression at low temperature
+> One defect species; energy 1 per violated check. Dotted lines persist from 0 to ¯.The blue boundary loops depict the syndrome, not operator insertions; the 4D count is for one connected component.
+
+¿
+
+0
+
+¯  
+
+> x(fixed)
+
+y
+
+> arbitrary separation
+
+S = ©x; y ª
+
+¿
+
+0
+
+¯  
+
+> x(fixed)
+
+jSj = m
+
+> same loop at every time
+
+A pair of point defects costs two units of energy, however far apart the defects lie. With x fixed, its partner y can lie anywhere. There are of order 
+
+N choices, each with weight e−2β . The resulting contribution grows with system size at fixed β.
+
+Four dimensions 4D toric code 
+
+> A closed loop of excited checks
+> No perturbation insertions
+> Weight
+
+# w(°) = e¡¯m   
+
+> Entropy: one check xfixed
+
+#©S 3 x : S connected ; jSj = mª ∙ C m 
+
+> Cis independent of system size.
+
+## ∙ C me¡¯m = e¡(¯ ¡ log C)m  
+
+> ature Exponential suppression at low temperature
+> Dotted lines persist from 0 to ¯.operator insertions; the 4D count is for one connected component.
+
+y
+
+¿
+
+0
+
+¯  
+
+> x(fixed)
+
+jSj = m
+
+> same loop at every time
+
+The excited checks form loops. The blue outline shows the same loop at times 0 and β. A con-nected loop of m checks containing x has weight 
+
+e−βm , and there are at most Cm such loops, with 
+
+C independent of system size. 
+
+In two dimensions the energy of the pair gives no control over the choice of its partner. In four dimensions the total weight at fixed x and m is bounded by ( Ce −β )m. For sufficiently large β
+
+this is summable in m, uniformly in the system size. To avoid the situation occurring in the two-dimensional toric code, we demand that every connected component of an admissible syndrome with at most RN (introduced in Section 1.1) checks is itself admissible (Assumption 2 ′(i)), thus ruling out the syndrome with 2 disconnected checks in the upper panel 1 of Figure 3. 71.2.4 Polymers with a nontrivial action on the codespace Ran P
+
+There remains the issue of polymers for which Qγ acts nontrivially on P , in the sense that (1.3) does not hold. In code language, this means that Qγ is a logical . As already indicated, such polymers are not included in the analysis above because, if both Qγ , Q γ′ are logicals, then 
+
+L(γ, γ ′) = +1 does not imply the factorization (1.2). For this reason, we have not found any meaningful way to include such logical Qγ in the cluster expansion. Instead, we treat them separately, as we will explain now. In essence, the possibility of doing this hinges on the fact that such polymers are necessarily "large", concretely: larger than the scale RN , and they have a small weight |Zβ (Ψ) |, namely 
+
+|Zβ (Ψ) | ≤ τ cR N , where τ = max {ε, e −β }
+
+and ε is the strength of the perturbation. We have used the notation Ψ for large polymers and we keep γ for small polymers. We fix a family Ψ = (Ψ 1, . . . , Ψm) of large polymers and first sum over the small polymers. The background Ψ modifies the contribution of each small polymer γ to 
+
+Zβ, Ψ(γ) := Zβ (γ)
+
+> m
+
+∏︂ 
+
+> a=1
+
+[︁ 
+
+1 + η(γ, Ψa)]︁ .
+
+but it does not modify the interactions (1.4) between small polymers. Thus, writing γ =(γ1, . . . , γ k), we have 
+
+Zβ (Ψ , γ ) = Zβ (Ψ) 
+
+> k
+
+∏︂ 
+
+> i=1
+
+Zβ, Ψ(γi)∏︂ 
+
+> i<j
+
+[︁ 
+
+1 + η(γi, γ j )]︁ .
+
+Integrating over the small polymers while keeping Ψ fixed, gives 
+
+Zβ, sm (Ψ) = e−Fβ, sm (Ψ) ≡
+
+> ∞
+
+∑︂ 
+
+> k=0
+
+1
+
+k!∫︂ (γ1,...,γ k )small and compatible 
+
+> k
+
+∏︂ 
+
+> i=1
+
+[︁ 
+
+dγ i Zβ, Ψ(γi)]︁∏︂ 
+
+> i<j
+
+[︁ 
+
+1 + η(γi, γ j )]︁ .
+
+Since |1 + η| ≤ 1, the polymer representation on the right-hand side satisfies the same Kotecký– Preiss bound as in the absence of large polymers. Hence Fβ, sm (Ψ) admits a convergent expansion in clusters of small polymers. The full Zβ is then given by 
+
+Zβ
+
+Tr P =
+
+> ∞
+
+∑︂ 
+
+> m=0
+
+1
+
+m!∫︂ (Ψ 1,..., Ψm)large and compatible 
+
+dΨ1 · · · dΨm Zβ (Ψ) e−Fβ, sm (Ψ) 
+
+Because the weight of a large polymer is very small, we can approximate the sum on the right-hand side by its m = 0 term, obtaining 
+
+Zβ
+
+Tr P = e−Fβ, sm (∅)[︂ 1 + O(︂ N (1 + β)τ cR N)︂]︂ , τ = max {ε, e −β }.
+
+provided that 
+
+N (1 + β)τ cR N ≪ 1, (1.6) where the entropy factor N (1 + β) bounds the spacetime volume. It originates from integration over the positions of large polymers. 8The free energy Fβ, sm (∅) can be seen as the free energy of a low-density gas, without any large polymers disturbing it. The error term collects all configurations containing at least one large polymer, such as the one in Figure 4. 
+
+> 0
+> βτ
+> space (schematic) Ψ
+
+Figure 4: The large polymer Ψ winds once around the periodic spatial direction. For a fixed Ψ, the gas of small polymers can still be summed by a convergent cluster expansion. 
+
+1.2.5 Expectation values of observables 
+
+Although we have focused, up to now, on the partition function Zβ , the same expansion yields convergent expansions for expectation values of observables. In particular, provided that (1.6) holds, we get, for a local observable O,
+
+| Tr( ρβ O) − Tr( ρ(0)  
+
+> β
+
+O)| ≤ C(O)ε. (1.7) where ρ(0)  
+
+> β
+
+is the Gibbs state of the unperturbed code. This is the content of Proposition 3.1(i). We illustrate this in Figure 5.    
+
+> (a)
+> β
+> 0
+> O
+> (b)
+> O
+> (c)
+> O
+> Contribution to Tr( ρβO)containing a large polymer Ψ. Contribution to Tr( ρβO)containing only small polymers. Contribution containing no bulk polymers. Hence, this is also a contribution to Tr( ρ(0)
+> βO).
+
+Figure 5: A local observable O at time β/ 2 (diamond). 
+
+Panel ( c) of Figure 5 shows a contribution to the expansion for Tr( ρ(0)  
+
+> β
+
+O), i.e. no perturbation or, equivalently, no horizontal bars in the polymer representation. Panel ( b) shows a contribution to the expansion for Tr( ρβ O) where there are only small polymers, i.e. Ψ = ∅. The corresponding expectation values are close to each other, as in (1.7): the difference originates only from occurrences in which a polymer touches the spacetime location of the observable (the diamond in the middle). The convergent expansion for Fβ, sm (∅) is a standard tool to obtain this closeness. Panel ( a) of Figure 5 shows a contribution with a large polymer Ψ. Discarding such contributions leads to the condition that (1.6) holds. As the figure shows, the condition (1.6) is not really necessary. It suffices that large polymers stay far away from the diamond so that they do not disturb the polymer gas around the diamond. This observation should allow to drop the condition (1.6) for most of our results, but we have not pursued this extension here. Similar considerations give exponential decay of correlations, see Proposition 3.1(ii). 91.2.6 Probability of large syndrome compoments 
+
+In fact, our most important technical result, Theorem 3, is about a non-local observable, namely the occurence of syndromes with large connected components. Provided (1.6) holds, we have 
+
+⟨I − Pr⟩β ≤ CN τ c(r+1) , r = 0 , 1, 2, . . . . (1.8) where ⟨I − Pr⟩β is the probability that a measured syndrome has a connected component larger than r, with r ≤ RN . This is derived in a rather direct way from the spacetime polymer representation. Polymers contributing to ⟨I − Pr⟩β must have a spatial extent of at least r at some fixed time τ , for example, at τ = β/ 2, just as in Figure 5. We can mark this polymer and sum over all the others as before. The estimate (1.8) is the crucial ingredient for our main results, discussed in Section 1.1. It allows us to approximate the dressed logical operators L by operators supported near the corresponding bare logicals. These local approximations enter the proof of Theorem 1. For Theorem 2, the point is that syndromes whose connected components have size at most r can be corrected in depth O(r + 1). A shallow preparation of the Gibbs state would therefore also give a shallow preparation of the maximally mixed code state. 
+
+1.3 Outline of the paper 
+
+The formal development is self-contained and can be read independently of Section 1. Section 2 defines the unperturbed stabilizer Hamiltonian and states the coding-theoretic assumptions. Section 3 introduces the perturbation and states our results. Section 4 gives examples, including products of graphs and the four-dimensional toric code. Section 5 formulates Assumption 2 ′ in the language of quantum many-body systems. Under Assumption 1, we show that the coding-theoretic Assumption 2 implies Assumption 2 ′ at the same scale RN , so the proofs can use the weaker hypothesis directly. Section 6 derives the polymer representation of the partition function. Section 7 verifies the Kotecký–Preiss criterion for the small polymers in a fixed background. Section 8 bounds the contribution of large polymers and uses the expansion to estimate the probability of large syndrome components and to control local observables. Section 9 uses the syndrome bound to prove approximate conservation of the dressed logicals. Section 10 uses it to transfer a preparation-depth lower bound from the code state to the Gibbs state. 
+
+Note Added. — Chao Yin, Yaodong Li, Vedika Khemani, and Tibor Rakovszky independently developed a similar spacetime cluster expansion for stabilizer codes [42]. As this work was being finalized, a separate related paper appeared on the stability of the 4d toric code [43]. One of us has also developed a different method to establish the protection of logical information in certain quantum LDPC codes without soundness [44]. 
+
+# 2 The unperturbed model 
+
+2.1 Pauli stabilizer codes 
+
+2.1.1 Algebraic formulation 
+
+Consider a family of finite systems with qubit set Xspin , check-label set Xchk , and Hilbert space 
+
+H =⨂︂ 
+
+> u∈Xspin
+
+C2, n = |Xspin |, N = |Xchk |. (2.1) 10 A Pauli string is a tensor product of single-qubit Pauli matrices and identities, possibly multiplied by a unit phase. Its support is the set of qubits on which it acts nontrivially. For each x ∈ Xchk ,let Cx be a Hermitian Pauli string such that [Cx, C y] = 0 for all x, y ∈ Xchk . (2.2) We assume that the common +1 eigenspace is nonzero and has dimension 2 k; note that k is always an integer for Pauli stabilizer codes, which counts the number of logical qubits in the codespace. Its projector is 
+
+P =∏︂ 
+
+> x∈Xchk
+
+1 + Cx
+
+2̸ = 0 . (2.3) The subspace P H is the code space, and S = ⟨Cx : x ∈ Xchk ⟩ is the stabilizer group [45, 46]. Redundant checks are allowed; namely, some Cx may be products of other generators. In fact, the existence of redundant checks will be extremely important in this paper. Given a set of redundant checks C1C2 · · · Cp = I, we may elect to define {1, . . . , p } (the set of syndrome labels whose product is trivial) as a metacheck [47]. In what follows, we label M as a set of metachecks, which need not be complete. From a physics perspective, it is natural to associate a frustration-free commuting Hamiltonian to every Pauli stabilizer code. The unperturbed Hamiltonian is taken to be 
+
+H0 = 12∑︂ x∈Xchk 
+
+(1 − Cx). (2.4) Thus each violated check contributes one unit of energy. For a Pauli string Q, define its syndrome change by 
+
+S(Q) = {x ∈ Xchk : CxQ = −QC x}. (2.5) Since every pair of Pauli strings commutes or anticommutes, 
+
+S(QQ ′) = S(Q)△S(Q′), (2.6) where △ denotes symmetric difference. Subsets S ⊂ Xchk are called syndromes . For any syndrome S, let 
+
+PS =∏︂ 
+
+> x / ∈S
+
+1 + Cx
+
+2∏︂ x∈S
+
+1 − Cx
+
+2 . (2.7) A syndrome S is admissible if PS̸ = 0; write S for the set of admissible syndromes. Stabilizer relations may render some S nonadmissible, e.g. for C1 = Z1Z2, C2 = Z2Z3, C3 = Z1Z3, a syndrome violating exactly one check is nonadmissible, since C1C2C3 = I. The admissible syndromes form a group under symmetric difference, and 
+
+P∅ = P, ∑︂ 
+
+> S∈S
+
+PS = 1 , H0PS = |S|PS . (2.8) In particular, S(K) = ∅ means that the Pauli K preserves every syndrome sector, including the code space. If, in addition, K is not proportional to a stabilizer, we call K a nontrivial logical Pauli. The code distance d is the minimum Pauli weight of such an operator. 11 2.1.2 Homological formulation 
+
+For many purposes, it is conceptually cleaner to formulate the construction above using chain complexes over F2 instead of subgroups of the Pauli group. We now review this perspective as well. Consider the group homomorphism φ : Pn → F2n 
+
+> 2
+
+defined via the following action on the generators of Pn: φ(ωI ) = 0 for any phase ω, φ(Xi) = ei, and φ(Zi) = en+i. Define the symplectic form as a block matrix 
+
+J := (︄ 0 II 0)︄ .
+
+In what follows, we regard vectors in F2n 
+
+> 2
+
+as column vectors. Now, define a parity-check matrix H as follows: for every x ∈ Xchk , add a row to H corresponding to φ(Cx). The commutation in (2.2) is equiavlent to 
+
+HJHT = 0 .
+
+Similarly, we may collect each of the NM metachecks into a matrix M ∈ FNM×N 
+
+> 2
+
+obeying 
+
+M H = 0 .
+
+It is then instructive to define the following chain complex: 
+
+FNM 
+
+> 2
+> MT
+
+−−−→ FN
+
+> 2
+> HT
+
+−−→ F2n
+
+> 2
+> HJ
+
+−−→ FN
+
+> 2
+> M
+
+−−→ FNM 
+
+> 2
+
+. (2.9) For CSS codes [48, 49] where all Cx are products of only Pauli X or Pauli Z matrices, one can instead write M T 
+
+> X
+
+, HT 
+
+> X
+
+, HZ and MZ as the four boundary maps from left to right. We can keep the discussion general in this paper without loss of generality. The key reason to introduce (2.9) is that it will make certain definitions we find useful below extremely transparent. We write | · | for Hamming weight on check vectors (the number of entries equal to 1) and for Pauli weight on Pauli vectors, i.e. for x ∈ F2n 
+
+> 2
+
+,
+
+|x| := ⃓⃓ {1 ≤ i ≤ n : ( xi, x n+i)̸ = (0 , 0) }⃓⃓ .
+
+In this notation, the code distance is 
+
+d := min 
+
+> x∈ker( HJ)\im( HT)
+
+|x|.
+
+Similarly, we may define a metacheck distance as the size of the smallest trivial syndrome redundancy that cannot be caused by a physical error: 
+
+dM := min   
+
+> x∈ker( M)\im( H)
+
+|x|.
+
+In both definitions, min ∅ := ∞. Strictly speaking, an error e causes a syndrome HJe , but J is invertible so im( H) = im( HJ). 
+
+2.2 Syndromes and assumptions on the model 
+
+2.2.1 Admissible and indecomposable syndromes 
+
+Let M be the chosen family of metachecks introduced above. Define G to be the simple undirected graph with vertex set Xspin ⊔ Xchk and precisely the following edges: (i) A qubit u ∈ Xspin and a check x ∈ Xchk are adjacent if and only if u ∈ supp Cx.12 (ii) Distinct qubits u, v ∈ Xspin are adjacent if and only if there exists a check x with 
+
+u, v ∈ supp Cx.(iii) Distinct checks x, y ∈ Xchk are adjacent if and only if supp Cx ∩ supp Cy̸ = ∅, or there exists M ∈ M with x, y ∈ M .Metachecks specify edges between checks; they are not additional vertices of G. We assume that 
+
+G is connected. Write Gspin := G[Xspin ] and Gchk := G[Xchk ] for the induced graphs on the two vertex classes. Connectedness of a qubit subset refers to its induced subgraph in Gspin ; connectedness and nonadjacency of syndromes refer to Gchk . For S ⊂ Xchk , let Comp( S) be the connected components of Gchk [S]. Two subsets of checks are nonadjacent if no edge of Gchk joins them. Unless another graph is explicitly specified, distances, balls, and diameters refer to the full graph 
+
+G. Thus dG(z, z ′) is the length of a shortest path in G connecting z and z′, and, for t ≥ 0, 
+
+BG(z, t ) := {y ∈ Xspin ⊔ Xchk : dG(z, y ) ≤ t}, BG(A, t ) := ⋃︂ 
+
+> z∈A
+
+BG(z, t ).
+
+Here A is any subset of the vertex set. On check vertices, the distances in G and Gchk coincide. Recall that PS is the joint check-eigenspace projector with violated checks precisely in S. The set of admissible syndromes is 
+
+S := {︁ S ⊂ Xchk : PS̸ = 0 }︁ .
+
+It contains ∅ and is closed under symmetric difference. A nonempty admissible syndrome S is indecomposable if there do not exist nonempty admissible syndromes S1, S 2 such that 
+
+S = S1 ⊔ S2
+
+and S1, S 2 are nonadjacent. Define 
+
+Sin := {︁ S ∈ S \ { ∅} : S is indecomposable }︁ ,
+
+Scon := {︁ S ∈ S in : Gchk [S] is connected }︁ ,
+
+Sdis := Sin \ S con .
+
+Every nonempty connected admissible syndrome is indecomposable. A connected component of an admissible syndrome, however, need not itself be admissible. Every admissible syndrome admits a decomposition into pairwise disjoint, nonadjacent inde-composable admissible syndromes. Indeed, repeatedly split any decomposable syndrome; the procedure terminates because the syndrome is finite. We do not assume that this decomposition is unique. 
+
+2.2.2 Geometry and bounded incidence 
+
+To illustrate the definitions above more clearly, let us consider the 2d Ising model as a code with stabilizers ZiZj for any vertices i, j adjacent on a 2d square lattice. The product of the four checks on the edges surrounding a plaquette is the identity, giving a metacheck. The structure of the graph G in this example is illustrated in Figure 6. We will now state some assumptions. All structural constants below are independent of the system size parameters n, N .13 bit check metacheck incidence bits sharing a check checks sharing a bit checks sharing only a metacheck Figure 6: The graph G associated to the 2d Ising model on a 3 × 3 square lattice: spins are on vertices of a 2d square lattice; checks are on edges; metachecks are on plaquettes. Edges added to Gspin are red; edges added to Gchk are blue. 
+
+Assumption 1 (LDPC code) . Every check has nonempty support, and every qubit belongs to the support of at least one check. Furthermore, there is a uniform integer ∆ ≥ 3 such that sup 
+
+> x∈Xchk
+
+| supp Cx| ≤ ∆, sup 
+
+> u∈Xspin
+
+⃓⃓ 
+
+{x ∈ Xchk : u ∈ supp Cx}⃓⃓ ≤ ∆. (2.10) The resulting stabilizer code is known as a quantum low-density parity-check (LDPC) code. Taking the degree upper bound ∆ ≥ 3 is harmless, even when the actual maximum degree is smaller. An immediate consequence of the above assumption is that ∆−1n ≤ N ≤ ∆n, 
+
+so both n and N can be thought of as the "system size". Let M be the chosen set of metachecks for the code. (We will prove that this needs to be non-empty for a future assumption to be valid.) We demand that: sup  
+
+> M∈M
+
+|M | ≤ ∆M, sup 
+
+> x∈Xchk
+
+|{ M ∈ M : x ∈ M }| ≤ ∆M.
+
+Here ∆ M is a uniform constant. That is, each metacheck is also a collection of at most ∆ M
+
+checks, and each check can only be contained in at most ∆ M metachecks. 
+
+2.2.3 Coding-theoretic assumptions 
+
+Another definition that we will find useful below is that of soundness [47]. We say that a code with parity-check matrix H has ( ds, f )-soundness if every admissible syndrome s ∈ im( H) with 14 |s| ≤ ds can be written as s = HJe for an error e with Pauli weight |e| ≤ f (|s|). In this paper, we will be most interested in quadratic soundness: f (x) = Ax 2. We say that the code has (ds, f )-check soundness [8] if, for every x ∈ im( HT) with |x| ≤ ds,min 
+
+> a∈FN
+> 2
+> HTa=x
+
+|a| ≤ f (|x|).
+
+Assumption 2 (Coding-theoretic structure) . There are uniform constants Alog , A err , A chk > 0and Rmic ≥ 1, and an N -dependent scale RN such that 
+
+RN ≥ max {︁ Rmic , A log log( N + 2) }︁ , (2.11) and the following identities hold: 1. The distances dM > R N and d ≥ RN .2. The check matrix H is ( RN , f err )-sound with ferr (x) ≤ Aerr x2.3. The code has ( RN , f chk )-check soundness, with fchk (m) ≤ Achk m2.4. No nontrivial logical Pauli is supported in a ball BG of radius RN .Before proceeding, we make a few remarks on these assumptions. 
+
+Remark (The code-distance condition is redundant). The bound d ≥ RN follows already from the exclusion of nontrivial logical Paulis in balls of radius RN . Indeed, let Q have empty syndrome and weight less than RN , and decompose its support into connected components in Gspin . No check meets two distinct components, so the restriction of Q to each component separately has empty syndrome; moreover, each component lies in a G-ball of radius less than RN . Each restriction is therefore a stabilizer up to phase, and so is Q, proving the claim. 
+
+Remark (Independent checks). Our assumptions exclude codes with k > 0 whose chosen checks are independent, i.e. there are no metachecks. Indeed, independence makes every singleton syndrome admissible, and soundness provides, for each check x, a Pauli Ex with S(Ex) = {x}
+
+and | supp Ex| ≤ Aerr . For any single-qubit Pauli Q, the operator 
+
+Q∏︂ 
+
+> x∈S(Q)
+
+Ex
+
+has empty syndrome and weight at most 1 + ∆ Aerr < d for sufficiently large N , and hence is a stabilizer up to phase. Thus the entire 2 n-dimensional Pauli space modulo phase is spanned by the N checks and the N operators Ex, giving 2 n ≤ 2N = 2( n − k) and therefore k = 0. This observation tells us that the results in this paper cannot be applied to any of the topological quantum spin glasses [50, 51] which have no redundant checks. It would be interesting to extend the method to this setting in future work. 
+
+Remark (Two- and four-dimensional toric codes). In the language of Assumption 2(2), the separated defects in Figure 3 rule out a uniform bound on ferr (2) in two dimensions. In four dimensions, a loop syndrome of length m ≤ cL can be filled by a Pauli error of weight O(m2), giving precisely quadratic error soundness [47, 52]. See Section 4.3 for the local structure of the four-dimensional code. 15 3 The model and results 
+
+Let Q be the set of nonidentity Hermitian Pauli strings with the canonical phase convention 
+
+Q := {I, X, Y, Z }⊗n \ { I⊗n}.
+
+We consider 
+
+H = H0 − V, V =∑︂ 
+
+> Q∈Q
+
+v(Q)Q, v(Q) ∈ R. (3.1) Note that, unlike in the previous sections, we do not impose any constraints on Q ∈ Q related to the syndrome S(Q). For each Q ∈ Q , define its connected carrier size by 
+
+ℓ(Q) := min {︁ |A| : A ⊂ Xspin ⊔ Xchk , G [A] is connected , supp Q ⊂ A}︁ . (3.2) The set A may contain both qubits and checks, and |A| counts all its vertices. Thus ℓ(Q)measures the size of a connected region containing the support, including the connections between disconnected pieces. We impose the pointwise decay assumption 
+
+Assumption 3. 
+
+|v(Q)| ≤ εℓ(Q) (Q ∈ Q ), (3.3) where ε > 0 is sufficiently small, uniformly in the system size. In the remainder of the paper, we assume Assumptions 1, 2 and 3, unless otherwise specified. For β > 0, define 
+
+Zβ := Tr H e−βH , ρβ := Z−1 
+
+> β
+
+e−βH , τ := max {e−β , ε }.
+
+We set ⟨O⟩β := Tr( ρβ O). Throughout the results below, we assume ε > 0 and 
+
+τ ≤ τ0, Cbg N (1 + β) τ cbg RN ≤ 14 . (3.4) where τ = max {e−β , ε }. Here 0 < τ 0 < 1 and cbg , C bg > 0 depend only on the uniform structural constants and are chosen once for all the results below. These choices are uniform in N and in every scale RN satisfying Assumption 2. The temperature can be held fixed as N grows. Indeed, 
+
+RN ≥ Alog log( N + 2), so choosing τ sufficiently small gives τ cbg RN ≤ (N + 2) −2. The second inequality in (3.4) then has left-hand side at most Cbg (1 + β)/(N + 2). Thus for any sufficiently large fixed β the condition holds for all sufficiently large N , with the same threshold on ε.
+
+3.1 Emergent higher-form symmetry 
+
+We now describe an emergent symmetry [53] through the dressed logical algebra [18, 20]. Given that in the homological picture, the codes to which our theorem applies have both checks and metachecks, for CSS codes it may make sense to call each of these symmetries 2-form symmetries, based on the fact that each symmetry will be associted to the second homology/cohomology group of the CSS chain complex. With that said, we stress that the results below are not restricted to codes which are geometrically local in four spatial dimensions. 16 Let P H ⊂ H be the code space, and consider the encoding isometry 
+
+E : P H −→ H , (3.5) which acts by inclusion. Let Hsyn := CS , with orthonormal basis {| S⟩ : S ∈ S} , and define 
+
+U : P H ⊗ H syn −→ H , U(︁ |ϕ⟩ ⊗ | S⟩)︁ := QS E| ϕ⟩, (3.6) where ( QS )S∈S is a family of Pauli strings chosen such that S(QS ) = S and Q∅ = I. This construction works for any such choice. Later, we will fix representatives with the locality properties needed for the theorem; see Section 6.1. The map U is unitary: each QS maps the code space unitarily onto PS H, and these syndrome sectors form an orthogonal decomposition of 
+
+H.Let L ∈ B (H) commute with all checks, or equivalently be a linear combination of Pauli strings with empty syndrome. We regard L as a physical representative of its logical action E†LE on the code space. We define the dressed logical L by 
+
+U †LU = E†LE ⊗ I. (3.7) Thus L depends only on the action of L on the code space. Equation (3.7) gives a unital isomorphism of C∗ algebras 
+
+E†LE ↦ −→ L
+
+from B(P H) onto the dressed logical algebra. Hence the dressed logical algebra encodes the same information as the logical algebra on the code space. Physically, L tracks the logical information together with the syndrome (“Pauli frame tracking” in error correction): in syndrome sector S, it reads the logical observable after applying the correction Q† 
+
+> S
+
+. Equivalently, the dressed logical has the explicit expression [20, 54] 
+
+L =∑︂ 
+
+> S∈S
+
+PT QT LQ † 
+
+> S
+
+PS . (3.8) Every dressed logical commutes with H0. The theorem below shows that, for a suitable choice of representatives, these operators remain approximately conserved under the perturbed dynamics, in the low-temperature Gibbs state. 
+
+Theorem 1 (Emergent symmetry) . There exists a choice of syndrome representatives (QS )S∈S ,and constants C′, c ′ > 0 depending only on the uniform structural constants, such that every Hermitian dressed logical L satisfying L2 = I obeys ⃓⃓⃓ 
+
+Tr (︂ ρβ L(t)L)︂ − 1⃓⃓⃓ ≤ C′|t|N 3/2τ c′RN (3.9) 
+
+for every t ∈ R, where L(t) := e itH Le−itH .
+
+Since RN is at least of order log N , the factor multiplying |t| on the right hand side decays with 
+
+N if τ is sufficiently small. Therefore, the dressed logical operators are approximately invariant under the dynamics, and logical information is recoverable after unitary time evolution. One of us has also demonstrated a similar result [44] for codes with linear confinement [50], but which do not need soundness, such as the hypergraph product of random classical LDPC codes [55]. 
+
+Figure 7: Two logical sheets in a schematic slice 
+
+To see how dressed logicals can reveal quantum or-der at positive temperature, consider two parallel, widely separated sheets in the 4D toric code (Fig-ure 7). They support representatives L, L ′ of the 17 same logical Pauli, so measuring either sheet gives the same outcome in the code space. At positive temperature, one can correct the sign of each mea-surement using the syndrome in a neighborhood of its sheet. If every connected component of the syndrome has size at most r, a neighborhood of width O(r) suffices, and both measurements read the same dressed logical L. Thus the two outcomes can disagree only if the syndrome contains a component larger than r. Theorem 3 bounds the probability of this event. In this sense, the same logical information can still be read in two distant regions. We next turn to what survives at positive temperature of the obstruction to preparing the code state by a shallow circuit. 
+
+3.2 Lower bounds on preparation complexity 
+
+Write ρg := P/ Tr P for the maximally mixed state on the code space, and ρβ for the Gibbs state of H. For preparation-depth bounds see [56, 5]. Set 
+
+Dtr (ρ, σ ) := 12 ∥ρ − σ∥1.
+
+Fix a gate range a ≥ 1, independently of system size. At each vertex v of G, attach an arbitrary finite-dimensional auxiliary register Av. The local register Kv consists of C2 ⊗ A v at a spin vertex and Av at a check vertex. A preparation circuit starts from an arbitrary product state ⨂︁ v ωv
+
+on these registers. Each layer is a tensor product of completely positive trace-preserving maps acting on pairwise disjoint vertex sets B, each satisfying diam G B ≤ a, and the identity on the remaining registers. Finally we trace out the auxiliaries; cf. [16, 21]. Thus a depth-m output has the form Tr aux [︄ Φm ◦ · · · ◦ Φ1(︄⨂︂ v
+
+ωv)︄]︄ .
+
+For D ≥ 0, let Ca(D) be the trace-norm closure of the convex hull of all such outputs with 
+
+m ≤ ⌊ D⌋, allowing all choices of auxiliary registers and product inputs. The convex hull permits shared classical randomness at no depth cost. Write Dtr (ρ, C) := inf σ∈C Dtr (ρ, σ ). 
+
+Theorem 2 (Transfer of a code-state preparation-depth obstruction) . Fix c > 0. Under the standing assumptions (3.4) , for sufficiently small τ and sufficiently large N ,
+
+Dtr (︁ ρβ , Ca(D − cR N ))︁ ≥ Dtr (︁ ρg, Ca(D))︁ − CN , D ≥ cR N . (3.10) 
+
+The constant C and the thresholds depend only on c, the gate range a, and the uniform structural constants. 
+
+To express stability under a weak perturbation at the same temperature, one may replace ρg
+
+in (3.10) by the unperturbed Gibbs state ρ(0)  
+
+> β
+
+:= e −βH 0 / Tr(e −βH 0 ). The same inequality holds. Indeed, the two reference states are easily converted into one another in our preparation model. Applied at V = 0, the recovery in the proof of Theorem 2 takes ρ(0)  
+
+> β
+
+to ρg in depth O(log N )with trace-distance error O(1 /N ), by Theorem 3. Conversely, starting from ρg, one samples an admissible syndrome S with probability proportional to e −β|S| using shared randomness. Applying a Pauli with syndrome S takes one layer of on-site gates and gives ρ(0)  
+
+> β
+
+exactly after averaging. 18 Our assumptions alone give no preparation-depth obstruction for ρg. For example, the checks Zi
+
+and ZiZi+1 on a chain, with the latter redundant, have a product ground state. Whether the presence of a logical qubit suffices for a lower bound strong enough to survive the depth loss 
+
+cR N in (3.10) is a separate question. For the periodic toric codes of Section 4.3, including the four-dimensional toric code, we establish a ground-state preparation-depth lower bound linear in the side length L at fixed gate range. Since RN is proportional to L, choosing c small enough in Theorem 2 gives a linear lower bound also for ρβ . For the more general chain complexes and graph products, Sections 4.1 and 4.2 establish criteria for the local-structure assumptions. 
+
+3.3 Large connected components of the syndrome 
+
+The next theorem bounds the probability that a syndrome sampled from the Gibbs state contains a large connected component. It is a crucial ingredient in the proofs of Theorems 1 and 2, and its proof occupies the bulk of the paper. For an integer r ≥ 0, let 
+
+Pr := ∑︂   
+
+> S∈S |C|≤ rfor every C∈Comp( S)
+
+PS .
+
+Thus ⟨I − Pr⟩β is the probability that the measured syndrome has a connected component containing more than r checks. 
+
+Theorem 3 (Large-component bound) . Under the standing assumptions (3.4) , for every integer 
+
+r ≥ 0,
+
+⟨I − Pr⟩β ≤ CN r + 1 τ c(r+1) , (3.11) 
+
+where c, C > 0 depend only on the uniform structural constants. 
+
+3.4 Local observables and decay of correlations 
+
+The following proposition gives a weak form of stability typical of a convergent cluster expansion. A weak perturbation changes local expectations only slightly, and connected correlations decay with distance up to a finite-size correction. The proofs of our other results are independent of this proposition. 
+
+Proposition 3.1 (Local expectations and correlations) . Under the standing assumptions (3.4) ,there are structural constants c, C > 0 such that the following hold. Let O, O ′ have supports A, B ,respectively, each contained in a ball of radius r ≤ RN .
+
+(i) If CN (1 + β)e−cR N ≤ 1, then 
+
+|⟨ O⟩β − ⟨ O⟩β, 0| ≤ Cr∥O∥ε, (3.12) 
+
+where ⟨·⟩ β, 0 denotes the Gibbs expectation for H0.
+
+(ii) For all parameters satisfying the standing assumptions, ⃓⃓ 
+
+⟨OO ′⟩β − ⟨ O⟩β ⟨O′⟩β⃓⃓ ≤ Cr∥O∥ ∥ O′∥(︁ e−cd G(A,B ) + N (1 + β)e−cR N)︁ . (3.13) 
+
+The constant Cr depends only on r and the structural constants. 
+
+The two parts are proved in Sections 8.2.3 and 8.2.4, respectively. 19 4 Examples 
+
+We describe several families satisfying our Assumptions 1 and 2 ′. We start with CSS codes defined using chain complexes C•, and give a condition for the chain complex to define a code that satisfies Assumptions 1 and 2 ′. This condition roughly translates to local vanishing of the (co)homology groups, up to size RN .We then move on to tensor products of graph chain complexes, following the homological product framework [57, 58]. We prove that the local (co)homology groups of these products vanish if every graph has non-trivial loops only of size RN or larger. We lastly specify these graphs to be 
+
+Z/L Z, in which case the corresponding codes are the toric codes, in particular the 4D toric code. All constants are uniform in the system size, and the logarithmic lower bound on RN is understood for sufficiently large members of each family. 
+
+4.1 CSS codes from chain complexes 
+
+We use the standard construction of CSS codes from based chain complexes; see [57, Sec. II.A], [59, Sec. II], and [58]. Its toric-code realization goes back to [60, Sec. 9.4]. Let C• = ( Cj , ∂ j ) be a finite chain complex over F2, with fixed bases Xj . Write Cj = C∗ 
+
+> j
+
+, Xj = {x∗ : x ∈ Xj }, and 
+
+δj = ∂∗ 
+
+> j+1
+
+: Cj → Cj+1 .Fix p ≥ 2. The associated CSS code has 
+
+Xspin = Xp, Xchk = Xp−1 ⊔ Xp+1 , n = |Xp|, N = |Xp−1| + |Xp+1 |.
+
+To each basis vector f ∈ Xp we associate the Pauli operator Zf , and to its dual basis vector f ∗ ∈
+
+Xp the Pauli operator Xf , both acting on qubit f . We extend these assignments multiplicatively: for a ∈ Cp and b =∑︁ f ∈Xp bf f ∈ Cp, define 
+
+X(a) := ∏︂  
+
+> f∈Xp
+
+Xa(f ) 
+
+> f
+
+, Z(b) := ∏︂  
+
+> f∈Xp
+
+Zbf 
+
+> f
+
+.
+
+The checks are 
+
+Cx := X(δp−1x) (x ∈ Xp−1), Cy := Z(∂p+1 y) (y ∈ Xp+1 ).
+
+These checks commute since ∂p∂p+1 = 0. We choose the metachecks induced by the adjacent differentials, as in [52, Sec. VII]: 
+
+mXu := supp( δp−2u) (u ∈ Xp−2), mZv := supp( ∂p+2 v) (v ∈ Xp+2 ),
+
+with supports taken in Xp−1 and Xp+1 , respectively. We set 
+
+M := {mXu : u ∈ Xp−2} ∪ { mZv : v ∈ Xp+2 }.
+
+The chain-complex identities give ∏︁ x∈m Cx = I for every m ∈ M.We identify a syndrome with a pair ( sX , s Z ) ∈ Cp−1 ⊕ Cp+1 , recording violations of the X- and 
+
+Z-checks, respectively. For a Pauli Q = ωX (a)Z(b), with ω ∈ {± 1, ±i}, we have 
+
+sX (Q) = ∂pb, sZ (Q) = δpa. (4.1) The admissible syndrome space is therefore im ∂p⊕im δp, whereas the chosen metacheck constraints are 
+
+∂p−1sX = 0 , δp+1 sZ = 0 . (4.2) 20 see for example [52, Sec. VII]. Hence a syndrome satisfying every metacheck is admissible if and only if both [ sX ] ∈ Hp−1(C•) and [ sZ ] ∈ Hp+1 (C•) vanish, where 
+
+Hp−1(C•) := ker ∂p−1
+
+im ∂p
+
+, Hp+1 (C•) := ker δp+1 
+
+im δp .
+
+Lemma 4.1 (Bounded incidence) . Consider a family of the CSS codes above. Assume every check has nonempty support and every qubit belongs to at least one check. Suppose there is a uniform integer ∆0 ≥ 1 such that each row and each column of ∂j , for p − 1 ≤ j ≤ p + 2 , contains at most ∆0 nonzero entries. Then Assumption 1 holds with 
+
+∆ = max {3, 2∆ 0}.
+
+Moreover, every chosen metacheck contains at most ∆0 checks, and every check belongs to at most ∆0 chosen metachecks. Thus one may take ∆M = ∆ 0.Proof. Each X-check acts on the qubits listed in a row of ∂p, and each Z-check on those listed in a column of ∂p+1 . Thus every check acts on at most ∆ 0 qubits. Conversely, the X-checks containing a fixed qubit are listed in the corresponding column of ∂p,and the Z-checks in the corresponding row of ∂p+1 . A qubit therefore belongs to at most ∆ 0
+
+checks of each type, hence at most 2∆ 0 checks in total. Together with the assumed nonempty supports and absence of unchecked qubits, this proves Assumption 1. The same counting applies to the metachecks: the X-metachecks are rows of ∂p−1 and the 
+
+Z-metachecks are columns of ∂p+2 . These bounds give at most ∆ 0 checks per metacheck. The corresponding column and row bounds give at most ∆ 0 metachecks per check. The following lemma gives sufficient conditions on C• for Assumption 2 ′ to hold. We consider subcomplexes U• ⊆ C• spanned by subsets of the chosen bases Xj . To compare these subcomplexes with balls in G, define 
+
+UG := 
+
+> p+1 ⨆︂
+> j=p−1
+
+(Xj ∩ Uj ) ⊆ V (G),
+
+using the identification of Xp−1 with Xp−1.We define the boundary of U• relative to C• by 
+
+∂U • := U• ∩ C• \ U•.
+
+Here C• \ U• is constructed by starting with all chosen basis vectors outside U• and repeatedly adjoining every basis vector appearing in the boundary of an included vector. Its degree-j space is the linear span of the resulting degree-j basis vectors. Thus it is the smallest subcomplex spanned by chosen basis vectors that contains all basis vectors outside U•. We write ( ∂U •)G for the vertex set associated with this boundary subcomplex by the same rule as UG.Following the usual relative cochain construction [61, Sec. 3.1], define 
+
+Cj (U•, ∂U •) := Hom (︁ Uj /(∂U )j , F2)︁ .
+
+The reason to look at Cj (U•, ∂U •) instead of simply at Cj (U•) is that cochains in Cj (U•, ∂U •)vanish at the boundary, hence can be extended by zero to obtain a cochain of Cj , in a way that commutes with the coboundary operators. In more precise language, the embedding 
+
+C•(U•, ∂U •) ↪→ C•
+
+is a cochain map. 21 Lemma 4.2 (Local homology and cohomology) . Assume the hypotheses of Lemma 4.1 and let 
+
+RN ≥ max {Rmic , A log log( N + 2) }, with uniform constants Rmic ≥ 1 and Alog > 0. Suppose that, for every z ∈ V (G) and 0 ≤ r ≤ RN , there is a based subcomplex U• ⊆ C• for which 
+
+BG(z, r ) ⊆ UG \ (∂U •)G ⊆ UG ⊆ BG(z, λr + r0), (4.3) 
+
+and that 
+
+Hp−1(U•) = Hp(U•) = 0 , Hp(U•, ∂U •) = Hp+1 (U•, ∂U •) = 0 , (4.4) 
+
+for uniform constants λ ≥ 1 and r0 ≥ 0. Then Assumption 2 ′ holds at scale RN .Proof. We identify chains in U• with their images in C• and relative cochains with their extensions by zero. Both identifications commute with the corresponding differentials. 
+
+Syndrome components and representatives. Let T be a connected component of an admissible syndrome S, with |T | ≤ RN . Write tX ∈ Cp−1 and tZ ∈ Cp+1 for the indicator vectors of its 
+
+X-check and Z-check parts, respectively. The checks in a metacheck are pairwise adjacent in G, so each metacheck m meets at most one connected component of S. Consequently, m ∩ T is either empty or equal to m ∩ S. Since S is admissible, both possibilities give an even cardinality. By the definitions of the metachecks, we conclude by (4.2) that 
+
+∂p−1tX = 0 , δp+1 tZ = 0 .
+
+Choose z ∈ T . Connectedness gives T ⊆ BG(z, |T |). The conditions of the lemma supply us now with a subcomplex U•, such that tX is a cycle in Up−1 and tZ is a cocycle in Cp+1 (U•, ∂U •), since their supports lie in UG \ (∂U •)G. The vanishing of Hp−1(U•) and Hp+1 (U•, ∂U •) gives bT ∈ Up,
+
+and aT ∈ Cp(U•, ∂U •) such that 
+
+∂pbT = tX , δpaT = tZ .
+
+By (4.1), the operator X(aT )Z(bT ) has syndrome T . Choose its phase to obtain a Hermitian Pauli QT . The neighbourhood condition gives supp QT ⊆ BG(z, λ |T | + r0) ∩ Xspin ⊆ BG(T, (λ + r0)|T |) ∩ Xspin .
+
+In particular, T is admissible. If S were disconnected and indecomposable, it would split into T
+
+and S \ T , two nonempty, nonadjacent admissible syndromes. This proves the componentwise syndrome condition. Consequently, every indecomposable admissible syndrome of size at most 
+
+RN is connected, and the same construction supplies its localized representative with K1 = λ + r0.
+
+Local stabilizer generation. Let K = ωX (a)Z(b) have zero syndrome and support in BG(z, r ), where 0 ≤ r ≤ RN . For the corresponding subcomplex, b is a cycle in Up and a is a cocycle in 
+
+Cp(U•, ∂U •). The vanishing of the two degree-p groups gives 
+
+b = ∂p+1 c, a = δp−1u, c ∈ Up+1 , u ∈ Cp−1(U•, ∂U •).
+
+Thus K is, up to phase, the product of the checks indexed by DK = supp u ⊔ supp c. These labels lie in UG, so 
+
+K = ωK∏︂ 
+
+> x∈DK
+
+Cx, DK ⊆ BG(z, λr + r0) ∩ Xchk .
+
+Taking r = RN proves exact LTQO. We now obtain the required localization when | supp K| ≤ RN . Write K =∏︁ i Ki, where the supports of the Ki are the connected components of supp K in Gspin . Each check meets at most 22 one of these components, because the qubits in its support are pairwise adjacent. Since K has zero syndrome, so does each Ki.Choose zi ∈ supp Ki. Connectedness gives supp Ki ⊆ BG(zi, | supp Ki|), | supp Ki| ≤ | supp K| ≤ RN .
+
+The preceding argument therefore gives 
+
+Ki = ωi∏︂ 
+
+> x∈Di
+
+Cx, Di ⊆ BG(zi, λ | supp Ki| + r0) ∩ Xchk .
+
+Multiplying these expressions and cancelling repeated checks yields K = ωK∏︁ x∈DK Cx with 
+
+DK ⊆⋃︂ 
+
+> i
+
+Di ⊆ BG(supp K, λ | supp K| + r0) ∩ Xchk .
+
+For scalar K, take DK = ∅. This proves localized generation with cLT = λ and rcol = r0.
+
+4.2 Products of graphs 
+
+Fix integers D, p with 2 ≤ p ≤ D − 2. Let Γ i = ( Vi, E i), for 1 ≤ i ≤ D, be finite connected simple graphs. Regard each graph as a one-dimensional cell complex, with chain complex 
+
+K(i) 
+
+> •
+
+: 0 −→ FEi
+
+> 2
+> ∂(i)
+
+−−→ FVi 
+
+> 2
+
+−→ 0, ∂(i){u, v } = u + v. 
+
+We take the tensor product complex C• := K(1)  
+
+> •
+
+⊗ · · · ⊗ K(D) 
+
+> •
+
+, as in [57, Sec. II.B] and [59, Sec. II.D]. Explicitly, 
+
+Cj =⨁︂  
+
+> ε∈{ 0,1}D
+> ε1+··· +εD=j
+
+K(1)  
+
+> ε1
+
+⊗ · · · ⊗ K(D) 
+
+> εD
+
+,
+
+and, on homogeneous tensors, 
+
+∂(c1 ⊗ · · · ⊗ cD) = 
+
+> D
+
+∑︂ 
+
+> i=1
+
+c1 ⊗ · · · ⊗ ∂(i)ci ⊗ · · · ⊗ cD.
+
+The terms in ∂ acting on different factors cancel in pairs when the boundary is applied twice, so 
+
+∂2 = 0. This is the cellular chain complex of the product cell complex Γ 1 × · · · × ΓD; see [61, Prop. 3B.1]. The tensor bases give 
+
+Xj =⨆︂ 
+
+> I⊆{ 1,...,D }|I|=j
+
+⎛⎝∏︂ 
+
+> i∈I
+
+Ei ×∏︂ 
+
+> i / ∈I
+
+Vi
+
+⎞⎠ .
+
+Thus a basis element has one coordinate in each factor: exactly j coordinates are edges and the remaining coordinates are vertices. We apply the construction of Section 4.1 in degree p, using the segment 
+
+Cp+2 
+
+> ∂p+2
+
+−−−→ Cp+1 
+
+> ∂p+1
+
+−−−→ Cp∂p
+
+−→ Cp−1
+
+> ∂p−1
+
+−−−→ Cp−2.
+
+There is one qubit for each element of Xp, the checks are indexed by Xp−1 ⊔ Xp+1 , and the natural metachecks by Xp−2 ⊔ Xp+2 . These codes are special cases of higher-dimensional hypergraph-product codes [58, 52]. 23 Lemma 4.3 (Bounded incidence for graph products) . Suppose that, for a uniform integer q ≥ 2,
+
+1 ≤ deg Γi (v) ≤ q (1 ≤ i ≤ D, v ∈ Vi).
+
+Then Lemma 4.1 applies to C• with ∆0 = Dq . In particular, Assumption 1 holds, and the chosen metachecks have uniformly bounded size and incidence. Proof. A j-cell has j edge coordinates, each of which can be replaced by either endpoint. Thus every column of ∂j contains exactly 2 j nonzero entries. Conversely, a ( j − 1)-cell has D − j + 1 vertex coordinates. A j-cell containing it is obtained by replacing one of these vertices by an incident edge, so every row of ∂j contains at most ( D − j + 1) q nonzero entries. Since q ≥ 2, both bounds are at most Dq for 1 ≤ j ≤ D.There are no isolated vertices in the factor graphs, so every ( p − 1)-cell has a p-dimensional coface. Hence every X-check has nonempty support. Every Z-check acts on the 2( p + 1) faces of a ( p + 1)-cell, and every qubit belongs to the X-checks associated with its 2 p faces. Thus all hypotheses of Lemma 4.1 are satisfied. The girth of a graph Γ, denoted by girth(Γ), is the number of edges in its shortest simple cycle. We set girth(Γ) = ∞ if Γ has no cycles. For the product above, write 
+
+gN := min 
+
+> 1≤i≤D
+
+{girth(Γ i), Diam(Γ i)}.
+
+Lemma 4.4 (Local vanishing for graph products) . Suppose that, for uniform constants q ≥ 2
+
+and γ > 0,
+
+deg Γi (v) ≤ q (1 ≤ i ≤ D, v ∈ Vi), gN ≥ γ log( N + 2) .
+
+Then, for sufficiently large N , the hypotheses of Lemma 4.2 hold with RN = gN 
+
+> 16
+
+. In particular, these codes satisfy Assumptions 1 and 2 ′. The logarithmic lower bound holds with Alog = γ/ 16 .Proof. Take N sufficiently large that gN ≥ 16. Each factor graph is connected and has positive diameter, so it has no isolated vertices. Lemma 4.3 therefore gives Assumption 1 and the metacheck bounds. It remains to construct the neighbourhoods required by Lemma 4.2. Since graph distances are integer-valued, it suffices to treat integer radii 0 ≤ r ≤ RN . Fix 
+
+z ∈ V (G) and choose a product vertex v = ( v1, . . . , v D) of its underlying cell. Set 
+
+Ti := Γ i[BΓi (vi, r + 3)] ,
+
+where the brackets denote the induced subgraph. Regard its chain complex as a based subcomplex 
+
+Ti, • ⊆ K(i) 
+
+> •
+
+and put 
+
+U• := T1,• ⊗ · · · ⊗ TD, •.
+
+By the definition of the boundary relative to the ambient complex, 
+
+∂U • = span {︄⋃︂ 
+
+> i
+
+T1,• ⊗ · · · ⊗ ∂T i, • ⊗ · · · ⊗ TD, •}︄ , (4.5) where the span and union are taken degreewise, and ∂T i, • is the boundary relative to K(i) 
+
+> •
+
+. Since 
+
+Ti is an induced subgraph, we have (∂T i, •)1 = 0 , (∂T i, •)0 = span F2{︁ u ∈ V (Ti) : ∃w ∈ Vi \ V (Ti), {u, w } ∈ Ei}︁ .
+
+Thus the boundary consists of the vertices of Ti incident to an edge leaving Ti. We denote this set of vertices by ∂T i.24 Each Ti is connected. If it contained a cycle, an edge outside a shortest-path spanning tree would produce a cycle of length at most 2( r + 3) + 1 ≤ gN /8 + 7 < g N ≤ girth(Γ i),
+
+which is impossible. Hence Ti is a tree. It is also a proper subtree: otherwise Diam(Γ i) ≤
+
+2( r + 3) < g N . Since Γ i is connected, this implies ∂T i̸ = ∅.Consequently, using the homology of a tree [61, Sec. 1.A], 
+
+H0(Ti, •) ∼= F2, Hj (Ti, •) = 0 (j > 0) .
+
+The Künneth formula over F2 [61, Cor. 3B.7] now gives 
+
+Hj (U•) ∼=⨁︂  
+
+> j1+··· +jD=jD⨂︂
+> i=1
+
+Hji (Ti, •) = 0 (j > 0) .
+
+Moreover, a relative zero-cocycle is constant on Ti and vanishes on the nonempty set ∂T i, hence is zero. Since Ti is one-dimensional, we obtain 
+
+Hj (Ti, •, ∂T i, •) = 0 (j̸ = 1) .
+
+Applying the relative Künneth formula [61, Sec. 3.B, p. 276] therefore yields 
+
+Hj (U•, ∂U •) ∼=⨁︂  
+
+> j1+··· +jD=jD⨂︂
+> i=1
+
+Hji (Ti, •, ∂T i, •) = 0 (j̸ = D).
+
+Since 2 ≤ p ≤ D − 2, this proves 
+
+Hp−1(U•) = Hp(U•) = 0 , Hp(U•, ∂U •) = Hp+1 (U•, ∂U •) = 0 .
+
+We lastly prove that 
+
+BG(z, r ) ⊆ UG \ (∂U •)G ⊆ UG ⊆ BG(z, Dr + 4 D).
+
+If w ∈ BG(z, r ), choose a path from z to w of length at most r. Each step changes any given coordinate by at most two vertex-edge incidence steps. Passing from the coordinate cells zi, w i
+
+to their vertices vi, a i adds at most one incidence step at each end. Consequently, 2dΓi (vi, a i) ≤ 2r + 2 , hence dΓi (vi, a i) ≤ r + 1 .
+
+Thus w belongs to UG, and none of its vertex coordinates belongs to ∂T i, whose vertices are at distance r + 3 from vi. This proves the first inclusion. For the last inclusion, let w ∈ UG and choose a vertex ai of each coordinate cell wi. There is a path in Γ i from vi to ai of length at most r + 3. Including the incidence steps from zi to vi and from ai to wi, this gives a coordinate walk of at most 2( r + 3) + 2 incidence steps. Traverse these walks two steps at a time. Pairs within one coordinate preserve the cell dimension and require at most one edge of G. Pair the remaining dimension-increasing steps with dimension-decreasing steps. At most two steps remain in the same direction, and these also require at most one edge of G. Thus the total number of edges needed is at most ⌈︃ 
+
+D(2( r + 3) + 2) 2⌉︃ = Dr + 4 D. 
+
+Hence UG ⊆ BG(z, Dr + 4 D). 25 4.3 Toric codes 
+
+Fix D, p with 2 ≤ p ≤ D − 2, and let Γ L be the cycle graph on Z/L Z, with L ≥ 3 and edges 
+
+{a, a + 1 }, where addition is modulo L. Taking Γ i = Γ L for every i gives 
+
+XL = Γ L × · · · × ΓL,
+
+the periodic cubical cellulation of ( R/L Z)D. Write XL,j for its set of j-cells. The degree-p
+
+construction gives the ( D, p ) toric code [4, 58], with qubits on p-cells, X-checks indexed by the dual basis of ( p − 1)-cells, and Z-checks indexed by ( p + 1)-cells. The natural metachecks come from ( p − 2)-cells and ( p + 2)-cells, respectively. Since there are (︁ Dj)︁ LD cells of dimension j,
+
+n =(︄ Dp)︄ LD, N =[︄(︄ Dp − 1)︄ +(︄ Dp + 1 )︄]︄ LD.
+
+An X-check acts on 2( D − p + 1) qubits, a Z-check on 2( p + 1) qubits, and each qubit belongs to 2D checks. The sizes and incidences of the natural metachecks are also bounded by 2 D. Thus we may take ∆ = ∆ M = 2 D. 
+
+Each factor graph has degree two, and girth(Γ L) = L, Diam(Γ L) = ⌊︃ L
+
+2⌋︃ .
+
+Hence gN = ⌊L/ 2⌋. Since N = Θ( LD), the logarithmic lower bound in Lemma 4.4 holds for sufficiently large L. The lemma therefore gives Assumptions 1 and 2 ′ at the scale 
+
+RN = 116 ⌊︃ 
+
+L
+
+2⌋︃ .
+
+In particular, the locality scale grows linearly with L.
+
+The four-dimensional toric code. For this realization, see [17, Sec. X] and [52, Secs. IV and VII]. For D = 4 and p = 2, there is one qubit on each plaquette f ∈ X L, 2. An edge e carries an X-check acting on the six plaquettes containing it, and a three-dimensional cube c carries a 
+
+Z-check acting on its six boundary plaquettes: 
+
+Ae := Ce∗ =∏︂  
+
+> f∈X L, 2
+> e⊂∂f
+
+Xf , Bc := Cc =∏︂   
+
+> f∈X L, 2
+> f⊂∂c
+
+Zf .
+
+Every qubit belongs to four checks of each type, and 
+
+n = 6 L4, N = 8 L4, ∆ = ∆ M = 8 .
+
+The natural metachecks are ∏︂ 
+
+> e∋v
+
+Ae = I, ∏︂ 
+
+> c⊂∂h
+
+Bc = I, 
+
+for every vertex v and every four-dimensional cube h. Each relation involves eight checks. The first requires the X-check syndrome to be a closed one-chain on the primal lattice; the second imposes the same condition on the Z-check syndrome viewed as a one-chain on the dual lattice. 26 Remark (Ground-state preparation with shared randomness). For the periodic toric codes above, there are constants c, η > 0, independent of the side length L, such that the maximally mixed code state ρg = P/ Tr P satisfies 
+
+Dtr (︁ ρg, Ca(m))︁ ≥ η whenever am ≤ cL. 
+
+Here m is the circuit depth and a the gate range. This is the ground-state bound needed in Theorem 2. First fix a single circuit. By König and Pastawski’s Theorem 2 [5], its output ω from a product input has trace distance at least ϵ > 0 from every state supported on the code space, pure or mixed, when am ≤ cL . To see why the theorem applies, take an anticommuting pair of logical Pauli operators. In any code state at least one of the two measurements has uncertainty bounded below. That logical has two parallel representatives separated by a distance of order L. Their outcomes agree on the code space, whereas a shallow circuit gives independent outcomes because their past causal cones are disjoint. The same argument includes the local auxiliary registers of Section 3.2. Our preparation class also allows shared randomness to choose the circuit. Averaging its outputs can decrease their distance to ρg, so we use a quantity that averages exactly, the probability of being outside the code space. Write q = Tr( P ω ). If q > 0, projection and normalization give the code state P ωP/q . Applying the same projection to a purification of ω gives, after normalization, a purification of P ωP/q with overlap √q with the original one. Taking the partial trace can only decrease trace distance [62, Chap. 3], so 
+
+ϵ ≤ Dtr (ω, P ωP/q ) ≤√︁ 1 − q. 
+
+Thus every circuit output has probability at least ϵ2 outside the code space, including when 
+
+q = 0. By linearity and continuity the same holds for every σ ∈ Ca(m). Measuring {P, I − P }
+
+therefore distinguishes σ from ρg with an outcome probability difference of at least ϵ2, proving the claim with η = ϵ2.
+
+# 5 Alternative Assumptions 
+
+We give an alternative to Assumption 2 in the language of quantum many-body systems. It describes which excitations can occur separately, how local operators act on the ground space [1], and how far from a small excitation one must act to create it. These are the properties used in the proofs below. We state them as Assumption 2 ′ and show that the coding-theoretic Assumption 2 implies them at the same scale RN .
+
+Lemma 5.1 (Locality in LDPC codes) . Under Assumption 1, every Pauli string Q satisfies 
+
+|S(Q)| ≤ ∆| supp Q|. (5.1) 
+
+There is a structural constant C > 1 such that 
+
+|BG(z, t )| ≤ Ct+1 (t ≥ 0) (5.2) 
+
+for every vertex z. For every qubit u and integer h ≥ 1, at most Ch Hermitian Pauli strings Q
+
+have u ∈ supp Q and connected carrier size ℓ(Q) = h.Proof. Each qubit meets at most ∆ checks, giving (5.1). Bounded incidence also bounds the degree of G, so counting paths from z gives (5.2). A spanning tree of any connected h-vertex carrier through u can be traversed in 2( h − 1) steps starting at u. Bounded degree gives exponentially many such walks at most, and each carrier permits at most 2 · 4h Hermitian Pauli strings, including both signs. 27 5.1 From coding-theoretic assumptions to local structure 
+
+We state the local properties used in the proofs and show how they follow from Assump-tion 2. When taking these properties as hypotheses, we retain Assumption 1 and the scale condition (2.11). 
+
+Assumption 2 ′ (Local structure at scale RN ). There are uniform constants K1 < ∞, cLT ≥ 1and rcol ≥ 0 such that the following properties hold. (i) Componentwise syndrome condition. For every S ∈ S dis ,
+
+|C| > R N for every C ∈ Comp( S). (5.3) In particular, every indecomposable admissible syndrome of size at most RN is connected. (ii) Local topological quantum order For every z ∈ Xspin ⊔ Xchk and every Pauli string 
+
+K satisfying 
+
+S(K) = ∅, supp K ⊂ BG(z, R N ) ∩ Xspin ,K is a stabilizer up to phase. Thus there are DK ⊂ Xchk and a unit phase ωK such that 
+
+K = ωK∏︂ 
+
+> x∈DK
+
+Cx. (5.4) Moreover, if | supp K| ≤ RN , then the generating set DK can be chosen so that 
+
+DK ⊂ BG(︁ supp K, c LT | supp K| + rcol )︁ ∩ Xchk . (5.5) (iii) Existence of localized syndrome representatives. For every S ∈ S in with |S| ≤ RN ,there exists a Hermitian Pauli string QS such that 
+
+S(QS ) = S, supp QS ⊂ BG(S, K 1|S|) ∩ Xspin . (5.6) The scale RN is the common scale in all three conditions. It need not be the largest scale for which these conditions hold separately. 
+
+Proposition 5.1 (Local structure from the coding assumptions) . Under Assumption 1, Assump-tion 2 implies Assumption 2 ′ at the same scale RN .
+
+Lemma 5.2 (Small syndrome components) . Let C be a connected component of an admissible syndrome. If |C| < d M, then C is admissible. Proof. A metacheck meets at most one component, since its checks are pairwise adjacent in Gchk .Thus C inherits even parity on every metacheck from the full syndrome. By the definition of dM,this makes C admissible. 
+
+Lemma 5.3 (Localization from quadratic soundness) . Under quadratic error soundness, every admissible syndrome S of size m ≤ RN has a Hermitian Pauli representative supported in 
+
+BG(S, Km ). Under quadratic check soundness, every stabilizer of support U , with |U | ≤ RN , is generated up to phase by checks in BG(U, K |U |). In each case K is a uniform constant. Proof. We use the shell argument of [8, Appendix B.4]. Choose a minimum-weight error e with syndrome S. For m = 0 take the identity. Otherwise |e| ≤ Am 2 by error soundness. For j ≥ 1, restrict e to the qubits at distance at least j from S and denote the weight and syndrome of this 28 tail by wj and sj . The tail is itself of minimum weight for its syndrome: a lighter replacement would lower |e|.Every check in sj touches a tail qubit at distance exactly j. For j = 1 this follows from s1 = S.For j > 1 a check in sj lies outside S, so its tail contribution must cancel against a qubit in an earlier shell. Qubits sharing a check are adjacent, hence their distances to S differ by at most one. Bounded incidence now gives 
+
+|sj | ≤ ∆( wj − wj+1 ), wj ≤ A|sj |2.
+
+The second inequality follows from soundness if |sj | ≤ RN , and from wj ≤ Am 2 otherwise. Whenever wj > 0, these bounds give 
+
+√wj − √wj+1 ≥ (2∆ √A)−1.
+
+Since √w1 ≤ √A m , the support extends at most 2∆ Am shells from S. Choose the overall phase to make the representative Hermitian. For check soundness, start with a minimum set of checks generating the stabilizer up to phase and take shells about U . The same two bounds hold with sj the support of the tail product: checks sharing a qubit are adjacent, and each check acts on at most ∆ qubits. Telescoping gives the stated radius with the check-soundness constant. 
+
+Proof of Proposition 5.1. Since RN < d M, Lemma 5.2 makes every component of size at most 
+
+RN of an admissible syndrome admissible. Its complement in the syndrome is admissible as well, by closure under symmetric difference. A disconnected indecomposable syndrome therefore has no such component, proving (i). For (ii), the exclusion of logicals in RN -balls makes every zero-syndrome Pauli supported in such a ball a stabilizer up to phase. If its weight is at most 
+
+RN , the check-soundness part of Lemma 5.3 supplies local generators. The error-soundness part gives (iii). 
+
+# 6 Polymer representation of the partition function 
+
+In this section, we derive the polymer representation of Zβ outlined in Section 1.2.1. Recall that the partition function is 
+
+Zβ = Tr( e−βH ).
+
+6.1 Syndrome decomposition 
+
+In the Dyson expansion we sum over the admissible syndrome at the time boundary. We find it convenient to write this sum as a sum over unordered collections B of indecomposable admissible syndromes T : distinct members have no check in common and no edge of G joins them. To count each syndrome S once, we fix one such decomposition D(S), with D(∅) = ∅.    
+
+> 123412 |34 123413 |24
+> Two pairings of the same four loops. In each panel the dotted sides are identified.
+
+A syndrome can indeed have several such decompositions. In the periodic four-dimensional toric code, take four pairwise disjoint loops on the primal lattice, far enough apart to be nonadjacent, each winding once around the same periodic direction. A single loop cannot be the boundary of a membrane, but any two together bound a strip. Thus, for the pairing 12 | 34, the two members of 
+
+B are the unions of loops 1 and 2, and of loops 3 and 4. 29 Each union is admissible and indecomposable, although it has two connected components. The four loops admit three decompositions into pairs, two of which are shown alongside. Set bD(B) = 1 if B = D(⋃︁ T ∈B T ) and bD(B) = 0 otherwise. Then ∑︂ 
+
+> S∈S
+
+F (S) = ∑︂ 
+
+> B
+
+bD(B) F(︄⋃︂  
+
+> T∈B
+
+T)︄ ,
+
+that is, the selector bD ensures that each syndrome is counted exactly once. The sum includes the empty collection. We choose D so that members T of size at most RN can be removed from 
+
+B without changing the selector. 
+
+Lemma 6.1. If C is a connected component of an admissible syndrome and |C| ≤ RN , then C
+
+is admissible. Moreover, D can be chosen so that for every collection B as above, 
+
+bD(B) = bD(︁ {T ∈ B : |T | > R N })︁ .
+
+Proof. Consider any decomposition S = T1 ⊔ · · · ⊔ Tm into indecomposable admissible syndromes as above. Since no edge joins distinct Ti, each connected component C of S is a connected component of exactly one Ti. If |C| ≤ RN , this Ti must be connected: by Assumption 2 ′(i), every component of a disconnected indecomposable admissible syndrome has size greater than RN .Hence C = Ti, so C is admissible. To construct D(S), include each connected component of S of size at most RN as a member of D(S). When we remove these components from S, the remainder is admissible because admissibility is preserved under symmetric difference. For each possible remainder, fix once and for all one decomposition into indecomposable admissible syndromes, taking the empty collection for the empty remainder. Add the members of this decomposition to D(S). Now any T ∈ B of size at most RN is connected by Assumption 2 ′(i), hence is one of the small components taken in the first step. Removing T leaves the same remainder and the same choice of decomposition in the second step. This proves the identity. For each indecomposable admissible T , fix a Hermitian Pauli QT with syndrome T , using the localized representative of Assumption 2 ′(iii) when |T | ≤ RN . Fix a total order on the indecomposable admissible syndromes and write QB = QTm · · · QT1 for T1 ≺ · · · ≺ Tm, with 
+
+Q∅ = I. For B = D(S) this gives PS = QBP Q †B. We may therefore take QS to be QD(S) up to the phase that makes it Hermitian. 
+
+6.2 Dyson expansion 
+
+We decompose the partition function into syndrome sectors. Since QS is Hermitian and PS =
+
+QS P Q S , cyclicity of the trace gives 
+
+Zβ := Tr( e−βH ) = ∑︂ 
+
+> S∈S
+
+Tr( PS e−βH ) = ∑︂ 
+
+> S∈S
+
+Tr P H(︂ P Q S e−βH QS P)︂ .
+
+Fix S. Using the imaginary-time Dyson expansion as in [13], we expand e−βH in powers of 
+
+V =∑︁ Q∈Q v(Q)Q and sum over the number n of insertions and their labels Q1, . . . , Q n, and integrate over their ordered times: Tr( PS e−βH ) = 
+
+> ∞
+
+∑︂ 
+
+> n=0
+
+∑︂ (Q1,...,Q n)∈Q n(︄ 
+
+> n
+
+∏︂ 
+
+> i=1
+
+v(Qi))︄∫︂ 0<t 1<··· <t n<β 
+
+Tr P H(︃ P Q S e−(β−tn)H0
+
+←−∏︂ ni=1 [︂ Qie−(ti−ti−1)H0]︂ QS P)︃ dt 1 · · · dt n.
+
+30 Here t0 = 0, and the arrow places later insertions to the left. The n = 0 term is e−β|S| Tr( P ). We now sum over the collections B of Section 6.1. We call the members of B the boundary components of the history. List the members of B in the fixed order S1 ≺ · · · ≺ Sm. Then 
+
+Zβ =∑︂ 
+
+> B∈ ran( D)
+
+Tr P H(︂ P Q †Be−βH QBP)︂ 
+
+=∑︂ 
+
+> m≥0
+
+∑︂ S1≺···≺ Sm, Sj ∈S in  
+
+> S1,...,S mpairwise disjoint and nonadjacent
+
+bD(B)∑︂ 
+
+> n≥0
+
+∑︂ Q1,...,Q n∈Q (︃ 
+
+> n
+
+∏︂ 
+
+> i=1
+
+v(Qi))︃ 
+
+×∫︂ 0<t 1<··· <t n<β 
+
+Tr P H(︃ P Q †Be−(β−tn)H0
+
+←−∏︂ ni=1 [︂ Qie−(ti−ti−1)H0]︂ QBP)︃ dt 1 · · · dt n,
+
+(6.1) with B = {S1, . . . , S m}. Indeed, bD selects exactly the list B = D(S) for S =⋃︁ mj=1 Sj . For this list, QS = ωS QB, and the phase cancels between the two boundaries. The empty list corresponds to S = ∅. The reason we introduce this term bD is that it allows us to write the sum over all Si,which will allow us to factorize the sum later on. We group the boundary list, insertion labels, and insertion times in (6.1) into a single history. 
+
+Definition 6.1 (Dyson history) . A history consists of a boundary list S1 ≺ · · · ≺ Sm of pairwise disjoint, nonadjacent indecomposable admissible syndromes and a list of bulk insertions, Γ = (︁ (S1, . . . , S m); ( Q1, t 1), . . . , (Qn, t n))︁ , Qi ∈ Q , 0 < t 1 < · · · < t n < β. 
+
+Empty boundary lists and empty insertion lists are allowed. We call a history Γ closed if 
+
+△ni=1 S(Qi) = ∅,
+
+which is a necessary condition for its contribution to the trace to be nonzero. Write Hβ for the set of closed histories. We write ∫︁ Hβ (·) dΓ as shorthand for the sums over labels and the integrals over ordered times in (6.1), restricted to closed histories. To apply the cluster-expansion theorem of [38], we need this notation to represent integration against a genuine measure. We construct the corresponding measure space in Appendix A. 
+
+Definition 6.2. For a closed history Γ = (︁ (S1, . . . , S m); ( Q1, t 1), . . . , (Qn, t n))︁ , write BΓ =
+
+{S1, . . . , S m}. We define the syndrome path SΓ(t) to starts at SΓ(0) = ⋃︁ mj=1 Sj , is constant for 
+
+ti < t < t i+1 , and changes at each insertion according to 
+
+SΓ(ti) = SΓ(t− 
+
+> i
+
+) △ S(Qi).
+
+Define 
+
+w(Γ) := (︄ 
+
+> n
+
+∏︂ 
+
+> i=1
+
+v(Qi))︄ exp (︄ −∫︂ 
+
+> β
+> 0
+
+|SΓ(t)| dt )︄ , QΓ := Q†BΓ Qn · · · Q1QBΓ .
+
+With these definitions, the boundary selector bD picks out the chosen decomposition of each initial syndrome, giving 
+
+Zβ =∫︂ Hβ
+
+bD(BΓ) w(Γ) Tr P H(P Q ΓP ) dΓ.
+
+31 6.3 From histories to connection graphs 
+
+There is a nice way to visualize the elements of Hβ as pictures. Fix a closed history Γ ∈ Hβ with boundary collection BΓ = {S1, . . . , S m}. We do not assume B = D(S) for some syndrome S.To draw Γ, we draw it as a subset of [0 , β ] × (Xspin ⊔ Xchk ). Put time on the vertical axis and draw {ti} × supp( Qi) for each bulk insertion Qi. Draw ⋃︁ βt=0 {t} × SΓ(t), which follows each violated check upwards with a vertical line for as long as it remains violated. At the two boundaries, draw the bars QSj in their prescribed order at 0 and in reverse order at β.The integral over h can be toughed of as the sum over all such pictures. History Γ History graph CΓ            
+
+> t1
+> t2
+> t3
+> t4
+> t5
+> t
+> 0
+> βaxbyQS1
+> QS1
+> QS2
+> QS2
+> Q1
+> Q4
+> Q2
+> Q3
+> Q5
+> Q1
+> Q4
+> S1
+> Q3Q2
+> S2
+> Q5
+> abxyy
+> check flips check stays violated S1={x},S2={y}
+
+Figure 8: A closed history (left) and its history graph (right), with boundary components 
+
+S1 = {x} and S2 = {y}. The insertion Q1 creates violations at a and b, which Q4 removes. The insertion Q2 removes the violation at y, and Q5 restores it. The check x remains violated throughout [0 , β ], giving a self-loop at the boundary vertex S1. The insertion Q3 flips no checks and therefore forms an isolated vertex. The shaded bands indicate the ordering of the boundary operators and have zero duration. 
+
+Definition 6.3 (History graph) . For a closed history Γ with arbitrary boundary collection BΓ,define its history graph GΓ as follows. Each bulk insertion ( Qi, t i) is a vertex. Each boundary component Sj ∈ B Γ is a single vertex represented by the two bars labelled QSj at times 0 and β.Each maximal interval I during which a check x is violated gives an edge labelled ( x, I ). At a bulk endpoint, the edge meets the insertion that flips x. At a boundary endpoint, it meets the unique boundary vertex Sj containing x.
+
+6.4 Merging histories and the linking sign 
+
+In this section, for histories Γ 1, Γ2, we define their merger Γ 1 ∪ Γ2.
+
+Definition 6.4 (Compatible histories and their merge) . Let Γ1 =(︁ (S1, . . . , S m); ( Q1, t 1), . . . , (Qn, t n))︁ ,
+
+Γ2 =(︁ (S′
+
+> 1
+
+, . . . , S ′ 
+
+> m′
+
+); ( Q′
+
+> 1
+
+, t ′
+
+> 1
+
+), . . . , (Q′ 
+
+> n′
+
+, t ′ 
+
+> n′
+
+))︁ 
+
+be two closed histories. We call them compatible if 1. ti̸ = t′ 
+
+> j
+
+for every 1 ≤ i ≤ n and 1 ≤ j ≤ n′;2. SΓ1 (t) ∩ SΓ2 (t) = ∅ for every t ∈ [0 , β ]; 32 3. Si and S′ 
+
+> j
+
+are disjoint and nonadjacent for every 1 ≤ i ≤ m and 1 ≤ j ≤ m′.For compatible histories, their merge is Γ1 ∪ Γ2 =(︁ (˜︁ S1, . . . , ˜︁ Sm+m′ ); ( ˜︁ Q1,˜︁ t1), . . . , (˜︁ Qn+n′ ,˜︁ tn+n′ ))︁ ,
+
+where the ˜︁ Sk are all the Si and S′ 
+
+> j
+
+listed in increasing order under ≺, and the ( ˜︁ Qk,˜︁ tk) are all the (Qi, t i) and ( Q′ 
+
+> j
+
+, t ′ 
+
+> j
+
+) listed in increasing order of time. One trivially sees that 
+
+GΓ1∪Γ2 = GΓ1 ⊔ GΓ2 , w(Γ 1 ∪ Γ2) = w(Γ 1)w(Γ 2).
+
+In general it is not true that QΓ1∪Γ2 = QΓ2 QΓ1 . Indeed, take a check Zx. Let Γ 1 consist of the boundary pair Xx at 0 and β, and let Γ 2 consist of a single bulk insertion Zx with empty boundary. The histories are compatible since Zx flips no check. Yet QΓ1 = I, QΓ2 = Zx, and the merged word is XxZxXx = −Zx.In general, it is true that both QΓ1 QΓ2 and QΓ1∪Γ2 are made by multiplying the same Pauli stings, just in a different order. The basic properties of Paulistrings then tells us that QΓ1 QΓ2 = ±QΓ1∪Γ2 ,which lets us define the following notion. 
+
+Definition 6.5 (Linking sign) . For an ordered pair of compatible histories, define L(Γ 1, Γ2) ∈{+1 , −1} by 
+
+QΓ1∪Γ2 = L(Γ 1, Γ2) QΓ2 QΓ1 .
+
+We note that we do not necessarily have that L(Γ 1, Γ2) = L(Γ 2, Γ1) but we do have that 
+
+QΓ1∪···∪ Γm =
+
+⎛⎝∏︂ 
+
+> 1≤i<j ≤m
+
+L(Γ i, Γj )
+
+⎞⎠ QΓm · · · QΓ1 .
+
+6.5 Splitting histories and polymers 
+
+We now define how to split a closed history along the connected components of its history graph. This allows us to express Zβ as an integral over families of connected histories. 
+
+Definition 6.6 (Polymer) . A polymer is a closed history Ψ whose history graph GΨ is nonempty and connected. Write Pol β for the set of polymers on [0 , β ]. We call Ψ a bulk polymer if BΨ = ∅
+
+and a boundary polymer otherwise. We use Ψ for a general polymer and reserve γ for small polymers. 
+
+Lemma 6.2 (Polymer decomposition) . Every closed history Γ is the merge of a unique unordered family of pairwise compatible polymers. Their history graphs are the connected components of 
+
+GΓ. The empty history corresponds to the empty family. Proof. Let K be a connected component of GΓ. Form a history Ψ from the boundary components and bulk insertions belonging to K, keeping their inherited orders. Fix a check x. The occupied intervals labelled by x in K start with the occupation prescribed by the inherited boundary components. Their occupation changes exactly at the inherited insertions that flip x, so these intervals reproduce the syndrome path of Ψ at x. Their occupation at β
+
+agrees with that at 0, since both occurrences of each boundary component belong to the same vertex. Thus Ψ is closed and GΨ = K.33 Distinct components have distinct bulk insertion times and inherit disjoint, nonadjacent boundary components. Their intervals on any given check are disjoint, so the resulting polymers are pairwise compatible. Merging them recovers Γ. Conversely, merging compatible polymers gives the disjoint union of their connected history graphs, so each polymer must come from one component of 
+
+GΓ.In the preceding figure, the components {Q1, Q 4} and {Q3} give bulk polymers, while {S1} and 
+
+{Q2, S 2, Q 5} give boundary polymers. Let dΨ be the restriction of the history measure dΓ to Pol β , and define the polymer activity by 
+
+dμ β (Ψ) := w(Ψ) dΨ.
+
+For Ψ , Ψ′ ∈ Pol β , define the compatibility indicator 
+
+h0(Ψ , Ψ′) := 1{Ψ and Ψ ′ are compatible }.
+
+By Lemma 6.2 and the factorization of the linking sign, the partition function becomes 
+
+Zβ =∑︂ 
+
+> k≥0
+
+1
+
+k!∫︂ Pol kβ
+
+bD(︄ 
+
+> k⋃︂
+> i=1
+
+BΨi)︄ ⎛⎝∏︂ 
+
+> 1≤i<j ≤k
+
+h0(Ψ i, Ψj )L(Ψ i, Ψj )
+
+> ⎞⎠
+
+× Tr P H(P Q Ψk · · · QΨ1 P )
+
+> k∏︂
+> i=1
+
+dμ β (Ψ i).
+
+The integrand is understood to be zero whenever any pair is incompatible. The selector bD acts on the combined boundary collection, since this is where the original Dyson expansion imposes its choice of decomposition. The factor 1 /k ! accounts for the orderings of the k polymers. For each ordering, the linking signs and the ordered Pauli product reconstruct the same word QΓ.The k = 0 term is Tr( P ). 
+
+6.6 Small polymers in a fixed background 
+
+We would now like to write this sum as a cluster expansion. A direct cluster expansion would require scalar activities and symmetric pair interactions. The expansion of Zβ fails this in multiple ways, since the Pauli words are in general operators, and need not commute, the linking sign is not symmetric, and bD acts on the whole boundary collection, not only pairwise. We therefore split the polymers into large and small, and make a small polymer cluster expansion with the large polymers as a background. 
+
+Definition 6.7 (Counting size and small polymers) . For a polymer Ψ with bulk insertions (Qi, t i)ni=1 and boundary collection BΨ, define its counting size by 
+
+HΨ := 
+
+> n∑︂
+> i=1
+
+ℓ(Qi) + ∑︂ 
+
+> S∈B Ψ
+
+|S|.
+
+Here ℓ(Qi) is the size of a smallest connected carrier of Qi, and each boundary component is counted once. Taking K1 ≥ 1 without loss of generality, set 
+
+hN := RN
+
+4K1 + 2 .
+
+A polymer is small if HΨ ≤ hN and large otherwise. Write Pol sm and Pol lg for the two classes. With this choice, every small polymer has spatial diameter at most RN /2, as shown in the proof below. 34 Lemma 6.3 (Small-polymer factorization) . Every small polymer γ has the following properties. 1. Its Pauli word acts as a phase on the ground space, 
+
+P Q γ P = ωγ P, |ωγ | = 1 .
+
+2. For every polymer Ψ compatible with γ,
+
+L(γ, Ψ) = L(Ψ , γ ).
+
+3. If γ, Ψ1, . . . , Ψn are pairwise compatible and B =⋃︁ na=1 BΨa , then 
+
+bD(Bγ ∪ B ) = bD(B).
+
+Proof. Associate supp( Qi)∪S(Qi) to each bulk vertex. This set has diameter at most 2 ℓ(Qi), since every flipped check is adjacent to the support of Qi. Associate S ∪ supp( QS ) to each boundary vertex. As |S| ≤ Hγ ≤ RN , the boundary component S is connected, and Assumption 2 ′(iii) bounds the diameter of this set by (2 K1 + 1) |S|.Vertices joined by an edge of Gγ share the check labelling that edge. Summing the diameter bounds along a path in Gγ shows that the union of all the vertex sets has diameter at most (2 K1 + 1) Hγ ≤ RN /2. In particular, Qγ is supported in a ball within the LTQO scale. Since 
+
+γ is closed, Qγ has empty syndrome. Assumption 2 ′(ii) therefore makes it a stabilizer up to a phase ωγ , proving the first claim. For the second claim, QΨ has empty syndrome and hence commutes with every stabilizer. Thus 
+
+Qγ QΨ = QΨQγ , and the two orders give the same linking sign. Finally, every member of Bγ has size at most RN . By Lemma 6.1, removing these boundary components leaves bD unchanged. 
+
+The small-polymer sum. For an ordered pair of polymers, write 1 + η(Ψ , Ψ′) := {︄ L(Ψ , Ψ′), Ψ and Ψ ′ are compatible ,
+
+0, otherwise .
+
+Thus 1 + η combines the compatibility indicator h0 and the linking sign. By Lemma 6.3, it is symmetric whenever at least one of the two polymers is small. Since Pol β = Pol sm ⊔ Pol lg , the expansion from the preceding subsection reads 
+
+Zβ =∑︂ 
+
+> k≥0
+
+1
+
+k!∫︂ (Pol sm ⊔Pol lg )k
+
+Ik(Ψ 1, . . . , Ψk)
+
+> k∏︂
+> i=1
+
+dμ β (Ψ i),
+
+where, for a compatible family, 
+
+Ik(Ψ 1, . . . , Ψk) := bD(︄ 
+
+> k⋃︂
+> i=1
+
+BΨi)︄∏︂ 1≤i<j ≤k
+
+[1 + η(Ψ i, Ψj )] Tr P H(P Q Ψk · · · QΨ1 P ).
+
+Set I0 = Tr( P ). Suppose that ℓ of the k polymers are small, denoted by γ1, . . . , γ ℓ, and that the remaining 
+
+m = k − ℓ are large, denoted by Ψ = (Ψ 1, . . . , Ψm). We may list the small polymers first because the linking signs and the ordered Pauli product together give the word of the merged history. Thus the (︁ kℓ)︁ choices of positions for the small polymers give equal contributions, with prefactor (︁  
+
+> kℓ)︁
+
+/k ! = 1 /(ℓ! m!). 35 By Lemma 6.3, each small polymer γi contributes a phase ωγi to the trace, and removing its boundary components leaves bD unchanged. Hence 
+
+Ik(γ1, . . . , γ ℓ, Ψ1, . . . , Ψm)= Im(Ψ 1, . . . , Ψm)
+
+> ℓ
+
+∏︂ 
+
+> i=1
+
+(︄ 
+
+ωγi
+
+> m
+
+∏︂ 
+
+> a=1
+
+[1 + η(γi, Ψa)] )︄∏︂ 
+
+> 1≤i<j ≤ℓ
+
+[1 + η(γi, γ j )] .
+
+Hence, at fixed Ψ, we set 
+
+dν Ψ 
+
+> β
+
+(γ) := ωγm∏︂ 
+
+> a=1
+
+[1 + η(γ, Ψa)] dμ β (γ).
+
+At fixed Ψ, the sum over the small polymers has scalar activity dν Ψ 
+
+> β
+
+and symmetric pair factor 1 + η. We define its partition function by 
+
+Zsm (Ψ) := ∑︂ 
+
+> ℓ≥0
+
+1
+
+ℓ!∫︂ Pol ℓ
+
+> sm
+
+∏︂ 1≤i<j ≤ℓ
+
+[1 + η(γi, γ j )] 
+
+> ℓ
+
+∏︂ 
+
+> i=1
+
+dν Ψ 
+
+> β
+
+(γi). (6.2) Summing over the large polymers then gives 
+
+Zβ =∑︂ 
+
+> m≥0
+
+1
+
+m!∫︂ Pol m
+
+> lg
+
+Im(Ψ 1, . . . , Ψm) Zsm (Ψ) 
+
+> m
+
+∏︂ 
+
+> a=1
+
+dμ β (Ψ a). (6.3) For the empty background, write Zsm := Zsm (∅). The m = 0 term is then Tr( P )Zsm . We note that we can easyily extend this definition to allow Ψ to also contain small polymers. We will need this in later sections. 
+
+# 7 The Kotecký–Preiss bound for small polymers 
+
+Fix a family Ψ of large polymers. Section 6.6 expresses Zsm (Ψ) as the partition function of a gas of small polymers, with the background Ψ entering only through their activities. We now verify the Kotecký–Preiss criterion for this gas, uniformly in Ψ. Once this criterion is established, it follows that 
+
+Zsm (Ψ) = exp (︁ −Fsm (Ψ) )︁ ,
+
+where −Fsm (Ψ) is a convergent sum over connected clusters of small polymers. The proof has two ingredients. In both, we mark a vertex or an edge of the history graph introduced in Definition 6.3. • Estimating polymers with a mark (Section 7.1). We bound the total weight of polymers with a prescribed mark. Corollary 7.1 gives the two estimates used below: the weight of polymers that occupy a given check at a given time, or have a bulk insertion acting on a given qubit during a given time interval. • Finding a mark when two polymers interact (Sections 7.2–7.3). For incompatible polymers, a spacetime contact or two adjacent boundary components supply the mark directly. For compatible polymers, Section 7.2 shows that a negative linking sign also forces a mark near the other polymer. In Section 7.3 we sum over the possible marks and apply the estimates of Section 7.1 to obtain the Kotecký–Preiss bound. 36 7.1 Rooted estimates 
+
+We fix a vertex v and bound the total weight of all polymers whose history graph contains v.We first bound the weight of a polymer by a product of vertex and edge weights (Lemma 7.1). We then estimate the sum of vertex weights at a prescribed check and use this estimate to sum the graph toward v.The weight used in the Kotecký–Preiss bound is ea(Ψ) , where 
+
+a(Ψ) := 18(︄∫︂ 
+
+> β
+> 0
+
+|SΨ(t)| dt +∑︂ 
+
+> i
+
+ℓ(Qi))︄ .
+
+We retain an additional factor esH Ψ to gain e−sh N when we later restrict the integral to large polymers. 
+
+Lemma 7.1 (Vertex and edge weights) . Let s ≥ 0, λ0 > 0, and β ≥ 4( s + λ0). Define the boundary and bulk vertex weights by 
+
+b(S) := e−λ0|S|, p(Q) := |v(Q)| exp (︂(︂ s + 18)︂ ℓ(Q) + s+λ0 
+
+> 2
+
+|S(Q)|)︂ .
+
+For every polymer Ψ,
+
+ea(Ψ)+ sH Ψ |w(Ψ) | ≤ ∏︂ 
+
+> S∈B Ψ
+
+b(S)∏︂ 
+
+> i
+
+p(Qi)∏︂ 
+
+> e∈E(GΨ)
+
+e−| Ie|/2.
+
+Proof. Write 
+
+σΨ := ∫︂ 
+
+> β
+> 0
+
+|SΨ(t)| dt, BΨ := ∑︂ 
+
+> S∈B Ψ
+
+|S| = |SΨ(0) |.
+
+Expanding a(Ψ), HΨ, and the activity gives 
+
+ea(Ψ)+ sH Ψ |w(Ψ) | = e−7σΨ/8 esB Ψ∏︂ 
+
+> i
+
+(︂ 
+
+|v(Qi)|e(s+1 /8) ℓ(Qi))︂ .
+
+To extract the boundary weights from esB Ψ , consider a check violated at time zero. If it stays violated throughout [0 , β ], it contributes β to σΨ. Otherwise, it is flipped at least twice, since the history is closed. Counting the initially violated checks in these two cases gives 
+
+BΨ ≤ σΨ
+
+β + 12∑︂ i
+
+|S(Qi)|.
+
+Thus, with λ = s + λ0,
+
+esB Ψ = e−λ0BΨ eλB Ψ ≤
+
+⎛⎝∏︂ 
+
+> S∈B Ψ
+
+b(S)
+
+⎞⎠ eλσ Ψ/β ∏︂ 
+
+> i
+
+eλ|S(Qi)|/2.
+
+For each insertion Qi, the last factor completes its weight p(Qi). The remaining energy factor satisfies 
+
+e−(7 /8−λ/β )σΨ ≤ e−σΨ/2 =∏︂ 
+
+> e∈E(GΨ)
+
+e−| Ie|/2,
+
+since β ≥ 4λ and σΨ is the sum of the occupied edge lengths. We next show that, for a prescribed check x, the vertex weights are summable with a small bound, both for boundary syndromes containing x and for bulk insertions that flip x.37 Lemma 7.2 (Vertex weights at a prescribed check) . There is a structural constant A∗ ≥ 1 such that, for every check x and n ≥ 1,
+
+#{S ∈ S in : x ∈ S, |S| = n} ≤ An 
+
+> ∗
+
+.
+
+For every 0 < q ≤ 1/6, one can choose λ0 > 0 sufficiently large and then ε∗ > 0 sufficiently small, uniformly in the system size, so that whenever s ≥ 0 and εe (1+∆ /2) s ≤ ε∗,
+
+sup 
+
+> x∈Xchk
+
+∑︂ S∈S in 
+
+> x∈S
+
+b(S)e|S| ≤ q, sup 
+
+> x∈Xchk
+
+∑︂ Q∈Q 
+
+> x∈S(Q)
+
+p(Q)e|S(Q)| ≤ q. 
+
+Proof. We first count the indecomposable syndromes of size n containing a prescribed check x.By bounded degree, there is a structural constant Acon such that at most An 
+
+> con
+
+connected sets of n checks contain x. Indeed, a depth-first traversal of a spanning tree visits the entire set in 2( n − 1) steps starting at x.Now let S ∈ S in contain x, and list its connected components with the component containing x
+
+first. For prescribed component sizes n1 + · · · + nj = n, the number of possibilities is at most 
+
+An1
+
+> con
+> j
+
+∏︂ 
+
+> i=2
+
+N A ni 
+
+> con
+
+= An
+
+> con
+
+N j−1.
+
+Here N bounds the number of choices of an initial check in each further component. If j ≥ 2, the componentwise syndrome condition gives ni > R N ≥ Alog log( N + 2) for every i. Consequently, 
+
+N j−1 ≤ exp 
+
+⎛⎝ 1
+
+Alog 
+
+> j
+
+∑︂ 
+
+> i=2
+
+ni
+
+⎞⎠ ≤ en/A log .
+
+For j = 1 the same bound is immediate. Summing over the 2 n−1 ordered compositions of n
+
+proves the counting estimate, for instance with A∗ = 2 Acon e1/A log .The boundary label sum therefore satisfies sup 
+
+> x
+
+∑︂ S∈S in 
+
+> x∈S
+
+b(S)e|S| ≤∑︂ 
+
+> n≥1
+
+(︁ 
+
+A∗e1−λ0)︁ n.
+
+Choose λ0 large enough that this sum is at most q.For the bulk label sum, a Pauli string flipping x acts on at least one qubit in supp( Cx). There are at most ∆ choices for this qubit. By Lemma 5.1, at most Ch 
+
+> 0
+
+strings of carrier size h flip 
+
+x, after absorbing the choice of qubit into the structural constant C0. Using |v(Q)| ≤ εh and 
+
+|S(Q)| ≤ ∆h, we get sup 
+
+> x
+
+∑︂ Q: x∈S(Q)
+
+p(Q)e|S(Q)| ≤∑︂ 
+
+> h≥1
+
+(︂ 
+
+C0e1/8+∆(1+ λ0/2) εe (1+∆ /2) s)︂ h
+
+.
+
+With λ0 fixed, choose ε∗ small enough that the last sum is at most q whenever εe (1+∆ /2) s ≤ ε∗.To sum over polymers containing a prescribed vertex v, we introduce the measure that keeps v
+
+fixed while the rest of the polymer varies. 
+
+Definition 7.1 (Polymer measure with a fixed vertex) . For a boundary vertex v = S ∈ S in ,let dvΨ be dΨ restricted to polymers with S ∈ B Ψ. For a bulk vertex v = ( Q0, t 0), mark an occurrence of Q0 and factor the measure for that choice as 
+
+dΨ = dvΨ dt 0,
+
+38 where t0 is the time of the marked insertion. Thus dvΨ sums over the position of the marked insertion in the ordered list and integrates the remaining bulk times. For either type of vertex, write dv|Ψ| := |w(Ψ) | dvΨ. We now use these bounds to sum a spanning tree from its leaves toward a fixed vertex v, giving a bound on the total weight of polymers containing v.
+
+Lemma 7.3 (Contraction toward a fixed vertex) . Assume the label bounds of Lemma 7.2 with 
+
+0 < q ≤ 1/6 and suppose β ≥ 4( s + λ0). Then for every fixed vertex v,∫︂   
+
+> Ψ: v∈V(GΨ)
+
+ea(Ψ)+ sH Ψ dv|Ψ| ≤ 
+
+⎧⎨⎩
+
+b(S)e|S|, v = S, p(Q0)e|S(Q0)|, v = ( Q0, t 0).
+
+Proof. Fix the root v. For every polymer Ψ containing v, choose a spanning tree TΨ of GΨ
+
+rooted at v. In the bound of Lemma 7.1, we may drop the weights of the edges outside TΨ, since each is at most one. The tree still contains all boundary labels and all bulk insertions with their times, which together determine Ψ. We bound the contribution of polymers for which TΨ has height at most h by summing over all rooted trees of height at most h, retaining only the attachment conditions along their edges. Denote this tree sum by Th(v), with the weight of the fixed root omitted. Let A(v) be the set of attachment checks at v, so that A(Q, t ) = S(Q), A(S) = S, and 
+
+k(v) = |A(v)|. For x ∈ A(v), write Bh,x (v) for the total weight of one branch attached to v
+
+through x. Such a branch consists of the edge to a child w, the child itself, and a tree of height at most h rooted at w. Cutting a tree at its root therefore gives the recursion 
+
+T0(v) = 1 , Th+1 (v) = 
+
+> ∞
+
+∑︂ 
+
+> d=0
+
+1
+
+d!
+
+⎛⎝∑︂ 
+
+> x∈A(v)
+
+Bh,x (v)
+
+⎞⎠
+
+> d
+
+.
+
+Here d is the number of children of v, and 1 /d ! accounts for the ordering of the d branches in the product. We prove Th(v) ≤ ek(v) by induction on h. The bound holds at height zero. Suppose it holds at height h for every root. We first estimate Bh,x (v) for one fixed attachment check x.If v = ( Q, t ) is a bulk vertex, the child is either a bulk insertion flipping x or a boundary component containing x. Thus 
+
+Bh,x (Q, t ) = ∫︂ 
+
+> β
+> 0
+
+e−| t−t′|/2∑︂  
+
+> Q′:x∈S(Q′)
+
+p(Q′) Th(Q′, t ′) dt ′
+
++(︁ e−t/ 2 + e−(β−t)/2)︁∑︂ 
+
+> S′∋x
+
+b(S′) Th(S′).
+
+For the bulk child, the induction hypothesis and Lemma 7.2 give ∑︂  
+
+> Q′:x∈S(Q′)
+
+p(Q′) Th(Q′, t ′) ≤∑︂  
+
+> Q′:x∈S(Q′)
+
+p(Q′)e|S(Q′)| ≤ q. 
+
+The same argument bounds the boundary label sum by q. The two terms in the boundary factor correspond to attachment at 0 and at β. We obtain 
+
+Bh,x (Q, t ) ≤ q∫︂ 
+
+> β
+> 0
+
+e−| t−t′|/2 dt ′ + q(︁ e−t/ 2 + e−(β−t)/2)︁ ≤ 4q + 2 q = 6 q. 
+
+39 If v = S is a boundary vertex, the child is a bulk insertion flipping x. Summing its label as above and integrating its time over the two possible boundary attachments gives 
+
+Bh,x (S) ≤ q∫︂ 
+
+> β
+> 0
+
+(︁ e−t′/2 + e−(β−t′)/2)︁ dt ′ ≤ 4q. 
+
+Hence Bh,x (v) ≤ 6q for either type of parent. Summing over the k(v) attachment checks and applying the recursion yields 
+
+Th+1 (v) ≤
+
+> ∞
+
+∑︂ 
+
+> d=0
+
+(6 q k (v)) d
+
+d! = e6q k (v) ≤ ek(v),
+
+since q ≤ 1/6. This closes the induction. Since the tree weights are nonnegative and every finite tree has finite height, letting h → ∞ bounds the sum over all finite trees rooted at v by ek(v).Finally, restoring the weight of the fixed root gives b(S)e|S| for v = S and p(Q0)e|S(Q0)| for 
+
+v = ( Q0, t 0). In the bulk case t0 remains fixed throughout, as required by dvΨ. The following two estimates are the only results from this subsection needed in the proof of the Kotecký–Preiss bound. 
+
+Corollary 7.1 (Occupation and insertion estimates) . Under the hypotheses of Lemma 7.3, choose ε∗ sufficiently small. For every check x and every t ∈ [0 , β ],∫︂ 
+
+> Pol β
+
+1{x∈SΨ(t)} ea(Ψ)+ sH Ψ d|Ψ| ≤ q + 4 q2 ≤ 2q. 
+
+For every qubit u and every interval J ⊂ [0 , β ],∫︂ 
+
+> Pol β
+
+⎛⎝∑︂  
+
+> i:ti∈J
+
+1{u∈supp( Qi)}
+
+⎞⎠ ea(Ψ)+ sH Ψ d|Ψ| ≤ q|J|.
+
+Consequently, the same integral counting insertions that flip a prescribed check x is bounded by 
+
+∆q|J|.Proof. Occupation at a fixed time. First consider polymers with x ∈ SΨ(0). Each has a boundary vertex S containing x. Fixing this vertex and summing over its label gives, by Lemmas 7.3 and 7.2, ∫︂ 
+
+> Pol β
+
+1{x∈SΨ(0) } ea(Ψ)+ sH Ψ d|Ψ| ≤ ∑︂ 
+
+> S∋x
+
+b(S)e|S| ≤ q. 
+
+It remains to consider x / ∈ SΨ(0) and x ∈ SΨ(t). Since Ψ is closed, x is also unoccupied at β. The occupied interval containing t therefore has two bulk endpoints v− = ( Q−, t −) and v+ = ( Q+, t +), both of which flip x.Choose a spanning tree containing this occupied edge. Cutting the edge leaves two trees rooted at v− and v+. By Lemma 7.1, we may drop the edges outside the spanning tree. We can then sum the two rooted trees independently for an upper bound. At each endpoint, summing the root label together with its tree costs at most ∑︂  
+
+> Q:x∈S(Q)
+
+p(Q)e|S(Q)| ≤ q. 
+
+The cut edge retains its weight e−(t+−t−)/2. Integrating its endpoints on either side of t gives 
+
+q2∫︂ t
+
+> 0
+
+dt −∫︂ 
+
+> βt
+
+dt + e−(t+−t−)/2 = q2(︃∫︂ t
+
+> 0
+
+e−(t−t−)/2 dt −)︃(︄∫︂ 
+
+> βt
+
+e−(t+−t)/2 dt +)︄ ≤ 4q2.
+
+40 Adding the boundary contribution proves the first estimate. 
+
+Insertions during an interval. The carrier count in the proof of Lemma 7.2 also applies at a prescribed qubit u. Indeed, every label Q acting on u has a connected carrier containing u, and there are at most Ch 
+
+> 0
+
+such labels of carrier size h. The same geometric series therefore gives, for 
+
+ε∗ sufficiently small, ∑︂  
+
+> Q:u∈supp( Q)
+
+p(Q)e|S(Q)| ≤ q. 
+
+Mark one insertion ( Q, t 0) acting on u. By the definition of the fixed-vertex measure, integrating 
+
+t0 over J counts each such insertion once. Lemma 7.3 thus bounds the integral by ∫︂   
+
+> J∑︂ Q:u∈supp( Q)
+
+p(Q)e|S(Q)| dt 0 ≤ q|J|.
+
+Finally, any insertion that flips x acts on at least one qubit in supp( Cx). Summing the qubit estimate over these at most ∆ qubits gives ∆ q|J|.
+
+7.2 A negative linking sign gives a mark 
+
+Fix a reference polymer Ψ and a small polymer γ compatible with it. We show that if L(γ, Ψ) = −1, then γ carries one of the two marks estimated in Corollary 7.1. Either γ occupies a check near a bulk insertion of Ψ, or γ has a bulk insertion near a check of Ψ while that check is occupied. In both cases the distance is at most Cloc Hγ .Write ( Qi, t i)ni=1 for the bulk insertions of γ and ( Q′ 
+
+> j
+
+, t ′ 
+
+> j
+
+)mj=1 for those of Ψ. 
+
+Lemma 7.4 (Localization of the linking sign) . Let γ and Ψ be as above. If L(γ, Ψ) = −1, at least one of the following holds for a structural constant Cloc .1. There is a bulk insertion (Q′ 
+
+> j
+
+, t ′ 
+
+> j
+
+) of Ψ with the following property. 
+
+(a) If γ is a bulk polymer ( Bγ = ∅), then there is an excited check x ∈ Sγ (t′ 
+
+> j
+
+) and a qubit 
+
+z ∈ supp( Q′ 
+
+> j
+
+) with dG(x, z ) ≤ Cloc Hγ .
+
+(b) If γ meets the temporal boundary ( Bγ̸ = ∅), then there is a check x ∈ Sγ (0) and a qubit 
+
+z ∈ supp( Q′ 
+
+> j
+
+) with dG(x, z ) ≤ Cloc Hγ .2. n ≥ 1, and for every qubit u∗ ∈ supp( Qn), there is a check x ∈ SΨ(tn) such that dG(u∗, x ) ≤
+
+Cloc Hγ .
+
+In the first alternative, γ has an occupation mark at time t′ 
+
+> j
+
+or at time zero. In the second, tn
+
+lies in an occupied interval of Ψ at x, so Qn gives a qubit-insertion mark during that interval. Corollary 7.1 bounds the weight of small polymers carrying either mark. 
+
+Proof. Write χ(X, Y ) for the sign in XY = χ(X, Y )Y X . By Lemma 6.3, we may compute the linking sign by grouping the merged word as Qγ QΨ. Order the boundary factors at time zero with QBΨ acting first. Reordering them gives the same sign at β, so the two signs cancel. In moving each Q′ 
+
+> j
+
+earlier, it crosses QBγ and every Qi with ti < t ′ 
+
+> j
+
+. The only other sign comes from moving Q†BΨ past Qγ , which differs from Qn · · · Q1 only by a phase. For n ≥ 1, every Q′ 
+
+> j
+
+after tn crosses the entire product Qn · · · Q1. This product has empty syndrome since γ is closed. For any u∗ ∈ supp( Qn), its support lies within distance (2 K1 +1) Hγ ≤
+
+RN /2 of u∗ by the diameter bound in Lemma 6.3, and its weight is at most ∑︁ i ℓ(Qi) ≤ Hγ < R N .Thus Assumption 2 ′(ii) expresses it, up to phase, as a product of checks indexed by a set D
+
+41 within distance Cloc Hγ of u∗, for a structural constant Cloc . Each of these checks contributes a minus sign for each flip after tn and for each violation at the final boundary. Reading the closed history of Ψ backwards, their combined parity is precisely |D ∩ SΨ(tn)| modulo two. Hence 
+
+L(γ, Ψ) = ∏︂ 
+
+> j
+
+χ(QBγ , Q ′ 
+
+> j
+
+)∏︂   
+
+> i,j :ti<t ′
+> j<t n
+
+χ(Qi, Q ′ 
+
+> j
+
+) ( −1) |D∩SΨ(tn)|.
+
+If n = 0, only the first product occurs. A minus sign in the first product requires a nonempty boundary collection and a qubit shared by 
+
+Q′ 
+
+> j
+
+and QBγ . The diameter bound places this qubit within Cloc Hγ of a check in Sγ (0), giving (1b). A minus sign in the second product likewise gives a qubit shared by Q′ 
+
+> j
+
+and Qi. If γ meets the boundary, the same diameter bound gives (1b). If γ is a bulk polymer, ti < t ′ 
+
+> j
+
+< t n puts t′
+
+> j
+
+between two successive insertions of γ. Some occupied edge must cross this gap, since the history graph is connected. Its check lies in Sγ (t′ 
+
+> j
+
+) and is within Cloc Hγ of the shared qubit, giving (1a). Finally, a minus sign in the last factor gives a check in D ∩ SΨ(tn), hence (2). If the linking sign is negative, at least one of these cases occurs. 
+
+7.3 The Kotecký–Preiss bound 
+
+Fix a background Ψ = (Ψ 1, . . . , Ψm) of large polymers and a reference polymer Ψ. 
+
+Lemma 7.5 (Small-polymer KP bound) . There are structural constants θ ≥ 0 and q0 > 0 such that, whenever the rooted estimates of Section 7.1 hold with β ≥ 1, s ≥ θ, and q ≤ q0, we have ∫︂ 
+
+> Pol sm
+
+|η(Ψ , γ )| ea(γ)⃓⃓ dν Ψ 
+
+> β
+
+(γ)⃓⃓ ≤ a(Ψ) 
+
+for every background Ψ and every reference polymer Ψ.
+
+For Ψ ∈ Pol sm , this is the pair-interaction form of the KP criterion [37, 38, 63] for Zsm (Ψ). We will use the same estimate for Ψ ∈ Pol lg to bound the change in log Zsm (Ψ) when Ψ is added to the background. We also need to allow Ψ to contain small polymers, for later sections. 
+
+Proof. Since each background factor satisfies |1 + η(γ, Ψa)| ≤ 1, we have |dν Ψ 
+
+> β
+
+(γ)| ≤ | dμ β (γ)|. It therefore suffices to prove the estimate for the empty background. Write the bulk insertions of Ψ as ( Q′ 
+
+> j
+
+, t j ), and let IΨ be the set of pairs ( x, I ) for which I is a maximal occupied interval of Ψ at the check x. Then 
+
+σΨ := ∫︂ 
+
+> β
+> 0
+
+|SΨ(t)| dt =∑︂ 
+
+> (x,I )∈I Ψ
+
+|I|, mΨ := ∑︂ 
+
+> j
+
+ℓ(Q′ 
+
+> j
+
+).
+
+We bound the two ways in which η(Ψ , γ ) can be nonzero. 
+
+Incompatible polymers. Fix ( x, I ) ∈ I Ψ, and let l be the left endpoint of I. If γ occupies x during 
+
+I, then either x ∈ Sγ (l) or a bulk insertion of γ flips x during I. By the rooted estimates, these events have total integrated weight at most Cq (1 + |I|). If two boundary components overlap or are adjacent, then Sγ (0) contains a check in the closed neighbourhood of SΨ(0). By bounded degree and the rooted estimate at time zero, this costs at most Cq |SΨ(0) |. Each check in SΨ(0) starts an occupied interval, so this cost is already bounded by Cq |I Ψ|. Coincidences with a fixed bulk insertion time have measure zero. Thus incompatible polymers contribute at most 
+
+Cq ∑︂ 
+
+> (x,I )∈I Ψ
+
+(1 + |I|).
+
+42 Compatible polymers with negative linking sign. Since γ is small, L(Ψ , γ ) = L(γ, Ψ), and Lemma 7.4 gives two possible marks. In both cases the mark lies within distance Cloc Hγ of a prescribed site. Choose ρ > 0 so that Kρ := sup z∑︁ y∈G e−ρd G(z,y ) < ∞ uniformly in the system size, and set θ = ρC loc . Then 
+
+1{dG(z,y )≤Cloc Hγ } ≤ eθH γ e−ρd G(z,y ).
+
+Since s ≥ θ, the rooted estimates absorb the first factor. Summing over the location y of the mark costs at most Kρ.In the first case, a reference insertion Q′ 
+
+> j
+
+acts on a qubit near a check occupied by γ at time tj
+
+or at time zero. For each qubit in supp( Q′ 
+
+> j
+
+), the two fixed-time estimates cost at most Cq after summing over the check. Summing over the reference insertions gives 
+
+Cq ∑︂ 
+
+> j
+
+| supp( Q′ 
+
+> j
+
+)| ≤ Cq m Ψ.
+
+In the second case, the last insertion of γ occurs during some ( x, I ) ∈ I Ψ and acts on a qubit near x. Counting all such insertions gives an upper bound. The rooted insertion estimate costs at most Cq |I| after summing over the qubit, so this case contributes at most Cqσ Ψ.Combining the estimates and using |η| = 1 for incompatibility and |η| = 2 for negative linking of compatible polymers gives ∫︂ 
+
+> Pol sm
+
+|η(Ψ , γ )| ea(γ) |dμ β (γ)| ≤ Cq (︁ |I Ψ| + σΨ + mΨ)︁ .
+
+It remains to count the occupied intervals. An interval that spans [0 , β ] contributes β to σΨ.Every other interval has a bulk endpoint at an insertion that flips its check. For each check flipped by Q′ 
+
+> j
+
+, exactly one occupied interval at that check has an endpoint at tj . Hence 
+
+|I Ψ| ≤ σΨ
+
+β +∑︂ 
+
+> j
+
+|S(Q′ 
+
+> j
+
+)| ≤ σΨ + ∆ mΨ,
+
+where we used β ≥ 1. The integral is therefore at most C′q(σΨ + mΨ). Choosing q0 so that 
+
+C′q0 ≤ 1/8 gives the claimed bound a(Ψ) = ( σΨ + mΨ)/8. 
+
+# 8 Large polymers and bounds on observables 
+
+We first use the convergent expansion for the small polymers to bound the contribution of large polymers to the partition function (Lemma 8.1). We then mark a polymer to estimate the probability of a large syndrome component (Theorem 3), the change in local expectations under perturbation (Proposition 3.1(i)), and the decay of correlations (Proposition 3.1(ii)). 
+
+8.1 The contribution of large polymers 
+
+For each fixed background Ψ of large polymers, Lemma 7.5 verifies the convergence criterion of Ueltschi’s Theorem 1 [38]. We use both its expansion of log Zsm (Ψ) and its bound on the sum over clusters containing a prescribed small polymer. Let dP := Tr( P ). For a fixed background Ψ = (Ψ 1, . . . , Ψm) of large polymers, write 
+
+Zsm (Ψ) = e−Fsm (Ψ) , Zsm = Zsm (∅),
+
+where −Fsm (Ψ) is the convergent connected cluster series. We first bound how much the background can change this series. 43 Adding a large polymer Ψ to Ψ multiplies each small-polymer activity by 1 + η(γ, Ψ). For a cluster ( γ1, . . . , γ ℓ), telescoping the product and using |1 + η| ≤ 1 gives ⃓⃓⃓⃓⃓ 
+
+> ℓ
+
+∏︂ 
+
+> i=1
+
+[︁ 
+
+1 + η(γi, Ψ) ]︁ − 1⃓⃓⃓⃓⃓ ≤
+
+> ℓ
+
+∑︂ 
+
+> i=1
+
+|η(γi, Ψ) |.
+
+Each summand marks one small polymer γ in the cluster. For fixed γ, the rooted cluster bound sums the remaining polymers at a cost of at most ea(γ). Since η(γ, Ψ) = η(Ψ , γ ), the KP bound in the background Ψ gives ⃓⃓ 
+
+Fsm (Ψ , Ψ) − Fsm (Ψ) ⃓⃓ ≤∫︂ Pol sm 
+
+|η(Ψ , γ )| ea(γ)⃓⃓ dν Ψ 
+
+> β
+
+(γ)⃓⃓ ≤ a(Ψ) .
+
+For later, we also allow Ψ to contain smaller polymers. Adding the background polymers one at a time and exponentiating yields ⃓⃓⃓⃓ 
+
+Zsm (Ψ) 
+
+Zsm ⃓⃓⃓⃓ ≤
+
+> m
+
+∏︂ 
+
+> a=1
+
+ea(Ψ a).
+
+Lemma 8.1 (Contribution of large polymers) . Define the weighted mass of a single large polymer by 
+
+Mβ := ∫︂ Pol lg 
+
+ea(Ψ) d|Ψ|.
+
+Under the hypotheses of Lemma 7.5, ⃓⃓⃓⃓ 
+
+Zβ
+
+dP Zsm 
+
+− 1⃓⃓⃓⃓ ≤ eMβ − 1.
+
+Moreover, for every s ≥ θ satisfying the hypotheses of Corollary 7.1, 
+
+Mβ ≤ q(︁ N + β|Xspin |)︁ e−sh N ≤ qN (1 + ∆ β)e−sh N .
+
+Proof. The empty background contributes dP Zsm to Zβ . For a nonempty background Ψ, the boundary selector and all pair factors in Im(Ψ) have modulus at most one. The ordered Pauli word has norm at most one after compression to P H, so its trace has modulus at most dP . Thus 
+
+|I m(Ψ) | ≤ dP . Using the bound on Zsm (Ψ) /Z sm in the expansion over large polymers gives ⃓⃓⃓⃓ 
+
+Zβ
+
+dP Zsm 
+
+− 1⃓⃓⃓⃓ ≤∑︂ 
+
+> m≥1
+
+1
+
+m!∫︂ Pol m
+
+> lg
+> m
+
+∏︂ 
+
+> a=1
+
+(︁ 
+
+ea(Ψ a) d|Ψa|)︁ 
+
+=∑︂ 
+
+> m≥1
+
+M mβ
+
+m! = eMβ − 1.
+
+To estimate Mβ , use HΨ > h N for every large polymer. Then 
+
+Mβ ≤ e−sh N∫︂ 
+
+> Pol β
+
+ea(Ψ)+ sH Ψ d|Ψ|.
+
+Every polymer has at least one initially violated check or one bulk insertion acting on a qubit. Writing its bulk insertions as ( Q′ 
+
+> j
+
+, t j ) and summing over these marks gives ∫︂ 
+
+> Pol β
+
+ea(Ψ)+ sH Ψ d|Ψ| ≤ ∑︂ 
+
+> x∈Xchk
+
+∫︂ Pol β
+
+1{x∈SΨ(0) } ea(Ψ)+ sH Ψ d|Ψ|
+
++∑︂ 
+
+> u∈Xspin
+
+∫︂ Pol β
+
+⎛⎝∑︂ 
+
+> j
+
+1{u∈supp( Q′ 
+
+> j)}
+
+⎞⎠ ea(Ψ)+ sH Ψ d|Ψ|≤ qN + qβ |Xspin |.
+
+The last inequality uses the time-zero bound q from the proof of Corollary 7.1 and its qubit-insertion estimate with J = (0 , β ). Since |Xspin | ≤ ∆N , the claimed bound on Mβ follows. 44 The largest s allowed by the rooted estimates is 
+
+s∗ = min {︃ β
+
+4 − λ0, log( ε∗/ε )1 + ∆ /2}︃ .
+
+For β ≥ 1 and s∗ ≥ θ, we may therefore use Mβ ≤ M , where 
+
+M := qN (1 + ∆ β) exp (︁ −hN s∗)︁ .
+
+If M < log 2, the reverse triangle inequality gives 
+
+Zβ
+
+dP |Zsm | ≥ 2 − eM > 0.
+
+8.2 Marked polymers and local observables 
+
+For an observable O, write 
+
+Zβ [O] := Tr( e−βH O), Zβ = Zβ [I], ⟨O⟩β = Zβ [O]
+
+Zβ
+
+.
+
+For Theorem 3, the observable of interest is O = I − Pr, since δr = Zβ [I − Pr]/Z β .
+
+8.2.1 One marked polymer 
+
+In the polymer expansion for Zβ , fix one polymer Ψ ∗ and integrate over all the others. Writing 
+
+Ik for the integrand in Section 6.5 with respect to the product of the k activities, we obtain 
+
+Rβ (Ψ ∗) := ∑︂ 
+
+> n≥0
+
+1
+
+n!∫︂ Pol nβ
+
+In+1 (Ψ ∗, Ψ1, . . . , Ψn)
+
+> n
+
+∏︂ 
+
+> i=1
+
+dμ β (Ψ i). (8.1) The boundary selector, linking signs and ordered Pauli trace in In+1 are evaluated on the whole family. The factor 1 /n ! accounts for relabellings of the n remaining polymers. 
+
+Lemma 8.2 (One marked polymer) . Assume the small-polymer Kotecký–Preiss bound. For every reference polymer Ψ∗ to which it applies, 
+
+|R β (Ψ ∗)|
+
+dP |Zsm | ≤ eMβ ea(Ψ ∗). (8.2) 
+
+Consequently, if Mβ < log 2 and dν is a marked activity with ∫︁ ea(Ψ ∗)|dν (Ψ ∗)| < ∞, then ⃓⃓⃓⃓⃓ 
+
+1
+
+Zβ∫︂ Rβ (Ψ ∗) dν (Ψ ∗)⃓⃓⃓⃓⃓ ≤ eMβ
+
+2 − eMβ∫︂ ea(Ψ ∗)|dν (Ψ ∗)|. (8.3) 
+
+Proof. Fix the list Ψ = (Ψ 1, . . . , Ψm) of remaining large polymers. Summing over the small polymers gives 
+
+Rβ (Ψ ∗) = ∑︂ 
+
+> m≥0
+
+1
+
+m!∫︂ Pol m
+
+> lg
+
+Im+1 (Ψ ∗, Ψ) Zsm (Ψ ∗, Ψ) 
+
+> m
+
+∏︂ 
+
+> j=1
+
+dμ β (Ψ j ).
+
+For fixed Ψ ∗ the dressing estimate bounds |Zsm (Ψ ∗, Ψ) /Z sm | by ea(Ψ ∗)∏︁ j ea(Ψ j ), and |Im+1 | ≤ dP .The integrals over the remaining large polymers give ∑︁ m≥0 M mβ /m ! = eMβ , proving (8.2). Integration against dν and the lower bound |Zβ | ≥ dP |Zsm |(2 − eMβ ) give (8.3). 45 8.2.2 Marking a large boundary component 
+
+Fix an integer r ≥ 0 and put k = r + 1. For an admissible syndrome S, let nr(S) be the number of its connected components containing at least k checks. Define the counting operator 
+
+Nr := ∑︂ 
+
+> S∈S
+
+nr(S)PS .
+
+Recall that Pr projects onto syndromes whose components all have size at most r. On every syndrome sector selected by 1 − Pr, the eigenvalue of Nr is at least one. Thus 1 − Pr ≤ Nr, δr = ⟨1 − Pr⟩β ≤ ⟨ Nr⟩β .
+
+Write nr(Ψ) := nr(SΨ(0)). In a compatible family the initial syndromes are disjoint and nonadjacent. Each connected component of their union therefore belongs to a unique polymer, and 
+
+nr(︄ 
+
+> m
+
+⨆︂ 
+
+> i=1
+
+SΨi (0) )︄ =
+
+> m
+
+∑︂ 
+
+> i=1
+
+nr(Ψ i).
+
+Inserting Nr multiplies each history by ∑︁ i nr(Ψ i). All m summands give the same integral because the linking signs and ordered Pauli word together are invariant under relabelling. Moving the chosen polymer to the first position changes 1 /m ! to 1 /(m − 1)!, so Tr( Nre−βH ) = ∫︂ Pol β
+
+nr(Ψ ∗) Rβ (Ψ ∗) dμ β (Ψ ∗). (8.4) 
+
+Lemma 8.3 (Marked boundary component) . Under the hypotheses of Lemma 8.2, if Mβ < log 2 ,then for every s ≥ θ allowed by the rooted occupation estimates, 
+
+δr ≤ ⟨ Nr⟩β ≤ eMβ
+
+2 − eMβ
+
+qN r + 1 e−s(r+1) .
+
+Proof. Apply (8.3) to (8.4) with dν (Ψ) = nr(Ψ) dμ β (Ψ). It remains to bound the marked integral. The counted components are disjoint, so kn r(Ψ) ≤ | SΨ(0) |. If nr(Ψ) > 0, then HΨ ≥ | SΨ(0) | ≥ k.Hence ∫︂ 
+
+> Pol β
+
+nr(Ψ) ea(Ψ) |dμ β (Ψ) | ≤ e−sk 
+
+k∑︂ x∈Xchk ∫︂ Pol β
+
+1{x∈SΨ(0) }ea(Ψ)+ sH Ψ |dμ β (Ψ) | ≤ qN k e−sk .
+
+The last inequality uses the time-zero occupation bound q at each check. Substituting k = r + 1 proves the claim. 
+
+8.2.3 Proof of stability of a local expectation value Uniform parameters for the local-observable proofs. Choose q ≤ q0, λ0 and ε∗ as in the rooted estimates and the small-polymer Kotecký–Preiss bound. Fix u > 0 and set 
+
+s0 = θ + 2 u + 2(1 + ∆). Choose a fixed coupling radius 0 < ε ref < 1 with εref e(1+∆ /2) s0 ≤ ε∗, as in Lemmas 7.1–7.5. The common threshold τ0 is chosen so that 
+
+τ0 ≤ min {︁ exp (︁ − max {1, 4( s0 + λ0)})︁ , ε ref /2}︁ .
+
+Thus the standing assumptions ensure the required lower bound on β and upper bound on ε.For the proofs of both parts, set κ = u/ (4 K1 + 2) and write 
+
+Mref := Cbg N (1 + β)e−uh N . (8.5) 46 The common constant Cbg is chosen large enough for the bound in Lemma 8.1, also on an interval of length β + 1. In particular, Mref bounds the dressed large-polymer mass throughout the coupling disk used below. Let O be a local observable. By cyclicity of the trace, 
+
+Zβ [O] = Tr (︂ e−βH/ 2Oe −βH/ 2)︂ . (8.6) Expanding the two propagators separately places O at the fixed time t∗ = β/ 2. By linearity, it suffices to treat a Pauli string K on the support of O. The identity gives Zβ [I] = Zβ .A history with ordinary insertions Q1, . . . , Q n, of which j occur before t∗, has bulk word 
+
+Qn · · · Qj+1 KQ j · · · Q1. Include v = ( K, t ∗) as a prescribed vertex of GΓ. It has coefficient one and changes the closure condition to 
+
+△ni=1 S(Qi) = S(K). (8.7) For K̸ = I, exactly one component of GΓ contains v. Write Ψ ∗ for its polymer. In the fixed-vertex measure dvΨ∗ the ordinary times are integrated and t∗ is held fixed. Thus 
+
+dμ β;v(Ψ ∗) = e−∫︁ β   
+
+> 0|SΨ∗(t)|dt
+
+⎛⎝∏︂ 
+
+> (Qi,t i) ordinary in Ψ ∗
+
+v(Qi)
+
+⎞⎠ dvΨ∗.
+
+Summing the remaining polymers by (8.1) gives 
+
+Zβ [K] = ∫︂ Rβ (Ψ ∗) dμ β;v(Ψ ∗). (8.8) If S(K) = ∅, v is an isolated polymer and its linking signs still enter Rβ . For a local stabilizer 
+
+K = ωK∏︁ y∈DK Cy, this amounts to weighting the ordinary history by ωK (−1) |DK ∩SΓ(t∗)|.
+
+Proof of Proposition 3.1(i). Take C ≥ 4Cbg and 0 < c ≤ κ. The hypothesis in (i) then gives 
+
+Mref ≤ 1/4. The case ε = 0 is immediate. For ε > 0, set 
+
+H(z) = H0 − zε V, FO(z) = Zβ [O]( z)
+
+Zβ (z) ,
+
+where both partition functions are evaluated with H(z). For |z| ≤ εref , each perturbation coefficient satisfies ⃓⃓⃓⃓ zε v(Q)⃓⃓⃓⃓ ≤ | z|εℓ(Q)−1 ≤ εℓ(Q)ref .
+
+The small-polymer expansion gives Zsm (z)̸ = 0, and Lemma 8.1 gives |Zβ (z)| ≥ dP |Zsm (z)|(2 −
+
+eMref ) > 0. Both finite-volume traces are entire, so FO is holomorphic in a neighbourhood of the disk. For K̸ = I, apply (8.3) to (8.8), with the ordinary coefficients evaluated at z. The prefactor is at most 2. The fixed-vertex estimate (Lemma 7.3 at s = 0), with coefficient one at v, gives 
+
+|FK (z)| ≤ 2∫︂ ea(Ψ ∗)|dμ β;v(Ψ ∗)| ≤ 2 exp {︃ ℓ(K)8 +(︃ 1 + λ0
+
+2)︃ |S(K)|}︃ .
+
+Let br be a uniform upper bound on the size of a radius-r ball. In O =∑︁ K oK K, every K̸ = I
+
+has ℓ(K) ≤ br and |S(K)| ≤ ∆ℓ(K), while FI = 1. Since ∑︁ K |oK | ≤ 2|A|∥O∥, this gives sup |z|≤ εref |FO(z)| ≤ Dr∥O∥, uniformly in N, β, x . Cauchy’s formula at 0 and ε now yields 
+
+|⟨ O⟩β − ⟨ O⟩β, 0| = |FO(ε) − FO(0) | ≤ Dr∥O∥ εεref − ε ≤ 2Dr
+
+εref 
+
+∥O∥ε. 
+
+47 8.2.4 Proof of spatial decay of the covariance 
+
+Proof of Proposition 3.1(ii). By homogeneity take ∥O∥ = ∥O′∥ = 1. The covariance is at most 2. This proves the claim when A ∩ B̸ = ∅ or Mref > 1/4, after increasing Cr. Scalar observables have zero covariance. We may therefore take A, B disjoint and nonempty, with Mref ≤ 1/4. Disjoint supports give [ O, O ′] = 0. Set 
+
+Z(α, α ′) = Tr (︂ e−βH/ 2eαO +α′O′
+
+e−βH/ 2)︂ .
+
+Then ∂α∂α′ log Z|(0 ,0) is the covariance. Realize the middle exponential on one auxiliary interval of length one at t∗. On this interval the generator is αO + α′O′. Remove the identity coefficients, which add only linear terms to log Z. Each remaining insertion comes from precisely one support. With the same ball-size bounds as above, set ρA = εbr 
+
+> ref
+
+and ρB = εbr 
+
+> ref
+
+. On the polydisk of these radii, each source coefficient is bounded by εℓ(Q)ref , since the Pauli coefficients have modulus at most one and the corresponding ball is a connected carrier. Omitting H0 on the auxiliary interval 
+
+J increases the absolute weight relative to the usual majorant on [0 , β + 1] by at most exp (︃∫︂ J
+
+|SΨ(t)| dt )︃ ≤ e(1+∆) HΨ .
+
+Here |SΨ(t)| ≤ ∑︁ S∈B Ψ |S| +∑︁ i |S(Qi)| and |S(Qi)| ≤ ∆ℓ(Qi). The choice of s0 covers this cost and leaves the KP bound valid with an extra euH γ per small polymer. Extracting e−uh N on the large polymers gives the bound Mref of (8.5). The selector and linking signs are those of the ordered history on the extended interval. Write f = log Zsm for the small-polymer gas. The connected expansion of f (α, α ′) − f (α, 0) −
+
+f (0 , α ′) + f (0 , 0) contains only clusters with source insertions from both A and B. Choose a path between the polymers carrying two such insertions. It may consist of a single polymer. The diameter estimate in the proof of Lemma 6.3 bounds the diameter of each path polymer by (2 K1 + 1) Hγ . Incompatible neighbours have a contact or adjacent boundary checks, up to a null set of coincident times. Adjacent checks have dG-distance one, since Gchk is an induced subgraph of G. For a linking interaction, Lemma 7.4 bounds the separation by Cloc Hγ . Thus 
+
+dG(A, B ) ≤ Cpath ∑︂  
+
+> γon the path
+
+Hγ .
+
+The extra moments supply e−μd G(A,B ), with μ = u/C path . Root the cluster at an insertion on the smaller support. The rooted cluster bound sums the remaining polymers at cost ea(γ).Corollary 7.1 on the unit interval bounds the root integral by q min {| A|, |B|} . Cauchy’s estimate on the two source disks then gives 
+
+|∂α∂α′ f (0 , 0) | ≤ q min {| A|, |B|} 
+
+ρAρB
+
+e−μd G(A,B ).
+
+After the scalar factors have been removed, Lemma 8.1 gives |Z/ (dP Zsm ) − 1| ≤ eMref − 1throughout the polydisk. Since Mref ≤ 1/4, the logarithm of this ratio is bounded by CM ref . Its mixed derivative therefore contributes at most CM ref /(ρAρB ). The inverse radii depend only on 
+
+r and the fixed reference parameters. Taking c = min {μ, κ } and absorbing the fixed prefactors into Cr proves (3.13). The factor N (1 + β) in (8.5) comes from unmarked large polymers. The O(ε) estimate uses the bound on Mref throughout the disk of radius εref . By (2.11) one can absorb N into the exponential if κ > A −1log . If also log(1 + β) ≤ bR N with b < κ − A−1log , the remainder in (3.13) is at most Ce −(κ−A−1log −b)RN .48 9 Proofs on dressed logicals 
+
+In this section we prove Theorem 1. Recall the expression for the dressed logical L from (3.8). For every Hermitian dressed logical satisfying L2 = I, we want to prove ⃓⃓ 
+
+⟨L(t)L⟩β − 1⃓⃓ ≤ C′|t|N 3/2τ c′RN , L(t) := eitH Le −itH .
+
+We do this by controlling the time derivative of the left hand side. Cauchy–Schwarz, stationarity of the Gibbs state, and L2 = I give ⃓⃓⃓⃓ 
+
+ddt ⟨L(t)L⟩β⃓⃓⃓⃓ =⃓⃓ ⟨i[H, L ]( t)L⟩β⃓⃓ ≤⟨︁ [H, L ]†[H, L ]⟩︁ 1/2 
+
+> β
+
+=: D1/22 .
+
+Since ⟨L(0) L⟩β = 1, integration yields ⃓⃓ ⟨L(t)L⟩β − 1⃓⃓ ≤ | t|D1/22 , it hence suffices to prove that 
+
+D1/22 ≤ C′N 3/2τ c′RN .
+
+Lemma 9.1 (Energy cost and commutator in a Gibbs state) . Let H be a finite-dimensional Hermitian operator, β > 0, and ρβ = e −βH / Tr e −βH . For every Hermitian unitary A,⟨︁ 
+
+[H, A ]†[H, A ]⟩︁ β ≤(︃ 2∥H∥ + 2
+
+β)︃ ⟨AHA − H⟩β . (9.1) 
+
+Proof. Choose an energy eigenbasis with Ei ≤ Ej for i < j , and put pi = e −βE i /Z β and 
+
+Aji = ⟨j|A|i⟩. Using A2 = I and |Aji |2 = |Aij |2, pairing the terms gives 
+
+⟨AHA − H⟩β =∑︂ 
+
+> i<j
+
+(pi − pj )( Ej − Ei)|Aji |2,⟨︁ 
+
+[H, A ]†[H, A ]⟩︁ β =∑︂ 
+
+> i<j
+
+(pi + pj )( Ej − Ei)2|Aji |2.
+
+For ω = Ej − Ei > 0, the ratio of the corresponding coefficients is 
+
+ω pi + pj
+
+pi − pj
+
+= ω coth (︃ βω 
+
+2)︃ = ω + 2ω
+
+eβω − 1 ≤ ω + 2
+
+β ≤ 2∥H∥ + 2
+
+β .
+
+Degenerate pairs contribute zero, so comparison term by term proves the claim. Recall we write H = H0 − V . To prove Theorem 1, it therefore suffices to bound the mean energy cost ⟨︁ 
+
+LHL − H⟩︁ β = −⟨︁ [H, L ]L⟩︁ β =⟨︁ [V, L ]L⟩︁ β .
+
+We do this by writing ⟨︁ 
+
+[V, L ]L⟩︁ β = Tr (︂ Prρβ Pr[V, L ]L)︂ + Tr (︂ (ρβ − Prρβ Pr)[ V, L ]L)︂ ,
+
+where Pr projects onto syndromes whose connected components all have size at most r, with r
+
+fixed later. The second term we will prove to be small by Theorem 3. To bound the first term, we define 
+
+V≤ℓ := ∑︂ 
+
+> Q∈Q
+> ℓ(Q)≤ℓ
+
+v(Q)Q, V>ℓ := ∑︂ 
+
+> Q∈Q
+> ℓ(Q)>ℓ
+
+v(Q)Q, 
+
+with ℓ(Q) defined in (3.2), and ℓ fixed later. Then V = V≤ℓ + V>ℓ , and Tr (︂ Prρβ Pr[V, L ]L)︂ = Tr (︂ Prρβ Pr[V≤ℓ, L ]L)︂ + Tr (︂ Prρβ Pr[V>ℓ , L ]L)︂ .
+
+The second term we will bound in function of ∥V>ℓ ∥, which is small by Assumption 3. The first term vanishes, for suitable ℓ and r, by the following proposition. 49 Proposition 9.1. Let r, ℓ ≥ 0 be integers obeying 
+
+ℓ + 1 + (2 + K1)r < R N . (9.2) 
+
+Then for any Pauli string Q such that the connected carrier size ℓ(Q) ≤ ℓ, as defined in (3.2) ,for any dressed logical L,
+
+Pr[Q, L ]Pr = 0 . (9.3) 
+
+Proof of Proposition 9.1. Recall that K1 is the localization constant in Assumption 2 ′(iii): for each indecomposable syndrome C with |C| ≤ RN , its chosen correction satisfies supp QC ⊂
+
+BG(C, K 1|C|) ∩ Xspin .Scalar Q is immediate. Decomposing the compressed commutator into syndrome blocks gives 
+
+Pr[Q, L ]Pr =∑︂       
+
+> S,T ∈S
+> PSPr=PS, P TPr=PT
+
+PS [Q, L ]PT .
+
+The conditions under the sum mean that every connected component of S and T has size at most r. Since L preserves each syndrome sector, while Q maps sector T to sector T △S(Q), a summand can be nonzero only if S△T = S(Q). Fix such a pair S, T and set 
+
+E := QS QQ T .
+
+Then E has empty syndrome. By our componentwise choice of representatives, corrections for connected components common to S and T cancel in E, up to an overall phase. Every remaining component C of either syndrome contains a check in S△T , or is adjacent to such a check. Indeed, a component disjoint from and nonadjacent to S△T would remain unchanged. Fix u ∈ supp Q. Every check in S(Q) is within distance ℓ(Q) of u, because it touches the support of Q, which lies in a connected carrier of size ℓ(Q). Since |C| ≤ r, every check in a remaining component is therefore within distance ℓ(Q) + r of u. Assumption 2 ′(iii) places the support of its correction within a further distance K1r. Consequently, supp E ⊂ BG(︁ u, ℓ (Q) + ( K1 + 1) r)︁ .
+
+If S = T , all component corrections cancel and this inclusion holds directly. By (9.2), the displayed radius is less than RN . Assumption 2 ′(ii) thus makes E a stabilizer up to phase, so 
+
+EP = P E = λE P . This uses only the no-local-logical conclusion, so no weight bound on E is required. Finally, using PS = QS P Q S and PT = QT P Q T ,
+
+PS [Q, L ]PT = QS P [E, L ]P Q T = 0 .
+
+Summing over S, T proves (9.3). 
+
+Proof of Theorem 1. Set B = LHL − H and δr = ⟨I − Pr⟩β . Choose ℓ, r satisfying (9.2), to be fixed below. Since [ L, P r] = 0, Proposition 9.1 gives PrBP r = Pr[V>ℓ , L ]PrL, and hence 
+
+∥PrBP r∥ ≤ 2∥V>ℓ ∥, ∥V>ℓ ∥ ≤ n(Cε )ℓ+1 
+
+1 − Cε ,
+
+where the second bound follows from Lemma 5.1, with C its counting constant and Cε < 1 by the choice of τ0. The gentle measurement bound [64, 62] ∥ρβ − Prρβ Pr∥1 ≤ 2√δr and ∥B∥ ≤ 2∥H∥
+
+imply 0 ≤ ⟨ B⟩β ≤ 2∥V>ℓ ∥ + 4 ∥H∥√︁ δr.
+
+50 Applying Lemma 9.1, and using ∥H∥ + β−1 ≤ CN , yields 
+
+D2 =⟨︁ [H, L ]†[H, L ]⟩︁ β ≤ C(︁ N ∥V>ℓ ∥ + N 2√︁ δr)︁ .
+
+Stationarity, Duhamel’s formula, and Cauchy–Schwarz now give ⃓⃓ 
+
+⟨L(t)L⟩β − 1⃓⃓ ≤⟨︁ (L(t) − L)2⟩︁ 1/2 
+
+> β
+
+≤ | t|√︁ D2 ≤ C|t|(︃√︂ N ∥V>ℓ ∥ + N δ 1/4 
+
+> r)︃
+
+.
+
+For RN ≥ 4, take ℓ = ⌊RN /4⌋ and r = ⌊RN /[4( K1 + 2)] ⌋. Theorem 3 and the perturbation tail bound then give C|t|N 5/4τ cR N , after choosing τ0 sufficiently small, which implies the stated bound with adjusted constants. For RN < 4, the conclusion follows directly from [ H0, L ] = 0 and ∥V ∥ ≤ CN ε .
+
+# 10 Proof of the preparation-complexity theorem 
+
+We prove Theorem 2 by constructing an approximate conversion from the perturbed Gibbs state to the maximally mixed code state ρg = P/ Tr( P ). The conversion has depth proportional to a syndrome-component cutoff r and belongs to the preparation model of Section 3.2. The approximate conversion from ρβ to ρg happens in two steps. In the first step, we fix an 0 ≤ r ≤ RN to be fixed later, and construct a channel Rr, which corrects every component of a syndrome of size at most r. This step can be done within O(r + 1) layers, and by Theorem 3 returns a large part of ρβ to some σg with P σ gP = σg, see (10.2). To go from some σg in the ground state sector, we define a second channel W via logical randomization, with W(σg) = ρg for any σg with P σ gP = σg. In the last step, we optimize constants. 
+
+Proof of Theorem 2. For an integer 0 ≤ r ≤ RN , write 
+
+δr(ρ) := Tr (︁ ρ(I − Pr))︁ .
+
+We first construct a channel Tr which is a finite convex combination of circuits with gate range one and depth dr ≤ K(r + 1), where K is a uniform structural constant, and which satisfies, for every input state ρ,
+
+Dtr (︁ Tr(ρ), ρ g)︁ ≤ δr(ρ). (10.1) 
+
+Local syndrome recovery. Measure all commuting checks, storing the outcome of Cx at its check vertex x. This can be done in a uniformly bounded number of layers: colour the bounded-degree graph joining checks that share a physical qubit, and measure one colour at a time. Checks of the same colour have disjoint physical supports; each is measured using an auxiliary qubit at its check vertex and at most ∆ controlled Pauli gates along incidence edges [45], followed by an on-site measurement. Since the full check measurements commute, their joint measurement has projectors PS .For each connected component C of the measured syndrome with |C| ≤ r, apply its fixed correction QC . Such a component is admissible by Lemma 6.1, and its correction satisfies supp QC ⊆ BG(C, K 1|C|) ∩ Xspin 
+
+by Assumption 2 ′(iii). Apply the product of these corrections in a fixed order; only its on-site Pauli factors matter, since changing the order changes at most the overall phase. Here this conditional correction is a local circuit, despite the possibly large support of an individual QC . At a spin vertex u, collect all syndrome bits in the ball of radius ⌈(K1 + 1) r⌉ + 1 51 about u. This determines every component of size at most r whose correction can act at u,together with all its neighbouring check outcomes. In particular, it verifies that a candidate is an entire component, rather than a portion of a larger one. Indeed, if QC acts at u, then u is within 
+
+K1r of C, and connectedness places all of C and its check neighbours in the indicated ball. The required records can be gathered in O(r + 1) layers. In each communication round, transmit copies of the accumulated classical records along every edge of G, using an edge colouring to obtain a uniformly bounded number of disjoint-edge layers. A single edge map may transmit an arbitrarily large finite classical register, as allowed by our preparation model. Finally, each spin vertex computes the prescribed Pauli factor from its local records and applies it in one on-site layer. This proves a bound O(r + 1) on the depth, without any restriction on the computational cost of the local lookup tables. Denote the resulting measurement-and-correction channel by Rr, with all records discarded. For a syndrome S selected by Pr, the product of its component corrections has syndrome S, so it maps PS H into P H. Moreover, the check measurement removes coherences between syndromes selected by Pr and those selected by I − Pr. Consequently, 
+
+Rr(ρ) = (1 − δr(ρ)) σg + δr(ρ)σb, P σ gP = σg, (10.2) where a state multiplying a zero coefficient may be chosen arbitrarily. No measurement outcome is postselected. 
+
+Logical randomization. Choose physical Pauli representatives Lα of the 4 k logical Paulis and define 
+
+W(σ) := 4 −k
+
+> 4k∑︂
+> α=1
+
+LασL †
+
+> α
+
+.
+
+By the standard Pauli averaging identity [65, Theorem 4.1], applied to the k logical qubits, 
+
+W(σ) = P/ Tr P = ρg for every state σ supported on the code space. Each Lα is a tensor product of on-site Pauli operators, so W is a convex combination of depth-one circuits, using the shared randomness allowed in our preparation class. Set Tr := W ◦ R r. Equation (10.2) gives 
+
+Tr(ρ) = (1 − δr(ρ)) ρg + δr(ρ)˜︁ σb,
+
+which proves (10.1). Including the final layer of on-site Pauli operators bounds the depth of Tr
+
+by dr ≤ K(r + 1) after increasing the uniform constant K.
+
+Choice of cutoff and parameters. Fix c > 0 and choose 0 < α ≤ 1/2 with Kα ≤ c/ 2. Set 
+
+r = ⌊αA log log( N + 2) ⌋ ≤ αR N . Then dr = O(log N ). For all sufficiently large N ,
+
+dr ≤ KαR N + K ≤ cR N .
+
+Write b > 0 for the decay constant in Theorem 3, to distinguish it from the prescribed depth-loss coefficient c. Under the standing background-smallness condition, that theorem gives 
+
+δr(ρβ ) ≤ CN r + 1 τ b(r+1) .
+
+Choose Λ ∗ > 0 sufficiently large that 
+
+bαA log Λ∗ ≥ 2, cbg Alog Λ∗ ≥ 2,
+
+and set τprep := min {τ0, e−Λ∗ }. Then τ ≤ τprep implies τ ≤ e−Λ∗ and r + 1 > αA log log( N + 2), so 
+
+δr(ρβ ) ≤ CN 
+
+(N + 2) 2 ≤ CN .
+
+52 All these choices are independent of D and the admissible choice of RN . The same cutoff and estimate apply to ρ(0)  
+
+> β
+
+by taking V = 0 in Theorem 3. 
+
+Transfer of the preparation obstruction. Let D ≥ cR N . Composition with Tr maps Ca(D − cR N )into Ca(D): the recovery has range one, a ≥ 1, and 
+
+⌊D − cR N ⌋ + dr ≤ ⌊ D⌋.
+
+This remains true for convex mixtures and their trace-norm limits. For every σ ∈ Ca(D − cR N ), the triangle inequality, (10.1), and contractivity give 
+
+Dtr (︁ ρg, Ca(D))︁ ≤ Dtr (︁ ρg, Tr(σ))︁ 
+
+≤ δr(ρβ ) + Dtr (ρβ , σ ).
+
+Taking the infimum over σ and using δr(ρβ ) ≤ C/N proves (3.10). For the version with ρ(0)  
+
+> β
+
+on the right, let QS be a Pauli of syndrome S and set pS =e−β|S|/∑︁ T ∈S e−β|T |. Since QS P Q † 
+
+> S
+
+= PS and H0PS = |S|PS , the channel 
+
+Hβ (σ) = ∑︂ 
+
+> S∈S
+
+pS QS σQ † 
+
+> S
+
+satisfies Hβ (ρg) = ρ(0)  
+
+> β
+
+.
+
+It maps Ca(D) into itself at the same depth. Shared randomness selects S, and the on-site factors of QS can be absorbed into the final layer (or into the product input at depth zero). Contractivity therefore gives Dtr (ρ(0)  
+
+> β
+
+, Ca(D)) ≤ Dtr (ρg, Ca(D)). Substitution in (3.10) proves the assertion. 
+
+# Acknowledgements 
+
+We thank Alessio Lerose and Jerome Lloyd for discussions at an early stage of this project, and Chao Yin for a mutual exchange of notes. AL was supported in part by AFOSR Grant FA9550-24-1-0120. WDR and NV were supported by the FWO and F.R.S.-FNRS under the Excellence of Science (EOS) program through the research project G0H1122N EOS 40007526 CHEQS, the KULeuven Runner-up Grant No. iBOF DOA/20/011, and the internal KULeuven Grant No. C14/21/086. 
+
+# A The measure on Dyson histories 
+
+Recall the space Hβ of closed histories from Definition 6.1. We now define a Borel σ-algebra B
+
+and a measure μ on Hβ . For this, write 
+
+Hβ =⨆︂ 
+
+> n,m ≥0
+
+Hn,m β ,
+
+where Hn,m β consists of the closed histories with m boundary components and n bulk insertions. We first define a Borel σ-algebra Bn,m and a measure μn,m on each Hn,m β .We identify 
+
+Hn,m β ∼= Ln,m × ∆n(β),
+
+where Ln,m is the set of pairs (︁ (S1, . . . , S m), (Q1, . . . , Q n))︁ such that ( S1, . . . , S m) is an allowed boundary list, Qi ∈ Q , and △ni=1 S(Qi) = ∅, and where ∆n(β) := {(t1, . . . , t n) ∈ Rn : 0 < t 1 < · · · < t n < β }.
+
+53 We give the finite set Ln,m the discrete topology and ∆ n(β) the Euclidean topology, and define 
+
+Bn,m := P(Ln,m ) ⊗ B (∆ n(β)) , μn,m := # Ln,m ⊗(︁ λn|∆n(β))︁ .
+
+Here B(∆ n(β)) is the usual Borel σ-algebra, # denotes counting measure, and λn is n-dimensional Lebesgue measure. For n = 0, we take ∆ 0(β) = {() } and assign this singleton mass one. On the full history space, define 
+
+B := {︁ A ⊆ Hβ : A ∩ Hn,m β ∈ Bn,m for every n, m ≥ 0}︁ ,
+
+and, for A ∈ B, set 
+
+μ(A) := ∑︂ 
+
+> n,m ≥0
+
+μn,m (︁ A ∩ Hn,m β)︁ .
+
+Thus μ sums over the boundary lists and insertion labels and integrates over the ordered insertion times. Equivalently, for every nonnegative measurable function g, and for every μ-integrable function g,we have ∫︂ 
+
+> Hβ
+
+g(Γ) dμ (Γ) = ∑︂   
+
+> B∑︂ n≥0∑︂ Q1,...,Q n∈Q △ni=1 S(Qi)= ∅∫︂
+> 0<t 1<··· <t n<β
+
+g(︁ B; ( Q1, t 1), . . . , (Qn, t n))︁ dt 1 · · · dt n.
+
+Here B runs over all allowed boundary lists in the fixed order, including the empty list. For 
+
+n = 0, the integral is understood as g(B; ∅). Henceforth, we denote this history measure by dΓ := μ, so that ∫︂ 
+
+> Hβ
+
+g(Γ) dΓ = ∫︂ Hβ
+
+g(Γ) dμ (Γ) .
+
+# References 
+
+[1] Sergey Bravyi, Matthew B. Hastings, and Spyridon Michalakis. Topological quantum order: Stability under local perturbations. Journal of Mathematical Physics , 51(9):093512, 2010. [2] M. B. Hastings and Xiao-Gang Wen. Quasiadiabatic continuation of quantum states: The stability of topological ground-state degeneracy and emergent gauge invariance. Physical Review B , 72:045141, 2005. [3] Sven Bachmann, Spyridon Michalakis, Bruno Nachtergaele, and Robert Sims. Automor-phic equivalence within gapped phases of quantum lattice systems. Communications in Mathematical Physics , 309:835–871, 2012. [4] A. Yu. Kitaev. Fault-tolerant quantum computation by anyons. Annals of Physics , 303(1):2– 30, 2003. [5] Robert König and Fernando Pastawski. Generating topological order: No speedup by dissipation. Physical Review B , 90(4):045101, 2014. [6] Pavel Panteleev and Gleb Kalachev. Asymptotically good quantum and locally testable classical LDPC codes. In Proceedings of the 54th Annual ACM SIGACT Symposium on Theory of Computing , pages 375–388, 2022. [7] Anthony Leverrier and Gilles Zémor. Quantum Tanner codes. In 2022 IEEE 63rd Annual Symposium on Foundations of Computer Science (FOCS) , pages 872–883, 2022. 54 [8] Chao Yin and Andrew Lucas. Low-density parity-check codes as stable phases of quantum matter. PRX Quantum , 6(3):030329, 2025. [9] Wojciech De Roeck, Vedika Khemani, Yaodong Li, Nicholas O’Dea, and Tibor Rakovszky. Low-density parity-check stabilizer codes as gapped quantum phases: Stability under graph-local perturbations. PRX Quantum , 6(3):030330, 2025. [10] Sergey Bravyi and Matthew B. Hastings. A short proof of stability of topological order under local perturbations. Communications in Mathematical Physics , 307:609–627, 2011. [11] Spyridon Michalakis and Justyna P. Zwolak. Stability of frustration-free Hamiltonians. 
+
+Communications in Mathematical Physics , 322:277–302, 2013. [12] Bruno Nachtergaele, Robert Sims, and Amanda Young. Quasi-locality bounds for quantum lattice systems. part II. perturbations of frustration-free spin models with gapped ground states. Annales Henri Poincaré , 23:393–511, 2022. [13] Christian Borgs, Roman Kotecký, and Daniel Ueltschi. Low temperature phase diagrams for quantum perturbations of classical spin systems. Communications in Mathematical Physics ,181(2):409–446, 1996. [14] Chao Yin, Federica M. Surace, and Andrew Lucas. Theory of Metastable States in Many-Body Quantum Systems. Phys. Rev. X , 15(1):011064, 2025. [15] Davide Gaiotto, Anton Kapustin, Nathan Seiberg, and Brian Willett. Generalized global symmetries. Journal of High Energy Physics , 2015(2):172, 2015. [16] Matthew B. Hastings. Topological order at nonzero temperature. Physical Review Letters ,107(21):210501, 2011. [17] Eric Dennis, Alexei Kitaev, Andrew Landahl, and John Preskill. Topological quantum memory. Journal of Mathematical Physics , 43(9):4452–4505, 2002. [18] R. Alicki, M. Horodecki, P. Horodecki, and R. Horodecki. On thermal stability of topological qubit in Kitaev’s 4D model. Open Systems & Information Dynamics , 17:1–20, 2010. [19] Tsung-Cheng Lu, Timothy H. Hsieh, and Tarun Grover. Detecting topological order at finite temperature using entanglement negativity. Physical Review Letters , 125:116801, 2020. [20] H. Bombin, R. W. Chhajlany, M. Horodecki, and M. A. Martin-Delgado. Self-correcting quantum computers. New Journal of Physics , 15:055023, 2013. [21] Shengqi Sang, Yijian Zou, and Timothy H. Hsieh. Mixed-state quantum phases: Renormal-ization and quantum error correction. Physical Review X , 14:031044, 2024. [22] David Poulin, Roger G. Melko, and Matthew B. Hastings. Self-correction in Wegner’s three-dimensional Ising lattice gauge theory. Physical Review B , 99:094103, 2019. [23] Charles Stahl, Benedikt Placke, Vedika Khemani, and Yaodong Li. Slow mixing and emergent one-form symmetries in three-dimensional Z2 gauge theory. Physical Review E , 114:034126, 2026. [24] Ryan Thorngren. Perturbatively stable self-correcting classical memory from gauge averaging, 2026. [25] Michael Hermele, Matthew P. A. Fisher, and Leon Balents. Pyrochlore photons: The U (1) spin liquid in a S = 1 /2 three-dimensional frustrated magnet. Physical Review B , 69:064404, 2004. 55 [26] M. J. P. Gingras and P. A. McClarty. Quantum spin ice: a search for gapless quantum spin liquids in pyrochlore magnets. Reports on Progress in Physics , 77:056501, 2014. [27] Jean Ginibre. Existence of phase transitions for quantum lattice systems. Communications in Mathematical Physics , 14:205–234, 1969. [28] Derek W. Robinson. A proof of the existence of phase transitions in the anisotropic Heisenberg model. Communications in Mathematical Physics , 14:195–204, 1969. [29] Lawrence E. Thomas and Zhong Yin. Low temperature expansions for the Gibbs states of weakly interacting quantum Ising lattice systems. Communications in Mathematical Physics ,91:405–417, 1983. [30] Lawrence E. Thomas and Zhong Yin. Low temperature expansions for the Gibbs states of quantum Ising lattice systems. Journal of Mathematical Physics , 25:3128–3134, 1984. [31] Tom Kennedy. Long range order in the anisotropic quantum ferromagnetic Heisenberg model. Communications in Mathematical Physics , 100:447–462, 1985. [32] Nilanjana Datta, Roberto Fernández, and Jürg Fröhlich. Low-temperature phase diagrams of quantum lattice systems. I. stability for quantum perturbations of classical systems with finitely-many ground states. Journal of Statistical Physics , 84:455–534, 1996. [33] Nilanjana Datta, Jürg Fröhlich, Luc Rey-Bellet, and Roberto Fernández. Low-temperature phase diagrams of quantum lattice systems. II. convergent perturbation expansions and stability in systems with infinite degeneracy. Helvetica Physica Acta , 69(5–6):752–820, 1996. [34] Roman Kotecký and Daniel Ueltschi. Effective interactions due to quantum fluctuations. 
+
+Communications in Mathematical Physics , 206:289–335, 1999. [35] Jürg Fröhlich, Luc Rey-Bellet, and Daniel Ueltschi. Quantum lattice models at intermediate temperature. Communications in Mathematical Physics , 224:33–63, 2001. [36] Tyler Helmuth and Ryan L. Mann. Efficient algorithms for approximating quantum partition functions at low temperature. Quantum , 7:1155, 2023. [37] Roman Kotecký and David Preiss. Cluster expansion for abstract polymer models. Commu-nications in Mathematical Physics , 103(3):491–498, 1986. [38] Daniel Ueltschi. Cluster expansions and correlation functions. Moscow Mathematical Journal ,4(2):511–522, 2004. [39] Joseph E. Mayer. The statistical mechanics of condensing systems. I. The Journal of Chemical Physics , 5(1):67–73, 1937. [40] Oliver Penrose. Convergence of fugacity expansions for classical systems. In T. A. Bak, editor, Statistical Mechanics: Foundations and Applications , pages 101–109. W. A. Benjamin, New York, 1967. [41] Christian Borgs. Confinement, deconfinement and freezing in lattice Yang–Mills theories with continuous time. Communications in Mathematical Physics , 116:309–342, 1988. [42] Chao Yin, Yaodong Li, Vedika Khemani, and Tibor Rakovszky. Provably stable quantum thermal phases of matter, to appear. [43] Jiaxin Liu, Danyue Ma, and Jiancheng Fang. Robust quantum memory in thermal equilib-rium, 2026. 56 [44] Andrew Lucas. Robust emergent symmetry at finite energy density in quantum LDPC codes with linear confinement, to appear. [45] Daniel Gottesman. Stabilizer Codes and Quantum Error Correction . PhD thesis, California Institute of Technology, 1997. [46] A. R. Calderbank, E. M. Rains, P. W. Shor, and N. J. A. Sloane. Quantum error correction via codes over GF(4). IEEE Transactions on Information Theory , 44:1369–1387, 1998. [47] Earl T. Campbell. A theory of single-shot error correction for adversarial noise. Quantum Science and Technology , 4:025006, 2019. [48] A. R. Calderbank and Peter W. Shor. Good quantum error-correcting codes exist. Physical Review A , 54(2):1098, 1996. [49] Andrew M. Steane. Multiple-particle interference and quantum error correction. Proceedings of the Royal Society of London. Series A , 452:2551, 1996. [50] Yifan Hong, Jinkang Guo, and Andrew Lucas. Quantum memory at nonzero temperature in a thermodynamically trivial system. Nature Commun. , 16(1):316, 2025. [51] Benedikt Placke, Tibor Rakovszky, Nikolas P. Breuckmann, and Vedika Khemani. Topological quantum spin glass order and its realization in qLDPC codes. arXiv:2412.13248, 2024. [52] Oscar Higgott and Nikolas P. Breuckmann. Improved single-shot decoding of higher-dimensional hypergraph-product codes. PRX Quantum , 4(2):020332, 2023. [53] Salvatore D. Pace and Xiao-Gang Wen. Exact emergent higher-form symmetries in bosonic lattice models. Physical Review B , 108:195147, 2023. [54] Benjamin J. Brown, Daniel Loss, Jiannis K. Pachos, Chris N. Self, and James R. Wootton. Quantum memories at finite temperature. Reviews of Modern Physics , 88:045005, 2016. [55] Jean-Pierre Tillich and Gilles Zémor. Quantum LDPC codes with positive rate and mini-mum distance proportional to the square root of the blocklength. IEEE Transactions on Information Theory , 60(2):1193–1202, 2014. [56] S. Bravyi, M. B. Hastings, and F. Verstraete. Lieb–Robinson bounds and the generation of correlations and topological quantum order. Physical Review Letters , 97:050401, 2006. [57] Sergey Bravyi and Matthew B. Hastings. Homological product codes. In Proceedings of the 46th Annual ACM Symposium on Theory of Computing , pages 273–282, 2014. Section references refer to the full arXiv version. [58] Weilei Zeng and Leonid P. Pryadko. Higher-dimensional quantum hypergraph-product codes with finite rates. Physical Review Letters , 122(23):230501, 2019. [59] Nikolas P. Breuckmann and Jens N. Eberhardt. Balanced product quantum codes. IEEE Transactions on Information Theory , 67(10):6653–6674, 2021. [60] A. Yu. Kitaev. Quantum computations: algorithms and error correction. Russian Mathe-matical Surveys , 52(6):1191–1249, 1997. [61] Allen Hatcher. Algebraic Topology . Cambridge University Press, 2002. [62] John Watrous. The Theory of Quantum Information . Cambridge University Press, 2018. [63] Suren Poghosyan and Daniel Ueltschi. Abstract cluster expansion with applications to statistical mechanical systems. Journal of Mathematical Physics , 50:053509, 2009. 57 [64] Andreas Winter. Coding theorem and strong converse for quantum channels. IEEE Transactions on Information Theory , 45:2481–2485, 1999. [65] Andris Ambainis, Michele Mosca, Alain Tapp, and Ronald de Wolf. Private quantum channels. In Proceedings of the 41st Annual Symposium on Foundations of Computer Science , pages 547–553. IEEE Computer Society, 2000. 58
