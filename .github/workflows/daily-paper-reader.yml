@@ -12,7 +12,7 @@ on:
       fetch_days:
         description: "回溯1–365天；31天以上进行arXiv专题评审，结果在原Sidebar阅读（DeepSeek按实际用量计费）"
         required: false
-        default: "10"
+        default: "9"
       fetch_mode:
         description: "1–30天：auto/standard/skims；31–365天固定为arXiv专题回溯"
         required: false
