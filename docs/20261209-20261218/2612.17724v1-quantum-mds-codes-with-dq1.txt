@@ -1,0 +1,1633 @@
+Title: Quantum MDS codes with d>q+1
+
+URL Source: https://arxiv.org/pdf/2612.17724v1
+
+Published Time: Wed, 16 Dec 2026 18:21:29 GMT
+
+Number of Pages: 35
+
+Markdown Content:
+# Quantum MDS codes with d > q + 1 
+
+## Gary McGuire School of Mathematics and Statistics University College Dublin Ireland December 14, 2026 
+
+Abstract 
+
+Let q = ph be a prime power and N = ( q2 − 1) /(p + 1). We give a construction of pure quantum MDS stabilizer codes over Fq which can have minimum distance up to 
+
+N +2. The construction provides infinitely many quantum MDS codes with d > q +1, whereas up to now only five sporadic examples were known. The proof exploits the fact that the stabilizers do not need to be Fq-linear, they are only required to be 
+
+Fp-linear. We include tables of codes for small q and n.
+
+1arXiv:2612.17724v1 [cs.IT] 10 Dec 2026 1 Introduction 
+
+The quantum Singleton bound for a quantum [[ n, κ, d ]] q code states that n + 2 ≥ κ + 2 d
+
+[11, 9]. Codes attaining the Singleton bound are called quantum MDS (QMDS) codes. Almost all known QMDS codes come from the Hermitian construction, using Hermitian self-orthogonal Fq2 -linear codes, which are usually generalised Reed–Solomon (GRS) codes [7, 8, 2, 4]. Ball [2] proved that no GRS code containing its Hermitian dual gives d > q + 1, and only five sporadic QMDS codes with d > q + 1 and n > q + 1 are known (the hexacode [[6 , 0, 4]] 2, Glynn’s [[10 , 0, 6]] 3, Ball’s [[18 , 0, 10]] 5, [[18 , 0, 10]] 7, [[14 , 0, 8]] 5). In this article we construct infinitely many QMDS codes with d > q + 1 and n > q + 1. 
+
+Theorem 1.1. Let p be a prime, h ≥ 1, q = ph and N = ( q2 − 1) /(p + 1) . There exist pure QMDS stabilizer codes over Fq with the following parameters. (a) [[ q2, q 2 − 2k, k + 1]] q for every 1 ≤ k ≤ N ,(b) [[ q2 − s, q 2 − s − 2k, k + 1]] q for all s ≥ 0, k ≥ 1 with s + k ≤ N ,(c) [[ q2 + 1 , q 2 + 1 − 2k, k + 1]] q for every 1 ≤ k ≤ N + 1 with k̸ = N .More generally, let V ⊆ Fq2 be an Fp-subspace with |V | = pm, 1 ≤ m ≤ 2h. Then there exist QMDS codes with parameters (d) [[ pm − s, p m − s − 2k, k + 1]] q for all s ≥ 0, k ≥ 1 with (p + 1)( s + k − 1) ≤ pm − 2,(e) [[ pm +1 , p m +1 −2k, k +1]] q for every even m, 1 ≤ k ≤ Nm +1 , Nm = ( pm −1) /(p+1) ,where k = Nm is excluded if V = Fq2 .
+
+Parts (a) to (c) are the case V = Fq2 (m = 2 h). For h = 1, N = q − 1 and the theorem gives the classical family [[ q2, q 2 − 2k, k + 1]] q, k ≤ q − 1 [7], its shortenings, and [[ q2 + 1 , q 2 + 1 − 2k, k + 1]] q for k ≤ q, k̸ = q − 1, which is exactly the range of [2]. For h ≥ 2the distance N + 2 exceeds q + 1. For example, q = 4 gives [[16 , 6, 6]] 4 and [[17 , 5, 7]] 4 codes. When q = 8 we get [[64 , 22 , 22]] 8 and [[65 , 21 , 23]] 8 codes. When q = 9 we get [[81 , 41 , 21]] 9
+
+and [[82 , 40 , 22]] 9 codes. Section 6 lists tables for small q and n.The starting point of this paper is the following observation. A stabilizer over Fq needs only to be a subgroup, i.e. an Fp-subspace, of F2nq . One may therefore take a classical code over Fq2 and map each of its coordinates from Fq2 to F2 
+
+> q
+
+by a bijection that is Fp-linear, but not necessarily Fq-linear. We do this with Reed–Solomon codes. The stabilizers of this paper are the codes 
+
+S ={︁(︁ σt(f (t)) )︁ t∈I : f ∈ Fq2 [x], deg f < k }︁ , I ⊆ Fq2 ∪ {∞} ,
+
+where σt : Fq2 → F2 
+
+> q
+
+is an Fp-linear bijection that carries the alternating form Ω βt (x, y ) = Tr q2/p (︁ βt(xy p − xpy))︁ on Fq2 to the symplectic form of F2 
+
+> q
+
+(see Section 3). Such a map σt
+
+exists if and only if βt is nonzero and not a ( p + 1)-th power (see Lemmas 3.1 and 3.3). The code S is self-orthogonal if certain power sums ∑︁ t βtte vanish (see Lemma 3.2). Every 2k coordinates of S form an information set, because S is a Reed–Solomon code up to the maps σt (see Proposition 3.4). The proof of Theorem 1.1 then consists in choosing the coefficients βt (see Section 4). Behind this construction there is a general description of additive stabilizer codes given in Section 5. Self-orthogonality of an Fp-subspace is a condition on a tuple of alternating 
+
+Fp-bilinear forms, one per coordinate (see Lemma 5.1), and the coordinates themselves are the elements of a partial spread of F2hk p (see Theorem 5.2). For an Fq-linear stabilizer the form on a coordinate is unique up to scalars; for an Fp-linear stabilizer any nondegenerate alternating form on a 2 h-dimensional space may be used. 
+
+# 2 Stabilizer codes over Fq as Fp-linear codes 
+
+Throughout, p is a prime, q = ph, tr = Tr q/p , and ζ is a primitive p-th root of unity in 
+
+C. We summarize here the setup as given in [9]. On Cq with basis {| v⟩ : v ∈ Fq} let 
+
+X(a)|v⟩ = |v + a⟩ and Z(b)|v⟩ = ζtr( bv )|v⟩, so Z(b)X(a) = ζtr( ab )X(a)Z(b). The operators 
+
+X(x1)Z(z1) ⊗ · · · ⊗ X(xn)Z(zn), ( x|z) ∈ F2nq , span the n-qudit Pauli group up to phases, and two of them commute if and only if 
+
+B(︁ (x|z), (x′|z′))︁ := tr (︂ 
+
+> n
+
+∑︂ 
+
+> i=1
+
+(xiz′ 
+
+> i
+
+− zix′
+
+> i
+
+))︂ = 0 . (1) 
+
+B is a nondegenerate alternating Fp-bilinear form on F2nq , called the trace-symplectic form. A stabilizer code is given by an Fp-subspace S ⊆ F2nq with S ⊆ S⊥ [9]. The code space has dimension qn/|S|, so the code is an [[ n, κ ]] q code iff dim Fp S = h(n − κ). Identifying F2 
+
+> q
+
+with 
+
+Fq2 coordinatewise, S is an additive code of length n over Fq2 , the “classical code” of the quantum code. The (symplectic) weight of ( x|z) is the number of i with ( xi, z i)̸ = (0 , 0), the minimum distance is d = min {wt( v) : v ∈ S⊥ \ S}, and the code is pure if all nonzero elements of S have weight ≥ d. It is Fq-linear if S is an Fq-subspace. The stabilizer formalism uses only the addition of Fq, and does not use its multiplication. This is why stabilizers are Fp-subspaces, and it is the starting point of this paper. We recall some more of the setup [9]. (i) Modulo phases the error group is an elementary abelian p-group. Since X(a)X(a′) = 
+
+X(a + a′), Z(b)Z(b′) = Z(b + b′) and Z(b)X(a) = ζtr( ab )X(a)Z(b), the product of the operators labelled by ( x|z) and ( x′|z′) is, up to a power of ζ, the operator labelled by ( x + x′|z + z′). So modulo phases the Pauli group is the additive group ( F2nq , +), of order p2hn , in which every element has order dividing p.(ii) A stabilizer is a subgroup, and the subgroups of (F2nq , +) are exactly its Fp-subspaces. 
+
+A stabilizer code is the common +1 eigenspace of an abelian subgroup G of the Pauli group that contains no scalar other than the identity, and S is the image of G in 
+
+F2nq . A subgroup is closed under v ↦ → mv = v + · · · + v for integers m, that is, under multiplication by Fp, and under nothing more. Products of powers of generators of 
+
+G have as labels the Fp-linear combinations of the labels of the generators. 3(iii) Example. Let q = 4, F4 = {0, 1, ω, ω 2}, and n = 1. The operators X(1) and 
+
+Z(1) commute, because tr(1) = 1 + 1 = 0, and they generate a stabilizer with 
+
+S = {(0 |0) , (1 |0) , (0 |1) , (1 |1) }. This is an F2-subspace with dim F2 S = 2, so it defines a [[1 , 0]] 4 code, a stabilizer state. It is not an F4-subspace, since ( ω|0) /∈ S: the operator 
+
+X(ω) is not in the group. Here S cannot even be enlarged to a self-orthogonal 
+
+F4-subspace, because X(ω) and Z(1) do not commute (tr( ω) = ω + ω2 = 1). (iv) The commutation form is only Fp-bilinear. The form B takes values in Fp; it is the trace of the Fq-bilinear symplectic form ⟨(x|z), (x′|z′)⟩s =∑︁ i(xiz′ 
+
+> i
+
+− zix′
+
+> i
+
+). For an 
+
+Fp-subspace, S ⊆ S⊥ only requires tr ⟨u, v ⟩s = 0 for u, v ∈ S, whereas if S is an Fq-subspace, then S ⊆ S⊥ requires ⟨u, v ⟩s = 0. So an Fq-linear stabilizer has to satisfy a stronger condition. Stabilizer codes therefore come in three classes of increasing rigidity, 
+
+{Fp-linear, also called additive } ⊇ {Fq-linear } ⊇ {Fq2 -linear },
+
+where in the last class S is an Fq2 -subspace after identifying F2 
+
+> q
+
+with Fq2 using a suitable 
+
+Fq-basis. The last class is the one related to classical coding theory by the Hermitian con-struction [9], and its members are the Hermitian self-orthogonal Fq2 -linear codes. Among them are the GRS codes, for which the bound d ≤ q+1 holds [2]. The codes of Theorem 1.1 with h ≥ 2 and k ≥ 2 lie in the first class only. For example, the stabilizer of [[16 , 6, 6]] 4
+
+printed in Section 7 is an F2-subspace of F32 4 that is not closed under multiplication by ω.This extra freedom is what allows d > q + 1. Next we shall continue with setting up the structures. The next Lemma is essentially in [11] and in [9]. 
+
+Lemma 2.1. Let q = ph, k ≥ 1, and let S ⊆ F2nq be an Fp-subspace with dim Fp S = 2 hk and 
+
+S ⊆ S⊥. For a k-subset T ⊆ { 1, . . . , n } let πT : S → F2kq , (x|z) ↦ →(︁ (xi)i∈T | (zi)i∈T)︁ , be the restriction to the coordinates in T . If πT is bijective for every k-subset T , then S is the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q.Proof. The hypothesis says that every k coordinates form an information set of S: on any k coordinates the entries of an element of S can be prescribed arbitrarily, and they determine the element. We first show that this forces every nonzero vector of S⊥ to have weight at least k + 1, and then read off the parameters. We first show that a vector v ∈ S⊥ of weight at most k must be the zero vector. For 
+
+v = ( x|z) ∈ F2nq , the entry at coordinate i is the pair ( xi, z i) ∈ F2 
+
+> q
+
+. Let v = ( x|z) ∈ S⊥ with wt( v) ≤ k, and choose a k-subset T of coordinates that contains the support of v, so that (xi, z i) = (0 , 0) for i / ∈ T . For every s = ( x′|z′) ∈ S we have B(v, s ) = 0, because v ∈ S⊥.In the sum (1) that defines B(v, s ) the terms with i / ∈ T vanish, so tr (︂∑︂ 
+
+> i∈T
+
+(xiz′ 
+
+> i
+
+− zix′
+
+> i
+
+))︂ = 0 . (∗)4The left-hand side involves only the entries ( x′
+
+> i
+
+, z ′
+
+> i
+
+)i∈T = πT (s) of s on T . Since πT is surjective, these entries run through all of F2kq when s runs through S. Hence ( ∗) holds for 
+
+every choice of ( x′
+
+> i
+
+, z ′
+
+> i
+
+)i∈T ∈ F2kq . Now suppose that v̸ = 0, say ( xj , z j )̸ = (0 , 0) with j ∈ T ,and fix c ∈ Fq with tr( c)̸ = 0. Choose ( x′
+
+> i
+
+, z ′
+
+> i
+
+) = (0 , 0) for all i ∈ T \ { j} and (x′ 
+
+> j
+
+, z ′ 
+
+> j
+
+) = {︄ (0 , c/x j ) if xj̸ = 0 ,
+
+(−c/z j , 0) if xj = 0 (and hence zj̸ = 0) .
+
+In both cases xj z′ 
+
+> j
+
+− zj x′ 
+
+> j
+
+= c, so the left-hand side of ( ∗) equals tr( c)̸ = 0, a contradiction. Therefore v = 0. Finally we shall compute the parameters. Put κ = n − 2k. Then dim Fp S = 2 hk =
+
+h(n − κ), so S is the stabilizer of an [[ n, n − 2k]] q code. By above, every nonzero element of S⊥ has weight at least k + 1. The minimum distance d is the smallest weight of certain nonzero elements of S⊥, hence d ≥ k + 1. The quantum Singleton bound n − κ ≥ 2( d − 1) reads 2 k ≥ 2( d − 1), that is, d ≤ k + 1. So d = k + 1 and the Singleton bound holds with equality: the code is a QMDS code [[ n, n − 2k, k + 1]] q. Finally S ⊆ S⊥, so the nonzero elements of S also have weight at least k + 1 = d, which means that the code is pure. 
+
+# 3 Alternating forms on Fq2 and Reed–Solomon codes 
+
+This section contains the construction. It has three ingredients: Lemma 3.1 says which of the forms Ω β on Fq2 are nondegenerate, Lemma 3.2 says when the forms Ω βt , evaluated on the coordinates of a Reed–Solomon code, sum to zero, and Lemma 3.3 carries a nondegen-erate alternating form on Fq2 to the symplectic form of F2 
+
+> q
+
+. Proposition 3.4 combines them with Lemma 2.1. From now on Tr without a subscript denotes Tr q2/p , the trace from Fq2 to Fp; recall that 
+
+q2 = p2h. Trace duality: ( x, y ) ↦ → Tr( xy ) is nondegenerate on Fq2 , so every Fp-functional on 
+
+Fq2 is x ↦ → Tr( ax ) for a unique a, and every Fp-bilinear form on Fq2 is ( x, y ) ↦ → Tr( xL (y)) for a unique Fp-linearized polynomial L. Moreover every Fp-linear map Fq2 → Fq2 can be expressed as a linearized polynomial ∑︁ 2h−1 
+
+> s=0
+
+Dsyps
+
+for unique Ds ∈ Fq2 .The next Lemma has standard trace calculations in its proof, see [10] for these properties of the trace. 
+
+Lemma 3.1. For β ∈ Fq2 put Ωβ (x, y ) = Tr (︁ β(xy p − xpy))︁ . Then Ωβ is an alternating 
+
+Fp-bilinear form on Fq2 , nondegenerate iff β̸ = 0 and β / ∈ (F× 
+
+> q2
+
+)p+1 .Proof. Step 1: Ωβ is Fp-bilinear and alternating. The map x ↦ → xp is additive and satisfies (cx )p = cx p for c ∈ Fp, so it is Fp-linear, and so is Tr. Hence ( x, y ) ↦ → Tr( βxy p) and (x, y ) ↦ → Tr( βx py) are Fp-bilinear, and so is their difference Ω β . Moreover Ω β (x, x ) = Tr (︁ β(x · xp − xp · x))︁ = 0 for all x, so Ω β is alternating. 
+
+Step 2: Ωβ (x, y ) = Tr (︁ x L (y))︁ with L(y) = βy p − (βy )q2/p . Here q2/p = p2h−1. The first term of Ω β already has the required shape: Tr( βxy p) = Tr( x · βy p). For the second term we use that Tr( z) = Tr( zp) for all z ∈ Fq2 , because Tr( z) is the sum of the conjugates 5z, z p, . . . , z p2h−1
+
+and z ↦ → zp permutes them. Applying this 2 h − 1 times to z = βx py, and using xp2h
+
+= xq2
+
+= x,Tr( βx py) = Tr (︁ (βx py)p2h−1)︁ = Tr (︁ βp2h−1
+
+xp2h
+
+yp2h−1)︁ = Tr (︁ x (βy )q2/p )︁ .
+
+Subtracting the two terms gives Ω β (x, y ) = Tr (︁ x L (y))︁ . The map L : Fq2 → Fq2 is Fp-linear. 
+
+Step 3: Ωβ is nondegenerate if and only if ker L = 0 . The radical of Ω β consists of the 
+
+y with Ω β (x, y ) = 0 for all x, that is, with Tr (︁ x L (y))︁ = 0 for all x. By trace duality this holds if and only if L(y) = 0. So the radical of Ω β is ker L, and Ω β is nondegenerate if and only if ker L = 0. 
+
+Step 4: the kernel of L. If β = 0, then L = 0 and Ω β = 0 is degenerate. Let β̸ = 0. Since z ↦ → zp is injective, L(y) = 0 is equivalent to L(y)p = 0, and 
+
+L(y)p = βpyp2
+
+− (βy )p2h
+
+= βpyp2
+
+− βy. 
+
+So ker L = {y ∈ Fq2 : βpyp2
+
+= βy }, and a nonzero y lies in ker L if and only if yp2−1 = β1−p.Therefore Ωβ is degenerate ⇐⇒ β1−p is a ( p2 − 1)-th power in F× 
+
+> q2
+
+.
+
+Step 5: the condition on β. Let g be a generator of the cyclic group F× 
+
+> q2
+
+, which has order q2 − 1 = p2h − 1. If r divides q2 − 1, then ga is an r-th power if and only if r divides 
+
+a (indeed ga = ( gc)r means a ≡ cr (mod q2 − 1), and such a c exists if and only if r | a). Both p2 − 1 and p + 1 divide q2 − 1. Write β = gb. Then β1−p = g−(p−1) b, and 
+
+β1−p is a ( p2 − 1)-th power ⇐⇒ (p2 − 1) | (p − 1) b ⇐⇒ (p + 1) | b ⇐⇒ β ∈ (F× 
+
+> q2
+
+)p+1 .
+
+Together with Step 4: for β̸ = 0 the form Ω β is degenerate if and only if β is a ( p + 1)-th power. This proves the lemma. 
+
+## 3.1 Polynomials of degree less than k.
+
+Let k ≥ 1 and let 
+
+Pk = {f ∈ Fq2 [x] : deg f < k },
+
+a vector space of dimension k over Fq2 and of dimension 2 hk over Fp. A polynomial 
+
+f =∑︁ k−1 
+
+> i=0
+
+fixi ∈ P k has a value f (t) at every t ∈ Fq2 . In addition we define its value at the symbol ∞ to be its coefficient of xk−1:
+
+f (∞) = fk−1.
+
+(This is the value at the point at infinity of the homogeneous polynomial ∑︁ i fixiyk−1−i of degree k − 1; it depends on k, which is fixed.) For every t ∈ Fq2 ∪ {∞} the map f ↦ → f (t)is Fq2 -linear. The next lemma is a generalization of the usual criterion for Hermitian self-orthogonality of GRS codes. 6Lemma 3.2. For β ∈ Fq2 put Ωβ (x, y ) = Tr (︁ β(xy p − xpy))︁ . Let k ≥ 1, let I ⊆ Fq2 ∪ {∞} 
+
+and let βt ∈ Fq2 for each t ∈ I. Let Ae =∑︁ t∈I∩Fq2 βtte for e ≥ 0, let Ek = {i + pj : 0 ≤
+
+i, j ≤ k − 1} and let emax = ( p + 1)( k − 1) . Let ε be 1 if ∞ ∈ I and 0 otherwise. If Ae = 0 
+
+for all e ∈ Ek \ { emax } and Aemax + εβ ∞ = 0 , then ∑︂ 
+
+> t∈I
+
+Ωβt(︁ f (t), g (t))︁ = 0 for all f, g ∈ P k.
+
+For h ≥ 2 the converse holds as well. Proof. Throughout, the coefficients of f ∈ P k are f0, . . . , f k−1, so that f (t) = ∑︁ k−1 
+
+> i=0
+
+fiti,and the indices i, j always run over {0, . . . , k − 1}. Put Φ( f, g ) = ∑︂ 
+
+> t∈I
+
+Ωβt(︁ f (t), g (t))︁ (f, g ∈ P k).
+
+The lemma says that Φ is identically zero if the conditions on the sums Ae hold, and conversely for h ≥ 2. Let t ∈ I ∩ Fq2 . The map z ↦ → zp is additive and multiplicative, so g(t)p =∑︁ j gpj tpj 
+
+and f (t)p =∑︁ i f pi tpi . Hence 
+
+f (t) g(t)p =∑︂ 
+
+> i,j
+
+figpj ti+pj , f (t)p g(t) = ∑︂ 
+
+> i,j
+
+f pi gj tpi +j ,
+
+and, by the definition of Ω βt ,Ωβt(︁ f (t), g (t))︁ =∑︂ 
+
+> i,j
+
+[︂ 
+
+Tr (︁ βtti+pj figpj)︁ − Tr (︁ βttpi +j f pi gj)︁]︂ .
+
+Summing over t ∈ I ∩ Fq2 replaces βtti+pj by Ai+pj and βttpi +j by Api +j . If ∞ ∈ I there is one more term. Since f (∞) = fk−1 and g(∞) = gk−1, it is Ωβ∞(︁ f (∞), g (∞))︁ = Tr (︁ β∞ fk−1gpk−1)︁ − Tr (︁ β∞ f pk−1gk−1)︁ ,
+
+which has the shape of the summand with i = j = k − 1. For i = j = k − 1 both exponents 
+
+i + pj and pi + j are equal to emax = ( p + 1)( k − 1), and for every other pair ( i, j ) both exponents are smaller than emax . So β∞ can be absorbed into the coefficient that belongs to the exponent emax : put 
+
+A′ 
+
+> e
+
+= Ae for e̸ = emax , A′ 
+
+> emax
+
+= Aemax + ε β ∞.
+
+Then Φ( f, g ) = ∑︂ 
+
+> i,j
+
+[︂ 
+
+Tr (︁ A′ 
+
+> i+pj
+
+figpj)︁ − Tr (︁ A′ 
+
+> pi +j
+
+f pi gj)︁]︂ for all f, g ∈ P k. (⋆)In this notation the hypothesis of the lemma says exactly that A′ 
+
+> e
+
+= 0 for all e ∈ Ek. All exponents that occur in ( ⋆) belong to Ek: i + pj ∈ Ek by definition, and pi + j ∈ Ek as well (exchange the roles of i and j). So if A′ 
+
+> e
+
+= 0 for all e ∈ Ek, every term of ( ⋆) vanishes and Φ is identically zero. This part is valid for all h ≥ 1. 7Finally, we prove the converse for h ≥ 2. Assume that Φ is identically zero. Fix i and 
+
+j, and let f = c x i and g = d x j with c, d ∈ Fq2 . In ( ⋆) only the summand ( i, j ) remains, so Tr (︁ A′ 
+
+> i+pj
+
+cd p)︁ − Tr (︁ A′ 
+
+> pi +j
+
+cpd)︁ = 0 for all c, d ∈ Fq2 .
+
+As in Step 2 of the proof of Lemma 3.1, Tr (︁ A′ 
+
+> pi +j
+
+cpd)︁ = Tr (︁ c (A′ 
+
+> pi +j
+
+d)p2h−1)︁ , so this reads Tr (︂ c(︁ A′ 
+
+> i+pj
+
+dp − (A′ 
+
+> pi +j
+
+)p2h−1
+
+dp2h−1)︁)︂ = 0 for all c, d ∈ Fq2 .
+
+By trace duality, A′ 
+
+> i+pj
+
+dp − (A′ 
+
+> pi +j
+
+)p2h−1
+
+dp2h−1
+
+= 0 for all d ∈ Fq2 . So the polynomial 
+
+A′ 
+
+> i+pj
+
+yp − (A′ 
+
+> pi +j
+
+)p2h−1
+
+yp2h−1
+
+in y, which has degree at most p2h−1 < q 2, has q2 roots, and therefore it is the zero polynomial. If h ≥ 2, then p2h−1̸ = p, the monomials yp and yp2h−1
+
+are different, and both coefficients vanish: A′ 
+
+> i+pj
+
+= 0 and A′ 
+
+> pi +j
+
+= 0. As i and j were arbitrary, A′ 
+
+> e
+
+= 0 for all e ∈ Ek, which is the hypothesis of the lemma. (For h = 1 the two monomials coincide, and one only obtains A′ 
+
+> i+pj
+
+= ( A′ 
+
+> pi +j
+
+)p.) A full treatment of alternating bilinear forms over Fq was given by Delsarte and Goethals [6]. 
+
+## 3.2 From Fq2 to F2 
+
+> q
+
+## .
+
+For u = ( x|z) ∈ F2nq let ui = ( xi, z i) ∈ F2 
+
+> q
+
+be its i-th coordinate, and let 
+
+b(︁ (x, z ), (x′, z ′))︁ = tr( xz ′ − zx ′)be the form on F2 
+
+> q
+
+that appears in every coordinate of (1), so that 
+
+B(u, v ) = 
+
+> n
+
+∑︂ 
+
+> i=1
+
+b(ui, v i) for all u, v ∈ F2nq . (2) The form b is Fp-bilinear, and it is alternating, since b(︁ (x, z ), (x, z ))︁ = tr( xz −zx ) = 0. It is also nondegenerate: for ( x, z )̸ = (0 , 0) and c ∈ Fq with tr( c)̸ = 0, the pair ( x′, z ′) = (0 , c/x )if x̸ = 0, and ( x′, z ′) = ( −c/z, 0) if x = 0, satisfies b(︁ (x, z ), (x′, z ′))︁ = tr( c)̸ = 0, as in Step 1 of the proof of Lemma 2.1. Thus ( F2 
+
+> q
+
+, b ) and, for β as in Lemma 3.1, ( Fq2 , Ωβ ) are Fp-vector spaces of dimension 2 h with a nondegenerate alternating form. The next lemma says that any two such spaces are isometric. This is the well known and classical symplectic basis theorem, see [12] for example. 
+
+Lemma 3.3. Let Ω be a nondegenerate alternating Fp-bilinear form on Fq2 . Then there is an Fp-linear bijection σ : Fq2 → F2 
+
+> q
+
+with 
+
+b(︁ σ(x), σ (y))︁ = Ω( x, y ) for all x, y ∈ Fq2 .
+
+We call a map σ as in Lemma 3.3 an isometry from ( Fq2 , Ω) to ( F2 
+
+> q
+
+, b ). Conversely, if such an isometry exists, then Ω is nondegenerate, because b is. 83.3 The codes. 
+
+Let k ≥ 1, let I ⊆ Fq2 ∪ {∞} be a set of n elements, and for each t ∈ I let βt ∈ Fq2 be nonzero and not a ( p + 1)-th power. By Lemma 3.1 the forms Ω βt are nondegenerate, so by Lemma 3.3 there are Fp-linear bijections σt : Fq2 → F2 
+
+> q
+
+with 
+
+b(︁ σt(x), σ t(y))︁ = Ω βt (x, y ) for all x, y ∈ Fq2 and all t ∈ I. (3) We fix such maps, we label the n coordinates of F2nq = ( F2 
+
+> q
+
+)n by the elements of I, and we define 
+
+S ={︁(︁ σt(f (t)) )︁ t∈I : f ∈ P k}︁ ⊆ F2nq . (4) Without the maps σt this is the Reed–Solomon code {(f (t)) t∈I : f ∈ P k} over Fq2 (extended by the coordinate f (∞) = fk−1 if ∞ ∈ I). The code S is obtained from it by replacing, in each coordinate t, the element f (t) of Fq2 by the pair σt(f (t)) ∈ F2 
+
+> q
+
+. Since the maps σt are 
+
+Fp-linear, S is an Fp-subspace of F2nq .
+
+Proposition 3.4. Let k ≥ 1, let I ⊆ Fq2 ∪ {∞} be a set with n ≥ k elements, and let 
+
+βt ∈ Fq2 , t ∈ I, be such that (i) βt̸ = 0 and βt /∈ (F× 
+
+> q2
+
+)p+1 for every t ∈ I;(ii) Ae = 0 for all e ∈ Ek \ { emax }, and Aemax + εβ ∞ = 0 ,in the notation of Lemma 3.2. Then the code S of (4) is the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q.Proof. By (i) the maps σt of (3) exist, so S is defined. It is the image of the Fp-linear map ev : Pk → F2nq , f ↦ →(︁ σt(f (t)) )︁ t∈I .
+
+We verify the hypotheses of Lemma 2.1. 
+
+Step 1: interpolation. (can also be done with Newton’s identities) Let T ⊆ I be a set of k elements. We show that the map 
+
+Pk → F kq2 , f ↦ →(︁ f (t))︁ t∈T ,
+
+is bijective. It is Fq2 -linear, and both spaces have dimension k over Fq2 , so it suffices to show that it is injective. Let f ∈ P k with f (t) = 0 for all t ∈ T . If ∞ /∈ T , then f has k
+
+distinct roots; a nonzero polynomial of degree less than k has fewer than k roots, so f = 0. If ∞ ∈ T , then fk−1 = f (∞) = 0, so f has degree less than k − 1, and it has the k − 1distinct roots t ∈ T \ {∞} ; again f = 0. 
+
+Step 2: every k coordinates form an information set, and dim Fp S = 2 hk .
+
+Let T ⊆ I be a set of k elements and let πT : S → F2kq be the restriction to the coordinates in T . The composition 
+
+πT ◦ ev : Pk → F2kq , f ↦ →(︁ σt(f (t)) )︁ t∈T ,
+
+9is the bijection of Step 1 followed by the bijections σt in the k coordinates, so it is bijective. Such a set T exists because n ≥ k. Hence ev is injective, ev : Pk → S is bijective, and dim Fp S = dim Fp Pk = 2 hk. 
+
+Moreover πT = ( πT ◦ ev) ◦ ev −1 is bijective for every k-subset T of I.
+
+Step 3: S ⊆ S⊥.
+
+Let f, g ∈ P k. By (2) and (3), 
+
+B(︁ ev( f ), ev( g))︁ =∑︂ 
+
+> t∈I
+
+b(︁ σt(f (t)) , σ t(g(t)) )︁ =∑︂ 
+
+> t∈I
+
+Ωβt(︁ f (t), g (t))︁ ,
+
+and this is zero by (ii) and Lemma 3.2. (Only the “if” direction of that lemma is used, which is valid for all h ≥ 1.) 
+
+Step 4: conclusion. 
+
+By Steps 2 and 3, S is an Fp-subspace of dimension 2 hk with S ⊆ S⊥ whose restriction to any k coordinates is bijective. By Lemma 2.1 it is the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q.The proof shows the role of each ingredient. That every k coordinates form an in-formation set is a property of the Reed–Solomon code; it holds for every set I and for arbitrary bijections σt (Steps 1 and 2). Condition (i) makes it possible to pass from Fq2
+
+to F2 
+
+> q
+
+in such a way that the form b in the coordinate t becomes Ω βt , and condition (ii) is self-orthogonality. The choice of the maps σt in (3) is immaterial: any other choice is τt ◦ σt
+
+with isometries τt of ( F2 
+
+> q
+
+, b ) onto itself, and it replaces S by its image under the maps τt in the coordinates, which changes neither B nor the weights. 
+
+## 3.4 Power Sums 
+
+By Proposition 3.4, Theorem 1.1 is proved by choosing, for each of its parameters, a set I
+
+and coefficients βt that satisfy the conditions (i) and (ii). The coefficients will be values of polynomials, so that the sums Ae are sums of the values of a polynomial over Fq2 or over a subspace of Fq2 . For Fq2 it is well known [10] that ∑︂ 
+
+> t∈Fq2
+
+te ={︄ 0, 0 ≤ e ≤ q2 − 2,
+
+−1, e = q2 − 1 (5) so that for f ∈ Fq2 [x] of degree ≤ q2 − 1, ∑︁ t∈Fq2 f (t) = −fq2−1. The subspace version is the following, which is surely well known but we include a proof (in fact two proofs) for completeness. 
+
+Lemma 3.5. Let V ⊆ Fq2 be an Fp-subspace with |V | = pm. Let ∆V =∑︁ v∈V vpm−1. Then 1. ∑︁ v∈V ve = 0 for 0 ≤ e ≤ pm − 2.2. ∑︁ v∈V f (v) = fpm−1∆V for all f ∈ Fq2 [x] of degree ≤ pm − 1.
+
+10 Moreover, ∆V =∏︁ v∈V \{ 0} v. In particular ∆V̸ = 0 for every V , and ∆V = −1 for a subfield V = Fpm .Proof. We use the convention 0 0 = 1, so that v0 = 1 for all v, including v = 0. 
+
+Step 1: sums of monomials over Fmp .
+
+For an integer a with 0 ≤ a ≤ p − 2, ∑︂ 
+
+> c∈Fp
+
+ca = 0 .
+
+For a = 0 the sum is p · 1 = 0. For 1 ≤ a ≤ p − 2 let γ be a generator of F× 
+
+> p
+
+. Since c ↦ → γc 
+
+is a bijection of Fp, we have ∑︁ c ca =∑︁ c(γc )a = γa∑︁ c ca, and γa̸ = 1 because γ has order 
+
+p − 1 > a ; hence the sum is zero. Consequently, for integers a1, . . . , a m ≥ 0, ∑︂ 
+
+> c∈Fmp
+
+ca1 
+
+> 1
+
+· · · cam 
+
+> m
+
+=
+
+> m
+
+∏︂ 
+
+> j=1
+
+(︂∑︂ cj ∈Fp
+
+caj
+
+> j
+
+)︂ = 0 unless aj ≥ p − 1 for all j. 
+
+A monomial of total degree less than m(p − 1) has some exponent aj ≤ p − 2. So the sum over c ∈ Fmp of every polynomial in c1, . . . , c m with coefficients in Fq2 and of total degree less than m(p − 1) is zero. 
+
+Step 2: ve in coordinates. 
+
+Let b1, . . . , b m be an Fp-basis of V . The elements of V are the v =∑︁ j cj bj with 
+
+c = ( c1, . . . , c m) ∈ Fmp . For i ≥ 0 the map z ↦ → zpi
+
+is additive and cpi 
+
+> j
+
+= cj , so 
+
+vpi
+
+=
+
+> m
+
+∑︂ 
+
+> j=1
+
+cj bpi 
+
+> j
+
+=: Li(c),
+
+a linear form in c1, . . . , c m with coefficients in Fq2 . Now let 0 ≤ e ≤ pm − 1 and write e in base p, e =∑︁ m−1 
+
+> i=0
+
+eipi with digits 0 ≤ ei ≤ p − 1. Then 
+
+ve =
+
+> m−1
+
+∏︂ 
+
+> i=0
+
+(︁ 
+
+vpi)︁ ei =
+
+> m−1
+
+∏︂ 
+
+> i=0
+
+Li(c)ei ,
+
+a polynomial in c1, . . . , c m of total degree at most the digit sum e0 + · · · + em−1 of e.
+
+Step 3: ∑︁ v∈V ve = 0 for 0 ≤ e ≤ pm − 2.
+
+The only integer in the range 0 ≤ e ≤ pm − 1 all of whose digits are equal to p − 1 is 
+
+pm − 1. So if e ≤ pm − 2, some digit of e is at most p − 2, and the digit sum of e is less than m(p − 1). By Step 2, ve is then a polynomial in c of total degree less than m(p − 1), and by Step 1 ∑︂ 
+
+> v∈V
+
+ve =∑︂ 
+
+> c∈Fmp
+> m−1
+
+∏︂ 
+
+> i=0
+
+Li(c)ei = 0 .
+
+Step 4: sums of polynomial values. 
+
+Let f =∑︁ pm−1 
+
+> e=0
+
+fexe ∈ Fq2 [x]. By Step 3 only the term e = pm − 1 survives: ∑︂ 
+
+> v∈V
+
+f (v) = 
+
+> pm−1
+
+∑︂ 
+
+> e=0
+
+fe∑︂ 
+
+> v∈V
+
+ve = fpm−1∑︂ 
+
+> v∈V
+
+vpm−1 = fpm−1 ∆V .
+
+11 Step 5: ∆V =∏︁ v∈V \{ 0} v.
+
+Apply Step 4 to the polynomial f (x) = ∏︁ v∈V \{ 0}(x − v). It is monic of degree pm − 1, so fpm−1 = 1, and it vanishes at every nonzero element of V . Hence ∆V =∑︂ 
+
+> v∈V
+
+f (v) = f (0) = ∏︂  
+
+> v∈V\{ 0}
+
+(−v) = ( −1) pm−1∏︂  
+
+> v∈V\{ 0}
+
+v =∏︂  
+
+> v∈V\{ 0}
+
+v, 
+
+because pm − 1 is even if p is odd, and −1 = 1 if p = 2. A product of nonzero elements is nonzero, so ∆ V̸ = 0. Finally, if V = Fpm is a subfield, then vpm−1 = 1 for every nonzero 
+
+v ∈ V , and ∆ V = pm − 1 = −1. 
+
+Alternative proof: 
+
+Let 
+
+L(x) = ∏︂ 
+
+> v∈V
+
+(x − v).
+
+Since V is an Fp-subspace of Fq2 , this is a linearized polynomial [10, Theorem 3.52]: only the powers xpi
+
+occur in it. As L is monic of degree pm,
+
+L(x) = xpm
+
++ am−1xpm−1
+
++ · · · + a1xp + a0x with a0, . . . , a m−1 ∈ Fq2 .
+
+Two things follow. First, the derivative of L is the constant L′(x) = a0, because the derivative pixpi−1 of xpi
+
+is zero for i ≥ 1. Second, a0 is the coefficient of x in L(x) = 
+
+x∏︁ v∈V \{ 0}(x − v), so 
+
+a0 =∏︂  
+
+> v∈V\{ 0}
+
+(−v) = ∏︂  
+
+> v∈V\{ 0}
+
+v̸ = 0; the sign ( −1) pm−1 is 1 in Fq2 , because pm − 1 is even if p is odd, and −1 = 1 if p = 2. By the product rule, L′(x) = ∑︁ u∈V∏︁ v∈V \{ u}(x − v). Dividing by L(x) and using 
+
+L′ = a0 we get ∑︂ 
+
+> u∈V
+
+1
+
+x − u = L′(x)
+
+L(x) = a0
+
+L(x).
+
+We expand both sides in powers of x−1, as formal Laurent series over Fq2 . On the left, 1 
+
+> x−u
+
+=∑︁  
+
+> e≥0
+
+uex−e−1, so the left-hand side is ∑︁ e≥0 se x−e−1. On the right, L(x) = xpm
+
+(1 + · · · ), where the dots are terms with negative powers of x, so the right-hand side is a0x−pm
+
++ · · · ,where the dots are terms x−j with j > p m. Comparing the coefficients of x−e−1 for 0 ≤
+
+e ≤ pm − 1 gives 
+
+se = 0 for 0 ≤ e ≤ pm − 2, spm−1 = a0.
+
+The first equation is the first statement of the lemma, and the second says that ∆ V = a0 =∏︁   
+
+> v∈V\{ 0}
+
+v̸ = 0. For f =∑︁ pm−1 
+
+> e=0
+
+fexe it follows that ∑︁ v∈V f (v) = ∑︁ e fese = fpm−1∆V .Finally, if V = Fpm is a subfield, then L(x) = xpm
+
+− x, so ∆ V = a0 = −1. 12 4 Proof of Theorem 1.1 
+
+Proof. Every code of the theorem is one of the codes S of (4). It is given by a set I ⊆
+
+Fq2 ∪ {∞} , whose elements label the coordinates, and by coefficients βt ∈ Fq2 , t ∈ I. We write 
+
+P = ( F× 
+
+> q2
+
+)p+1 
+
+for the group of nonzero ( p + 1)-th powers in Fq2 , and we use the sums Ae =∑︁ t∈I∩Fq2 βtte,the set Ek and the number emax = ( p + 1)( k − 1) of Lemma 3.2. By Proposition 3.4, the code S is the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q as soon as n = |I| ≥ k and (i) βt̸ = 0 and βt /∈ P for every t ∈ I;(ii) Ae = 0 for all e ∈ Ek \ { emax }, and Aemax + εβ ∞ = 0. So for each part of the theorem we have to find a set I and coefficients βt with these two properties. Steps 1 and 2 provide the tools to check them, and Steps 3 and 4 give I and the βt for the five parts of the theorem. 
+
+Step 1: the (p + 1) -th powers, and condition (i) .
+
+The group F× 
+
+> q2
+
+is cyclic of order q2 − 1 = p2h − 1, which is divisible by p2 − 1 and hence by p + 1. Therefore P is a subgroup of index p + 1, and F× 
+
+> q2
+
+is the disjoint union of the 
+
+p + 1 ≥ 3 cosets of P . We use two consequences. First, F× 
+
+> q2
+
+\ P is not empty. Second, if 
+
+β ∈ F× 
+
+> q2
+
+\ P and c ∈ F× 
+
+> q2
+
+, then βc p+1 ∈ F× 
+
+> q2
+
+\ P , because βc p+1 lies in the coset βP ̸ = P . All coefficients used below have the form 
+
+βt = β F (t)p+1 
+
+with a polynomial F ∈ Fq2 [x]. So (i) holds for such a coefficient as soon as β ∈ F× 
+
+> q2
+
+\ P and 
+
+F (t)̸ = 0. 
+
+Step 2: the sums Ae for such coefficients. 
+
+Let V ⊆ Fq2 be an Fp-subspace with |V | = pm and let F ∈ Fq2 [x] be a monic polynomial. Suppose that I ∩ Fq2 is the set of all t ∈ V with F (t)̸ = 0, and that βt = βF (t)p+1 for these 
+
+t, with some β ∈ Fq2 . Since F (v) = 0 for the remaining elements v of V , the sum Ae can be extended to all of V :
+
+Ae =∑︂ 
+
+> t∈I∩Fq2
+
+β F (t)p+1 te = β∑︂ 
+
+> v∈V
+
+F (v)p+1 ve.
+
+This is β times the sum over V of the values of the polynomial F (x)p+1 xe, which is monic of degree ( p + 1) deg F + e. By Lemma 3.5, 
+
+Ae ={︄ 0 if ( p + 1) deg F + e ≤ pm − 2,β ∆V if ( p + 1) deg F + e = pm − 1. (♯)For V = Fq2 we have pm = q2 and ∆ V = −1, and ( ♯) is a restatement of (5). 
+
+Step 3: part (d) , and parts (a) and (b) .
+
+13 Let V be as in the theorem, and let s ≥ 0 and k ≥ 1 with ( p + 1)( s + k − 1) ≤ pm − 2. Then s + k < p m, so there is a subset Z ⊆ V with |Z| = s, and we put 
+
+I = V \ Z, n = |I| = pm − s > k. 
+
+Let E(x) = ∏︁ u∈Z (x − u) (so E = 1 if s = 0), fix β ∈ F× 
+
+> q2
+
+\ P , and let 
+
+βt = β E (t)p+1 (t ∈ I).
+
+The polynomial E is monic of degree s and its roots are the elements of Z, so I is the set of all t ∈ V with E(t)̸ = 0. Condition (i) holds by Step 1. For (ii), let 0 ≤ e ≤ emax . Then (p + 1) deg E + e ≤ (p + 1) s + ( p + 1)( k − 1) = ( p + 1)( s + k − 1) ≤ pm − 2,
+
+so Ae = 0 by ( ♯). This applies to all e ∈ Ek, and ∞ /∈ I, so (ii) holds. By Proposition 3.4 the code S is the stabilizer of a pure QMDS code [[ pm − s, p m − s − 2k, k + 1]] q. This proves (d). Part (b) is the case V = Fq2 of (d). Indeed, then pm = q2, and s + k ≤ N implies (p + 1)( s + k − 1) ≤ (p + 1)( N − 1) = q2 − p − 2 ≤ q2 − 2. So I = Fq2 \ Z with |Z| = s and the coefficients βt = βE (t)p+1 give a code [[ q2 − s, q 2 − s − 2k, k + 1]] q. Part (a) is the case 
+
+s = 0 of (b): here I = Fq2 , all βt are equal to β, and Ae = β∑︁ t∈Fq2 te = 0 by (5), because 
+
+e ≤ emax ≤ (p + 1)( N − 1) < q 2 − 1. 
+
+Step 4: part (e) , and part (c) .
+
+Let V be as in the theorem and let m be even. Then pm − 1 is divisible by p2 − 1, so 
+
+Nm = ( pm − 1) /(p + 1) is an integer. Let 1 ≤ k ≤ Nm + 1 and put 
+
+I = V ∪ {∞} , n = |I| = pm + 1 ≥ k, D = Nm + 1 − k ≥ 0.
+
+The polynomial R. We need a monic polynomial R ∈ Fq2 [x] of degree D without roots in V . If V̸ = Fq2 , take R =∏︁ Di=1 (x−ui) with arbitrary elements u1, . . . , u D of the nonempty set Fq2 \ V (repetitions are allowed). If V = Fq2 , every polynomial of degree 1 has a root in V , so D = 1 is impossible; this is the excluded case k = Nm. For D = 0 take R = 1. For D ≥ 2 write D = 2 a or D = 2 a + 3 with an integer a ≥ 0, and let R be a product of 
+
+a monic irreducible polynomials of degree 2 over Fq2 and, in the second case, one monic irreducible polynomial of degree 3. Irreducible polynomials of every degree exist over a finite field, and those of degree at least 2 have no roots in Fq2 .
+
+The coefficients. Let 
+
+βt = β R (t)p+1 (t ∈ V ), β∞ = −β ∆V ,
+
+where β ∈ F× 
+
+> q2
+
+is chosen below. As R has no roots in V , Step 2 applies with F = R and 
+
+I ∩ Fq2 = V .
+
+Condition (ii) . By the definition of D and of Nm,(p + 1) deg R = ( p + 1) Nm − (p + 1)( k − 1) = pm − 1 − emax .
+
+14 So for e < e max we have ( p + 1) deg R + e ≤ pm − 2, and Ae = 0 by ( ♯). For e = emax we have ( p + 1) deg R + e = pm − 1, and Aemax = β∆V by ( ♯). Hence Aemax + β∞ = 0, and (ii) holds for every β.
+
+Condition (i) and the choice of β. By Step 1, βt ∈ F× 
+
+> q2
+
+\ P for all t ∈ V if β ∈ F× 
+
+> q2
+
+\ P .By Lemma 3.5, ∆ V̸ = 0. So β∞̸ = 0, and β∞ = −∆V β lies outside P if and only if β lies outside the coset ( −∆V )−1P . Thus (i) holds if β avoids the two cosets P and ( −∆V )−1P
+
+(which may coincide). There are p + 1 ≥ 3 cosets, so such a β exists, and we fix one. By Proposition 3.4 the code S is the stabilizer of a pure QMDS code [[ pm + 1 , p m + 1 −
+
+2k, k + 1]] q. This proves (e). Part (c) is the case V = Fq2 of (e): then m = 2 h is even, pm = q2, Nm = N , and the excluded value is k = N . Here ∆ V = −1, so β∞ = β, and the only condition on β is β / ∈ P .
+
+Step 5: linearity. 
+
+For h = 1 we have Fp = Fq, so every Fp-subspace of F2nq is Fq-linear, and in particular all the stabilizers constructed above are. For h ≥ 2 the statement that the stabilizers with k ≥ 2 are not Fq-linear concerns the computed cases; it refers to the computations of Section 7. 
+
+Remark 4.1 (the dual code, and the case h = 1) . In part (a) all coefficients βt are equal to 
+
+β, so one isometry σ can be used in all coordinates, and 
+
+S ={︁ (σ(f (t))) t∈Fq2 : f ∈ Fq2 [x], deg f < k }︁ 
+
+is the Reed–Solomon code RS k(Fq2 ) transported coordinatewise by σ (which is Fp-linear but, for h ≥ 2, not Fq-semilinear). Its dual is S⊥ = {(σ(L−1(u(t)))) t : deg u < q 2 − k} with 
+
+L the bijection of the proof of Lemma 3.1, so S⊥ has the weight distribution of RS q2−k(Fq2 )and d = k + 1 can be read off directly. For h = 1, Ω β is (a scalar multiple of) the Hermitian trace form and one recovers the classical construction. 
+
+Remark 4.2 . (a) For constant βt the bound k ≤ N in (a) is also necessary: if k = N + 1 then emax = q2 − 1 and Aemax = −β̸ = 0. The excluded case k = N in (c) would need a polynomial f of degree exactly p+1 with all values and leading coefficient outside ( F× 
+
+> q2
+
+)p+1 ;for q = 4 an exhaustive search shows there is none, so [[17 , 7, 6]] 4 is not obtained from this family. For h = 1 the exclusion is the case d = q at length q2 + 1, exactly the exception in [2, 4]. (b) The construction uses one “Frobenius twist” xy p − xpy. Alternating forms were studied by Delsarte and Goethals [6]. The general alternating form on Fq2 is Tr (︁∑︁ h−1 
+
+> j=1
+
+cj (xy pj
+
+−
+
+xpj
+
+y))︁ +Tr( ch xy q) with Tr q2/q (ch) = 0, and the same computation shows that the condition ∑︁  
+
+> t
+
+Ωt(f (t), g (t)) = 0 on a tuple of alternating forms (Ω t)t∈I splits into h independent conditions, one for each j; the component j = h is the classical puncture code of the Fq2 -linear code, the only one available to Fq-linear stabilizers, which is why those are confined to d ≤ q + 1 when they are built from Reed–Solomon codes in this way [2]. (c) For q = 2 h and k = 3 one can adjoin one more coordinate N, with f (N) = f1 for 
+
+f = f0 + f1x + f2x2. The coordinates t ∈ Fq2 , ∞ and N correspond to the points (1 , t, t 2), (0 , 0, 1) and (0 , 1, 0) of PG(2 , q 2), which form the regular hyperoval; any three of its points 15 are independent, so any three coordinates still form an information set. The new coordinate contributes βN to the exponent e = 3. With βt = βS (t)3, S monic root-free of degree (q2 − 4) /3 whose coefficients of xdeg S−1, xdeg S−2 vanish and whose coefficient of xdeg S−3 is 1, and β∞ = βN = β, one obtains [[ q2 + 2 , q 2 − 4, 4]] q. Such S exist for q = 4 ( S = x4 + x + c,
+
+c / ∈ F4) and were found for q = 8, giving F2-linear [[18 , 12 , 4]] 4 and [[66 , 60 , 4]] 8 (parameters known from [8]); for q = 2 the constant choice βt = β on all six points of the hyperoval of PG(2 , 4) works directly and gives the hexacode [[6 , 0, 4]] 2.
+
+# 5 The general picture: blocks, forms and spreads 
+
+The codes of Proposition 3.4 are given by a formula. In this section we describe all pure QMDS stabilizer codes in terms of linear algebra over Fp (Theorem 5.2), and we locate the codes of Proposition 3.4 in this description. The section is not used in the proof of Theorem 1.1. Fix an Fp-basis e1, . . . , e 2h of F2 
+
+> q
+
+and let J ∈ F2h×2hp be the Gram matrix, in this basis, of the form b of Section 3. So J is alternating (skew-symmetric with zero diagonal) and invertible, because b is nondegenerate. A generator matrix of an Fp-subspace S ⊆ F2nq is written 
+
+H = ( C1 | C2 | · · · | Cn) ∈ Fm×2hn p , m = dim Fp S, 
+
+with blocks Ci ∈ Fm×2hp holding the coordinates of ( xi, z i). Let Alt m be the space of alternating m × m matrices over Fp; for ω ∈ Alt m the row and column spaces coincide and are denoted col( ω). 
+
+Lemma 5.1. (1) S = rowspace( H) is self-orthogonal iff ∑︁ ni=1 CiJC T 
+
+> i
+
+= 0 .(2) If U ⊆ Fmp has dimension 2h and ω ∈ Alt m has col( ω) = U , there is C ∈ Fm×2hp with 
+
+col( C) = U and CJC T = ω.(3) If U1, . . . , U n ⊆ Fmp have dimension 2h, ωi ∈ Alt m have col( ωi) = Ui and ∑︁ i ωi = 0 ,and some m/ 2h of the Ui span Fmp , then there is a self-orthogonal Fp-subspace S ⊆ F2nq
+
+of dimension m with generator blocks Ci satisfying col( Ci) = Ui.Proof. Part (1) translates self-orthogonality into a matrix equation for the blocks, part (2) shows that every alternating matrix with column space U comes from a block with column space U , and part (3) puts the two together. We use the following conventions. As in Section 3, ui = ( xi, z i) ∈ F2 
+
+> q
+
+is the i-th coordinate of u = ( x|z) ∈ F2nq , and B(u, v ) = ∑︁  
+
+> ni=1
+
+b(ui, v i) by (2). For w ∈ F2 
+
+> q
+
+let c(w) ∈ F2hp be the coordinate vector of w in the basis 
+
+e1, . . . , e 2h, written as a row. By the definition of the Gram matrix J,
+
+b(w, w ′) = c(w) J c (w′)T for all w, w ′ ∈ F2 
+
+> q
+
+.
+
+The rows of H are the coordinate vectors of an Fp-basis v1, . . . , v m of S, and the r-th row of the block Ci is c(︁ (vr)i)︁ .16 (1) The entry of CiJC T 
+
+> i
+
+in position ( r, r ′) is the r-th row of Ci, times J, times the transpose of the r′-th row of Ci, that is, c(︁ (vr)i)︁ J c (︁ (vr′ )i)︁ T = b(︁ (vr)i, (vr′ )i)︁ . Summing over i,(︂ n∑︂ 
+
+> i=1
+
+CiJC T
+
+> i
+
+)︂ r,r ′
+
+=
+
+> n
+
+∑︂ 
+
+> i=1
+
+b(︁ (vr)i, (vr′ )i)︁ = B(vr, v r′ ).
+
+So ∑︁ i CiJC T 
+
+> i
+
+is the Gram matrix of B on the basis v1, . . . , v m of S. As B is bilinear, 
+
+S ⊆ S⊥ holds if and only if B(vr, v r′ ) = 0 for all r, r ′, that is, if and only if this matrix is zero. (2) We have to write the given matrix ω as CJC T with a matrix C whose column space is U . Recall that a matrix ω is alternating if and only if x ω x T = 0 for all row vectors x.
+
+Step 1: ω = Y M Y T, where the columns of Y form a basis of U and M is alternating and invertible. Let Y ∈ Fm×2hp be a matrix whose columns form a basis of U . It has rank 2h, so there is L ∈ F2h×mp with LY = I2h. Then Y Lu = u for every u ∈ U (write u = Y y ;then Y Lu = Y (LY )y = Y y = u). The columns of ω lie in col( ω) = U , hence 
+
+Y L ω = ω, and, transposing and using ωT = −ω, ω L TY T = ω. 
+
+Put M := L ω L T ∈ F2h×2hp . Then 
+
+Y M Y T = ( Y L ω ) LTY T = ω L TY T = ω. 
+
+The matrix M is alternating, because y M y T = ( yL ) ω (yL )T = 0 for every row vector 
+
+y ∈ F2hp . It is invertible, because 2 h = dim U = rank ω = rank( Y M Y T) ≤ rank M .
+
+Step 2: M = AJA T with A invertible. Both J and M are Gram matrices of nonde-generate alternating forms on F2hp . Every such form has a symplectic basis (Step 1 of the proof of Lemma 3.3), that is, a basis in which its Gram matrix is J0 =(︁ 0 Ih 
+
+> −Ih0
+
+)︁ . In terms of matrices, there are A1, A 2 ∈ GL 2h(Fp) with A1JA T 
+
+> 1
+
+= J0 = A2M A T 
+
+> 2
+
+, and A := A−12 A1
+
+satisfies AJA T = M .
+
+Conclusion. Put C := Y A ∈ Fm×2hp . Then CJC T = Y (AJA T)Y T = Y M Y T = ω, and col( C) = col( Y ) = U because A is invertible. (3) For each i apply (2) to Ui and ωi. This gives Ci ∈ Fm×2hp with col( Ci) = Ui and 
+
+CiJC T 
+
+> i
+
+= ωi. Let H = ( C1| · · · | Cn), and let S ⊆ F2nq be the Fp-span of the m vectors whose coordinate vectors are the rows of H. The column space of H is col( C1) + · · · + col( Cn) = 
+
+U1 +· · · +Un, which is all of Fmp because some of the Ui already span Fmp . Hence rank H = m,the rows of H are linearly independent, and H is a generator matrix of S with dim Fp S = m
+
+and blocks Ci. Finally ∑︁ i CiJC T 
+
+> i
+
+=∑︁ i ωi = 0, so S is self-orthogonal by (1). Lemma 2.1 and Lemma 5.1 together describe all pure QMDS stabilizer codes: such a code is the same thing as a family of subspaces Ui = col( Ci) of F2hk p , any k of which span the whole space, together with alternating matrices ωi = CiJC T 
+
+> i
+
+that sum to zero. We record this dictionary in the language of spreads in Theorem 5.2. Recall that a partial t-spread of a finite-dimensional Fp-vector space W is a set of t-dimensional subspaces of W any two of which intersect only in 0; it is a t-spread if moreover 17 every nonzero vector of W lies in one of its elements. If dim W = kt , a partial t-spread has at most ( pkt − 1) /(pt − 1) elements, with equality exactly for spreads. We call a set U
+
+of at least k subspaces of dimension t of Fkt p k-independent if any k of its elements span 
+
+Fkt p , equivalently, if the sum of any k of them is direct. For k ≥ 2 a k-independent set is a partial t-spread, and for k = 2 the two notions coincide (for k = 3 these sets are the pseudo-arcs of finite geometry). Some of these geometric ideas, stabilizer codes as sets of subspaces, may be found in the excellent survey article [3]. Finally, for a subspace U ⊆ Fmp we write Λ 2U for its exterior square : the Fp-vector space spanned by symbols u ∧ v with u, v ∈ U , subject to bilinearity in u and v and to 
+
+u ∧ u = 0. If u1, . . . , u t is a basis of U , the elements ua ∧ ub with a < b form a basis of Λ 2U ,so dim Λ 2U =(︁ t
+
+> 2
+
+)︁ , and Λ 2U ⊆ Λ2(Fmp ). The map u ∧ v ↦ → uv T − vu T identifies Λ 2(Fmp )with Alt m, and under this identification Λ 2U = {ω ∈ Alt m : col( ω) ⊆ U } (as in the proof of Lemma 5.1(2)). We call ω ∈ Λ2U nondegenerate if col( ω) = U , that is, if the matrix ω
+
+has rank dim U .
+
+Theorem 5.2. Let k ≥ 2 and W = F2hk p . Pure QMDS stabilizer codes [[ n, n − 2k, k + 1]] q
+
+are exactly the codes obtained from Lemma 5.1(3) from the following data: (a) a k-independent partial 2h-spread U = {U1, . . . , U n} of W ;(b) on every spread element a nondegenerate alternating form, that is, a matrix ωi ∈
+
+Alt 2hk with col( ωi) = Ui, equivalently a nondegenerate element ωi ∈ Λ2Ui;(c) the forms sum to zero: ∑︁ ni=1 ωi = 0 in Λ2W .The spread element Ui is the column space of the i-th block of a generator matrix of the stabilizer, so the n coordinates of the code are the n elements of U.Proof. Throughout, m = 2 hk , so that W = Fmp , and we use the notation of Lemma 5.1: a generator matrix is H = ( C1| · · · | Cn) with blocks Ci ∈ Fm×2hp , and J is the Gram matrix of the form on F2 
+
+> q
+
+. As the proof of Lemma 5.1(3) shows, a code is obtained from the data (a)–(c) if and only if its stabilizer has a generator matrix H with col( Ci) = Ui and CiJC T 
+
+> i
+
+= ωi for i = 1 , . . . , n. (†)So the theorem makes two assertions. (A) If Ui and ωi satisfy (a)–(c), then every matrix H with ( †) generates the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q (and such matrices exist by Lemma 5.1(2)). (B) If H is a generator matrix of the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q,then the Ui and ωi defined by ( †) satisfy (a)–(c). Both rest on a translation of the hypothesis of Lemma 2.1 into a condition on the blocks. 
+
+Step 1: information sets in terms of the blocks. Let H = ( C1| · · · | Cn) ∈ Fm×2hn p be a matrix of rank m, let S ⊆ F2nq be the Fp-subspace generated by its rows, and put 18 Ui = col( Ci). For a k-subset T of coordinates let HT ∈ Fm×mp be the square matrix formed by the k blocks Ci, i ∈ T . Every element of S has coordinate vector yH for a unique row vector y ∈ Fmp , and its restriction to T has coordinate vector yH T . In coordinates the restriction map πT of Lemma 2.1 is therefore y ↦ → yH T , and 
+
+πT is bijective ⇐⇒ HT is invertible ⇐⇒ col( HT ) = ∑︂ 
+
+> i∈T
+
+Ui = W. (‡)Since dim Ui ≤ 2h and dim W = 2 hk , the last condition holds if and only if dim Ui = 2 h
+
+for all i ∈ T and the sum of the Ui, i ∈ T , is direct. 
+
+Step 2: proof of (A). Let Ui, ωi satisfy (a)–(c) and let H satisfy ( †). By (a) any k of the Ui span W ; in particular col( H) = W , so H has rank m and its rows form a basis of an 
+
+Fp-subspace S of dimension m = 2 hk . This S is self-orthogonal by Lemma 5.1(1), because ∑︁  
+
+> i
+
+CiJC T 
+
+> i
+
+=∑︁ i ωi = 0 by (c). By (a) and ( ‡), πT is bijective for every k-subset T . Hence Lemma 2.1 applies: S is the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q.
+
+Step 3: proof of (B). Let S be the stabilizer of a pure QMDS code [[ n, n − 2k, k + 1]] q.Then S ⊆ S⊥ and dim Fp S = h(n − (n − 2k)) = 2 hk = m; moreover n ≥ 2k. Let 
+
+H = ( C1| · · · | Cn) be a generator matrix of S and define Ui := col( Ci) and ωi := CiJC T 
+
+> i
+
+.We first show that πT is bijective for every k-subset T . Suppose it is not. As dim Fp S =2hk = dim Fp F2kq , the map πT is then not surjective, so πT (S) is a proper subspace of 
+
+F2kq . Identify F2kq with the space of vectors of F2nq supported in T . On this space B is the trace-symplectic form of length k, which is nondegenerate, so the vectors supported in T
+
+and orthogonal to πT (S) form a subspace of dimension 2 hk − dim Fp πT (S) > 0. Let v̸ = 0 be one of them. For s ∈ S the value B(v, s ) involves only the coordinates of s in T , so 
+
+B(v, s ) = B(v, π T (s)) = 0. Thus v is a nonzero element of S⊥ of weight at most k. This is impossible: if v / ∈ S, then wt( v) ≥ d = k + 1 by the definition of the minimum distance, and if v ∈ S, then wt( v) ≥ d = k + 1 because the code is pure. Now we verify (a)–(c). (a) By ( ‡), ∑︁ i∈T Ui = W for every k-subset T , and then dim Ui = 2 h for i ∈ T and the sum is direct. Every i lies in some T . So all Ui have dimension 2 h and any k of them span W . As k ≥ 2, any two of the Ui belong to a direct sum, so they intersect only in 0; in particular they are pairwise distinct, and U = {U1, . . . , U n} is a k-independent partial 2 h-spread with n elements. (b) The matrix ωi is alternating because J is: x ω i xT = ( xC i) J (xC i)T = 0 for every row vector x ∈ Fmp . Clearly col( ωi) ⊆ col( Ci) = Ui. Since Ci has rank 2 h, there is 
+
+Li ∈ F2h×mp with LiCi = I2h; then J = Li ωi LT 
+
+> i
+
+, so rank ωi ≥ rank J = 2 h = dim Ui.Hence col( ωi) = Ui.(c) ∑︁ i ωi =∑︁ i CiJC T 
+
+> i
+
+= 0 by Lemma 5.1(1), because S is self-orthogonal. For k = 2, condition (a) only says that U is a partial 2 h-spread of F4hp ; hence n ≤ q2 + 1, with equality if and only if U is a spread. To see this, two subspaces of dimension 2 h of 19 F4hp span F4hp if and only if they intersect only in 0, so (a) says exactly that U is a partial 2h-spread. The sets Ui \ { 0} are then pairwise disjoint subsets of size p2h − 1 = q2 − 1 of 
+
+W \ { 0}, which has p4h − 1 = q4 − 1 elements. Hence n ≤ (q4 − 1) /(q2 − 1) = q2 + 1, with equality if and only if every nonzero vector of W lies in some Ui, that is, if and only if U
+
+is a spread. For k = 1 all Ui are equal to F2hp , and a code [[ n, n − 2, 2]] q is a family of n nondegenerate alternating forms on F2hp with sum zero. To see this let k = 1. Steps 1–3 remain valid, except for the statement in (a) that the Ui are distinct: now W = F2hp , every Ui is equal to 
+
+W , and (b) and (c) say that ω1, . . . , ω n are nondegenerate alternating forms on F2hp with sum zero. 
+
+## 5.1 The codes of Proposition 3.4 in this language. 
+
+Let S be the code (4), given by I, the coefficients βt and the maps σt, and let m = 2 hk .We determine the subspaces Ut and the matrices ωt that belong to S. Let W = Fkq2 , an 
+
+Fp-vector space of dimension m. For f =∑︁ i fixi ∈ P k let φf : W → Fp be the Fp-linear functional φf (v) = Tr (︁∑︁ k−1 
+
+> i=0
+
+fivi)︁ ; by trace duality, f ↦ → φf is an isomorphism from Pk
+
+to the dual space W ∗. For t ∈ Fq2 let gt = (1 , t, . . . , t k−1), let g∞ = (0 , . . . , 0, 1), and let 
+
+Ut = Fq2 gt ⊆ W for t ∈ Fq2 ∪ {∞} . Then 
+
+φf (λg t) = Tr (︁ λf (t))︁ for all λ ∈ Fq2 ,
+
+so φf vanishes on Ut if and only if f (t) = 0. Now choose an Fp-basis f1, . . . , f m of Pk,and identify W with the space Fmp of column vectors by means of the basis of W that is dual to φf1 , . . . , φ fm . The vectors ( σt(fr(t))) t∈I , r = 1 , . . . , m , form a basis of S. In the corresponding generator matrix, the r-th row of the block Ct is the coordinate vector 
+
+c(︁ σt(fr(t)) )︁ , in the notation of the proof of Lemma 5.1. For a row vector y ∈ Fmp and 
+
+f =∑︁ r yrfr this gives yC t = c(︁ σt(f (t)) )︁ , which is zero if and only if f (t) = 0, that is, if and only if φf vanishes on Ut. Since yx = φf (x) for all x ∈ W = Fmp , the row vectors 
+
+y with yC t = 0 are exactly those with yx = 0 for all x ∈ Ut, and hence col( Ct) = Ut.Moreover, by (3), (CtJC T 
+
+> t
+
+)r,r ′ = b(︁ σt(fr(t)) , σ t(fr′ (t)) )︁ = Ω βt(︁ fr(t), f r′ (t))︁ .
+
+So the data ( †) of the code S are 
+
+Ut = Fq2 gt and ωt(φf , φ g) = Ω βt(︁ f (t), g (t))︁ ,
+
+where the alternating matrix ωt is regarded as an alternating form on W ∗. The subspaces 
+
+Ut are q2 + 1 elements of the Desarguesian spread of W (Remark 5.4). They do not depend on the coefficients βt: they are the spread elements of the Reed–Solomon code itself. In this language, Step 1 of the proof of Proposition 3.4 says that the Ut form a k-independent set (any k of the vectors gt are linearly independent over Fq2 ), condition (i) says that col( ωt) = Ut, and Lemma 3.2 says when ∑︁ t ωt = 0. So, for k ≥ 2, Proposition 3.4 is assertion (A) of the proof of Theorem 5.2 for these data. 20 Remark 5.3 . If S is Fq-linear, Fmp carries an Fq-structure for which the Ui are 2-dimensional 
+
+Fq-subspaces and the ωi are Fq-balanced; such forms on F2 
+
+> q
+
+form a 1-dimensional Fq-space, so only q−1 nondegenerate forms are available per coordinate, against |GL 2h(Fp)|/|Sp 2h(Fp)|
+
+in general (3 against 28 when q = 4). The Fq2 -linear case is the classical puncture-code criterion ∑︁ i μigig† 
+
+> i
+
+= 0 for points gi ∈ PG( k − 1, q 2) [11, 4]. For h = 1 the two counts agree and nothing is gained. 
+
+Remark 5.4 (spreads) . (1) The Desarguesian spread. View Fkq2 as the Fp-space W . The one-dimensional Fq2 -subspaces Fq2 v, v̸ = 0, form a 2 h-spread D of W with ( q2k −1) /(q2 −1) elements, the Desarguesian spread, and a subset of D is k-independent if and only if any 
+
+k of the corresponding vectors v are linearly independent over Fq2 . If the stabilizer is 
+
+Fq2 -linear with generator matrix G ∈ Fk×nq2 , then in suitable coordinates Ui = Fq2 gi for the columns gi of G, so U ⊆ D . The converse fails. In the construction of this paper the Ui
+
+also belong to D, they are the subspaces Ut = Fq2 (1 , t, . . . , t k−1) determined above, but for 
+
+h ≥ 2 the forms ωi are not those of an Fq-linear code. So the partial spread is the classical one of Reed–Solomon codes, and all the novelty lies in the forms. (2) The case k = 2 and translation planes. A QMDS code [[ q2 + 1 , q 2 − 3, 3]] q is the same thing as a 2 h-spread of F4hp whose elements carry nondegenerate alternating forms with sum zero. Theorem 1.1(c) with k = 2, which is allowed for q̸ = 3, uses all q2 + 1 elements of the Desarguesian spread of F2 
+
+> q2
+
+; for q = 2 it exhibits the five-qubit code [[5 , 1, 3]] 2 as a spread of F42 into five 2-dimensional subspaces, that is, a line spread of PG(3 , 2). Spreads of 
+
+F4hp by 2 h-dimensional subspaces are equivalent to translation planes of order q2 [1, 5], the Desarguesian spread giving the Desarguesian plane. Non-Desarguesian spreads carry such forms as well. In a computer search every spread we tested did: all 8424 line spreads of PG(3 , 3), namely the 2106 regular and the 6318 Hall spreads; all eight translation planes of order 16; 20 pairwise inequivalent line spreads of PG(3 , 5) and 36 of PG(3 , 7); and the Hall plane and two semifield planes of order 81. In each case we built the code [[ q2 + 1 , q 2 − 3, 3]] q
+
+and verified it as in Section 7. (For q = 3 the Desarguesian spread also carries forms, although Theorem 1.1(c) does not apply.) By (1), a code on a non-Desarguesian spread is not Fq2 -linear in any coordinates; for example the Hall spread of PG(3 , 3) carries a [[10 , 6, 3]] 3 code that is not F9-linear. (3) Inside the stabilizer. Let Ki ⊆ S be the set of stabilizer elements whose i-th coordinate is (0 , 0). Then Ki has codimension 2 h in S ∼= F2hk p , Ui is the annihilator of 
+
+Ki, and k-independence says that any k of the Ki intersect in 0. For k = 2 the Ki
+
+themselves form a partial 2 h-spread of S: a nonzero stabilizer element vanishes in at most one coordinate, and in exactly one if n = q2 + 1. 
+
+# 6 Tables of some code parameters for small q and small n
+
+For each q ∈ { 2, 3, 4, 5, 7, 8, 9} we list all quantum MDS codes over Fq produced by The-orem 1.1 and Remark 4.2(c). For q = 16, and for q = 25, and for q = 27, we list some codes produced by Theorem 1.1. Their stabilizers are additive codes of length n over Fq2
+
+21 whose coordinates are indexed by a subspace V ⊆ Fq2 , possibly together with ∞ (resp. by the regular hyperoval). For prime q the only proper subspace is V = Fp, which gives just [[ p, p − 2, 2]] p. For q = 4 and q = 8 the subspaces of size < q 2 add short codes (lengths 2–8 for q = 4, 2–32 for q = 8). For q ≥ 9 the subspaces add many codes. The codes are written [[ n, n − 2( d − 1) , d ]] q. A row lists, for each length n, the admissible distances d = k + 1. The extreme codes are [[64 , 22 , 22]] 8, [[65 , 21 , 23]] 8, [[82 , 40 , 22]] 9, [[65 , 21 , 23]] 16 , [[625 , 417 , 105]] 25 ,[[626 , 416 , 106]] 25 , [[243 , 121 , 62]] 27 , and for q = 4, [[16 , 6, 6]] 4 and [[17 , 5, 7]] 4.
+
+## 6.1 q = 2 , 3, 5, 7
+
+For prime q the codes are Fq-linear and the parameters are the classical ones ([7, 8, 2]); we include them because the construction produces them uniformly, and because for q = 2 it produces the familiar [[4 , 2, 2]] 2, the five-qubit code [[5 , 1, 3]] 2 and the hexacode. 
+
+n codes 2 [[2 , 0, 2]] 2 (V = F2)4 [[4 , 2, 2]] 2
+
+5 [[5 , 1, 3]] 2
+
+6 [[6 , 0, 4]] 2 (hyperoval) 3 [[3 , 1, 2]] 3 (V = F3)8 [[8 , 6, 2]] 3
+
+9 [[9 , 7, 2]] 3, [[9 , 5, 3]] 3
+
+10 [[10 , 8, 2]] 3, [[10 , 4, 4]] 3
+
+5 [[5 , 3, 2]] 5 (V = F5)22 [[22 , 20 , 2]] 5
+
+23 [[23 , 21 , 2]] 5, [[23 , 19 , 3]] 5
+
+24 [[24 , 22 , 2]] 5, [[24 , 20 , 3]] 5, [[24 , 18 , 4]] 5
+
+25 [[25 , 23 , 2]] 5, [[25 , 21 , 3]] 5, [[25 , 19 , 4]] 5, [[25 , 17 , 5]] 5
+
+26 [[26 , 24 , 2]] 5, [[26 , 22 , 3]] 5, [[26 , 20 , 4]] 5, [[26 , 16 , 6]] 5
+
+7 [[7 , 5, 2]] 7 (V = F7)44 [[44 , 42 , 2]] 7
+
+45 [[45 , 43 , 2]] 7, [[45 , 41 , 3]] 7
+
+46 [[46 , 44 , 2]] 7, [[46 , 42 , 3]] 7, [[46 , 40 , 4]] 7
+
+47 [[47 , 45 , 2]] 7, [[47 , 43 , 3]] 7, [[47 , 41 , 4]] 7, [[47 , 39 , 5]] 7
+
+48 [[48 , 46 , 2]] 7, [[48 , 44 , 3]] 7, [[48 , 42 , 4]] 7, [[48 , 40 , 5]] 7, [[48 , 38 , 6]] 7
+
+49 [[49 , 47 , 2]] 7, [[49 , 45 , 3]] 7, [[49 , 43 , 4]] 7, [[49 , 41 , 5]] 7, [[49 , 39 , 6]] 7, [[49 , 37 , 7]] 7
+
+50 [[50 , 48 , 2]] 7, [[50 , 46 , 3]] 7, [[50 , 44 , 4]] 7, [[50 , 42 , 5]] 7, [[50 , 40 , 6]] 7, [[50 , 36 , 8]] 7
+
+Table 1: All codes obtained for prime q ≤ 7 (4 + 6 + 15 + 28 = 53 codes). Row n = q2 − s
+
+contains d = 2 , . . . , N + 1 − s (N = q − 1); row n = q2 + 1 contains d = 2 , . . . , q − 1 and 
+
+d = q + 1 (the missing d = q is the exclusion k = N ); the subspace V = Fp gives only [[ p, p − 2, 2]] p; for q = 2 the length-6 code comes from the hyperoval. No code of length 
+
+> q 2 + 2 arises. 
+
+## 6.2 q = 4 
+
+Theorem 1.1 gives [[ n, n − 2k, k + 1]] 4 for n = 16 − s with s + k ≤ 5 and for n = 17 with 
+
+k ∈ { 1, 2, 3, 4, 6}; Remark 4.2(c) adds n = 18, k = 3; the subspaces of sizes 2 , 4, 8 add ten short codes of length at most 8 (parameters known from [8]). Table 2 lists all 31 codes. 22 n codes 2 [[2 , 0, 2]] 4 (|V | = 2) 4 [[4 , 2, 2]] 4 (|V | = 4) 5 [[5 , 3, 2]] 4, [[5 , 1, 3]] 4 (|V | = 4) 6 [[6 , 4, 2]] 4 (|V | = 8) 7 [[7 , 5, 2]] 4, [[7 , 3, 3]] 4 (|V | = 8) 8 [[8 , 6, 2]] 4, [[8 , 4, 3]] 4, [[8 , 2, 4]] 4 (|V | = 8) 12 [[12 , 10 , 2]] 4
+
+13 [[13 , 11 , 2]] 4, [[13 , 9, 3]] 4
+
+14 [[14 , 12 , 2]] 4, [[14 , 10 , 3]] 4, [[14 , 8, 4]] 4
+
+15 [[15 , 13 , 2]] 4, [[15 , 11 , 3]] 4, [[15 , 9, 4]] ∗
+
+> 4
+
+, [[15 , 7, 5]] ∗
+
+> 4
+
+16 [[16 , 14 , 2]] 4, [[16 , 12 , 3]] 4, [[16 , 10 , 4]] 4, [[16 , 8, 5]] ∗
+
+> 4
+
+, [[16 , 6, 6]] ∗
+
+> 4
+
+17 [[17 , 15 , 2]] 4, [[17 , 13 , 3]] 4, [[17 , 11 , 4]] ∗
+
+> 4
+
+, [[17 , 9, 5]] 4, [[17 , 5, 7]] ∗
+
+> 4
+
+18 [[18 , 12 , 4]] 4 (hyperoval) 
+
+Table 2: All 31 QMDS codes over F4 obtained here from Theorem 1.1 and Remark 4.2(c). The rows n ≤ 8 come from proper subspaces V of the size shown in parentheses (10 codes, parameters already known from [8]), the rows n = 12 , . . . , 17 from V = F16 (20 codes), and the row n = 18 from the hyperoval. Codes marked ∗ are new. They have no F16 -linear realisation (for d = 4, n = 15 , 17 by a computation: such a code would be a puncturing of the code of one of the two hyperovals of PG(2 , 16), and the puncture codes of these have no words of weight 15 or 17. By [4] for d = 5, n ≤ 16; and by [2] for d ≥ 6). The remaining entries have parameters also attained by F16 -linear codes [8]. 
+
+## 6.3 q = 8 
+
+Theorem 1.1 gives [[ n, n − 2k, k + 1]] 8 for 44 ≤ n ≤ 64 and 1 ≤ k ≤ n − 43 (part (b) with s = 64 − n), for n = 65 and k ∈ { 1, . . . , 20 , 22 } (part (c)), and Remark 4.2(c) gives [[66 , 60 , 4]] 8: 253 codes of length ≥ 44. The subspaces of sizes 2 , 4, 8, 16 , 32 add 97 shorter codes, of lengths 2, 4–8, 12–17 and 22–32 (for example [[17 , 5, 7]] 8 and [[32 , 10 , 12]] 8). Table 3 lists all 350 codes. Codes with d ≥ 10 = q + 2 cannot be obtained from GRS codes [2]. Which of the entries with d ≤ 9 are also attained by F64 -linear codes depends on the length and follows from [8, 4] (for instance all of n = 65, d ≤ 9, are). 
+
+n codes 2 [[2 , 0, 2]] 8 (|V | = 2) 4 [[4 , 2, 2]] 8 (|V | = 4) 5 [[5 , 3, 2]] 8, [[5 , 1, 3]] 8 (|V | = 4) 6 [[6 , 4, 2]] 8 (|V | = 8) 7 [[7 , 5, 2]] 8, [[7 , 3, 3]] 8 (|V | = 8) 8 [[8 , 6, 2]] 8, [[8 , 4, 3]] 8, [[8 , 2, 4]] 8 (|V | = 8) 12 [[12 , 10 , 2]] 8 (|V | = 16) 13 [[13 , 11 , 2]] 8, [[13 , 9, 3]] 8 (|V | = 16) 14 [[14 , 12 , 2]] 8, [[14 , 10 , 3]] 8, [[14 , 8, 4]] 8 (|V | = 16) 15 [[15 , 13 , 2]] 8, [[15 , 11 , 3]] 8, [[15 , 9, 4]] 8, [[15 , 7, 5]] 8 (|V | = 16) 16 [[16 , 14 , 2]] 8, [[16 , 12 , 3]] 8, [[16 , 10 , 4]] 8, [[16 , 8, 5]] 8, [[16 , 6, 6]] 8 (|V | = 16) 17 [[17 , 15 , 2]] 8, [[17 , 13 , 3]] 8, [[17 , 11 , 4]] 8, [[17 , 9, 5]] 8, [[17 , 7, 6]] 8, [[17 , 5, 7]] 8 (|V | = 16) 22 [[22 , 20 , 2]] 8 (|V | = 32) 23 [[23 , 21 , 2]] 8, [[23 , 19 , 3]] 8 (|V | = 32) 
+
+23 n codes (continued) 24 [[24 , 22 , 2]] 8, [[24 , 20 , 3]] 8, [[24 , 18 , 4]] 8 (|V | = 32) 25 [[25 , 23 , 2]] 8, [[25 , 21 , 3]] 8, [[25 , 19 , 4]] 8, [[25 , 17 , 5]] 8 (|V | = 32) 26 [[26 , 24 , 2]] 8, [[26 , 22 , 3]] 8, [[26 , 20 , 4]] 8, [[26 , 18 , 5]] 8, [[26 , 16 , 6]] 8 (|V | = 32) 27 [[27 , 25 , 2]] 8, [[27 , 23 , 3]] 8, [[27 , 21 , 4]] 8, [[27 , 19 , 5]] 8, [[27 , 17 , 6]] 8, [[27 , 15 , 7]] 8 (|V | = 32) 28 [[28 , 26 , 2]] 8, [[28 , 24 , 3]] 8, [[28 , 22 , 4]] 8, [[28 , 20 , 5]] 8, [[28 , 18 , 6]] 8, [[28 , 16 , 7]] 8, [[28 , 14 , 8]] 8
+
+(|V | = 32) 29 [[29 , 27 , 2]] 8, [[29 , 25 , 3]] 8, [[29 , 23 , 4]] 8, [[29 , 21 , 5]] 8, [[29 , 19 , 6]] 8, [[29 , 17 , 7]] 8, [[29 , 15 , 8]] 8,[[29 , 13 , 9]] 8 (|V | = 32) 30 [[30 , 28 , 2]] 8, [[30 , 26 , 3]] 8, [[30 , 24 , 4]] 8, [[30 , 22 , 5]] 8, [[30 , 20 , 6]] 8, [[30 , 18 , 7]] 8, [[30 , 16 , 8]] 8,[[30 , 14 , 9]] 8, [[30 , 12 , 10]] 8 (|V | = 32) 31 [[31 , 29 , 2]] 8, [[31 , 27 , 3]] 8, [[31 , 25 , 4]] 8, [[31 , 23 , 5]] 8, [[31 , 21 , 6]] 8, [[31 , 19 , 7]] 8, [[31 , 17 , 8]] 8,[[31 , 15 , 9]] 8, [[31 , 13 , 10]] 8, [[31 , 11 , 11]] 8 (|V | = 32) 32 [[32 , 30 , 2]] 8, [[32 , 28 , 3]] 8, [[32 , 26 , 4]] 8, [[32 , 24 , 5]] 8, [[32 , 22 , 6]] 8, [[32 , 20 , 7]] 8, [[32 , 18 , 8]] 8,[[32 , 16 , 9]] 8, [[32 , 14 , 10]] 8, [[32 , 12 , 11]] 8, [[32 , 10 , 12]] 8 (|V | = 32) 44 [[44 , 42 , 2]] 8
+
+45 [[45 , 43 , 2]] 8, [[45 , 41 , 3]] 8
+
+46 [[46 , 44 , 2]] 8, [[46 , 42 , 3]] 8, [[46 , 40 , 4]] 8
+
+47 [[47 , 45 , 2]] 8, [[47 , 43 , 3]] 8, [[47 , 41 , 4]] 8, [[47 , 39 , 5]] 8
+
+48 [[48 , 46 , 2]] 8, [[48 , 44 , 3]] 8, [[48 , 42 , 4]] 8, [[48 , 40 , 5]] 8, [[48 , 38 , 6]] 8
+
+49 [[49 , 47 , 2]] 8, [[49 , 45 , 3]] 8, [[49 , 43 , 4]] 8, [[49 , 41 , 5]] 8, [[49 , 39 , 6]] 8, [[49 , 37 , 7]] 8
+
+50 [[50 , 48 , 2]] 8, [[50 , 46 , 3]] 8, [[50 , 44 , 4]] 8, [[50 , 42 , 5]] 8, [[50 , 40 , 6]] 8, [[50 , 38 , 7]] 8, [[50 , 36 , 8]] 8
+
+51 [[51 , 49 , 2]] 8, [[51 , 47 , 3]] 8, [[51 , 45 , 4]] 8, [[51 , 43 , 5]] 8, [[51 , 41 , 6]] 8, [[51 , 39 , 7]] 8, [[51 , 37 , 8]] 8,[[51 , 35 , 9]] 8
+
+52 [[52 , 50 , 2]] 8, [[52 , 48 , 3]] 8, [[52 , 46 , 4]] 8, [[52 , 44 , 5]] 8, [[52 , 42 , 6]] 8, [[52 , 40 , 7]] 8, [[52 , 38 , 8]] 8,[[52 , 36 , 9]] 8, [[52 , 34 , 10]] 8
+
+53 [[53 , 51 , 2]] 8, [[53 , 49 , 3]] 8, [[53 , 47 , 4]] 8, [[53 , 45 , 5]] 8, [[53 , 43 , 6]] 8, [[53 , 41 , 7]] 8, [[53 , 39 , 8]] 8,[[53 , 37 , 9]] 8, [[53 , 35 , 10]] 8, [[53 , 33 , 11]] 8
+
+54 [[54 , 52 , 2]] 8, [[54 , 50 , 3]] 8, [[54 , 48 , 4]] 8, [[54 , 46 , 5]] 8, [[54 , 44 , 6]] 8, [[54 , 42 , 7]] 8, [[54 , 40 , 8]] 8,[[54 , 38 , 9]] 8, [[54 , 36 , 10]] 8, [[54 , 34 , 11]] 8, [[54 , 32 , 12]] 8
+
+55 [[55 , 53 , 2]] 8, [[55 , 51 , 3]] 8, [[55 , 49 , 4]] 8, [[55 , 47 , 5]] 8, [[55 , 45 , 6]] 8, [[55 , 43 , 7]] 8, [[55 , 41 , 8]] 8,[[55 , 39 , 9]] 8, [[55 , 37 , 10]] 8, [[55 , 35 , 11]] 8, [[55 , 33 , 12]] 8, [[55 , 31 , 13]] 8
+
+56 [[56 , 54 , 2]] 8, [[56 , 52 , 3]] 8, [[56 , 50 , 4]] 8, [[56 , 48 , 5]] 8, [[56 , 46 , 6]] 8, [[56 , 44 , 7]] 8, [[56 , 42 , 8]] 8,[[56 , 40 , 9]] 8, [[56 , 38 , 10]] 8, [[56 , 36 , 11]] 8, [[56 , 34 , 12]] 8, [[56 , 32 , 13]] 8, [[56 , 30 , 14]] 8
+
+57 [[57 , 55 , 2]] 8, [[57 , 53 , 3]] 8, [[57 , 51 , 4]] 8, [[57 , 49 , 5]] 8, [[57 , 47 , 6]] 8, [[57 , 45 , 7]] 8, [[57 , 43 , 8]] 8,[[57 , 41 , 9]] 8, [[57 , 39 , 10]] 8, [[57 , 37 , 11]] 8, [[57 , 35 , 12]] 8, [[57 , 33 , 13]] 8, [[57 , 31 , 14]] 8,[[57 , 29 , 15]] 8
+
+58 [[58 , 56 , 2]] 8, [[58 , 54 , 3]] 8, [[58 , 52 , 4]] 8, [[58 , 50 , 5]] 8, [[58 , 48 , 6]] 8, [[58 , 46 , 7]] 8, [[58 , 44 , 8]] 8,[[58 , 42 , 9]] 8, [[58 , 40 , 10]] 8, [[58 , 38 , 11]] 8, [[58 , 36 , 12]] 8, [[58 , 34 , 13]] 8, [[58 , 32 , 14]] 8,[[58 , 30 , 15]] 8, [[58 , 28 , 16]] 8
+
+59 [[59 , 57 , 2]] 8, [[59 , 55 , 3]] 8, [[59 , 53 , 4]] 8, [[59 , 51 , 5]] 8, [[59 , 49 , 6]] 8, [[59 , 47 , 7]] 8, [[59 , 45 , 8]] 8,[[59 , 43 , 9]] 8, [[59 , 41 , 10]] 8, [[59 , 39 , 11]] 8, [[59 , 37 , 12]] 8, [[59 , 35 , 13]] 8, [[59 , 33 , 14]] 8,[[59 , 31 , 15]] 8, [[59 , 29 , 16]] 8, [[59 , 27 , 17]] 8
+
+60 [[60 , 58 , 2]] 8, [[60 , 56 , 3]] 8, [[60 , 54 , 4]] 8, [[60 , 52 , 5]] 8, [[60 , 50 , 6]] 8, [[60 , 48 , 7]] 8, [[60 , 46 , 8]] 8,[[60 , 44 , 9]] 8, [[60 , 42 , 10]] 8, [[60 , 40 , 11]] 8, [[60 , 38 , 12]] 8, [[60 , 36 , 13]] 8, [[60 , 34 , 14]] 8,[[60 , 32 , 15]] 8, [[60 , 30 , 16]] 8, [[60 , 28 , 17]] 8, [[60 , 26 , 18]] 8
+
+61 [[61 , 59 , 2]] 8, [[61 , 57 , 3]] 8, [[61 , 55 , 4]] 8, [[61 , 53 , 5]] 8, [[61 , 51 , 6]] 8, [[61 , 49 , 7]] 8, [[61 , 47 , 8]] 8,[[61 , 45 , 9]] 8, [[61 , 43 , 10]] 8, [[61 , 41 , 11]] 8, [[61 , 39 , 12]] 8, [[61 , 37 , 13]] 8, [[61 , 35 , 14]] 8,[[61 , 33 , 15]] 8, [[61 , 31 , 16]] 8, [[61 , 29 , 17]] 8, [[61 , 27 , 18]] 8, [[61 , 25 , 19]] 8
+
+62 [[62 , 60 , 2]] 8, [[62 , 58 , 3]] 8, [[62 , 56 , 4]] 8, [[62 , 54 , 5]] 8, [[62 , 52 , 6]] 8, [[62 , 50 , 7]] 8, [[62 , 48 , 8]] 8,[[62 , 46 , 9]] 8, [[62 , 44 , 10]] 8, [[62 , 42 , 11]] 8, [[62 , 40 , 12]] 8, [[62 , 38 , 13]] 8, [[62 , 36 , 14]] 8,[[62 , 34 , 15]] 8, [[62 , 32 , 16]] 8, [[62 , 30 , 17]] 8, [[62 , 28 , 18]] 8, [[62 , 26 , 19]] 8, [[62 , 24 , 20]] 8
+
+24 n codes (continued) 63 [[63 , 61 , 2]] 8, [[63 , 59 , 3]] 8, [[63 , 57 , 4]] 8, [[63 , 55 , 5]] 8, [[63 , 53 , 6]] 8, [[63 , 51 , 7]] 8, [[63 , 49 , 8]] 8,[[63 , 47 , 9]] 8, [[63 , 45 , 10]] 8, [[63 , 43 , 11]] 8, [[63 , 41 , 12]] 8, [[63 , 39 , 13]] 8, [[63 , 37 , 14]] 8,[[63 , 35 , 15]] 8, [[63 , 33 , 16]] 8, [[63 , 31 , 17]] 8, [[63 , 29 , 18]] 8, [[63 , 27 , 19]] 8, [[63 , 25 , 20]] 8,[[63 , 23 , 21]] 8
+
+64 [[64 , 62 , 2]] 8, [[64 , 60 , 3]] 8, [[64 , 58 , 4]] 8, [[64 , 56 , 5]] 8, [[64 , 54 , 6]] 8, [[64 , 52 , 7]] 8, [[64 , 50 , 8]] 8,[[64 , 48 , 9]] 8, [[64 , 46 , 10]] 8, [[64 , 44 , 11]] 8, [[64 , 42 , 12]] 8, [[64 , 40 , 13]] 8, [[64 , 38 , 14]] 8,[[64 , 36 , 15]] 8, [[64 , 34 , 16]] 8, [[64 , 32 , 17]] 8, [[64 , 30 , 18]] 8, [[64 , 28 , 19]] 8, [[64 , 26 , 20]] 8,[[64 , 24 , 21]] 8, [[64 , 22 , 22]] 8
+
+65 [[65 , 63 , 2]] 8, [[65 , 61 , 3]] 8, [[65 , 59 , 4]] 8, [[65 , 57 , 5]] 8, [[65 , 55 , 6]] 8, [[65 , 53 , 7]] 8, [[65 , 51 , 8]] 8,[[65 , 49 , 9]] 8, [[65 , 47 , 10]] 8, [[65 , 45 , 11]] 8, [[65 , 43 , 12]] 8, [[65 , 41 , 13]] 8, [[65 , 39 , 14]] 8,[[65 , 37 , 15]] 8, [[65 , 35 , 16]] 8, [[65 , 33 , 17]] 8, [[65 , 31 , 18]] 8, [[65 , 29 , 19]] 8, [[65 , 27 , 20]] 8,[[65 , 25 , 21]] 8, [[65 , 21 , 23]] 8
+
+66 [[66 , 60 , 4]] 8 (hyperoval) Table 3: All 350 QMDS codes over F8 obtained here. The rows n ≤ 32 come from proper subspaces V of the size shown in parentheses (97 codes). The row n = 64 − s (0 ≤ s ≤ 20) contains d = 2 , . . . , 22 − s, the row n = 65 contains d =2, . . . , 21 and d = 23 (the missing d = 22 is the exclusion 
+
+k = N ), and the row n = 66 comes from the hyperoval: 231 + 21 + 1 = 253 codes of length ≥ 44. Everything with 
+
+d ≥ 10 is beyond the reach of GRS codes. 
+
+## 6.4 q = 9 
+
+The subspaces V ⊆ F81 have sizes 3 m, m = 1 , 2, 3, 4, and ( p + 1)( s + k − 1) ≤ 3m − 2reads s + k ≤ 1, 2, 7, 20 respectively; m = 2 and m = 4 are even, giving lengths 10 and 82. Table 4 lists the resulting 265 codes. Everything with d ≥ 11 = q + 2 is beyond GRS codes. 
+
+n codes 3 [[3 , 1, 2]] 9 (|V | = 3) 8 [[8 , 6, 2]] 9 (|V | = 9) 9 [[9 , 7, 2]] 9, [[9 , 5, 3]] 9 (|V | = 9) 10 [[10 , 8, 2]] 9, [[10 , 6, 3]] 9, [[10 , 4, 4]] 9 (|V | = 9) 21 [[21 , 19 , 2]] 9 (|V | = 27) 22 [[22 , 20 , 2]] 9, [[22 , 18 , 3]] 9 (|V | = 27) 23 [[23 , 21 , 2]] 9, [[23 , 19 , 3]] 9, [[23 , 17 , 4]] 9 (|V | = 27) 24 [[24 , 22 , 2]] 9, [[24 , 20 , 3]] 9, [[24 , 18 , 4]] 9, [[24 , 16 , 5]] 9 (|V | = 27) 25 [[25 , 23 , 2]] 9, [[25 , 21 , 3]] 9, [[25 , 19 , 4]] 9, [[25 , 17 , 5]] 9, [[25 , 15 , 6]] 9 (|V | = 27) 26 [[26 , 24 , 2]] 9, [[26 , 22 , 3]] 9, [[26 , 20 , 4]] 9, [[26 , 18 , 5]] 9, [[26 , 16 , 6]] 9, [[26 , 14 , 7]] 9 (|V | = 27) 27 [[27 , 25 , 2]] 9, [[27 , 23 , 3]] 9, [[27 , 21 , 4]] 9, [[27 , 19 , 5]] 9, [[27 , 17 , 6]] 9, [[27 , 15 , 7]] 9, [[27 , 13 , 8]] 9
+
+(|V | = 27) 62 [[62 , 60 , 2]] 9
+
+63 [[63 , 61 , 2]] 9, [[63 , 59 , 3]] 9
+
+64 [[64 , 62 , 2]] 9, [[64 , 60 , 3]] 9, [[64 , 58 , 4]] 9
+
+65 [[65 , 63 , 2]] 9, [[65 , 61 , 3]] 9, [[65 , 59 , 4]] 9, [[65 , 57 , 5]] 9
+
+66 [[66 , 64 , 2]] 9, [[66 , 62 , 3]] 9, [[66 , 60 , 4]] 9, [[66 , 58 , 5]] 9, [[66 , 56 , 6]] 9
+
+67 [[67 , 65 , 2]] 9, [[67 , 63 , 3]] 9, [[67 , 61 , 4]] 9, [[67 , 59 , 5]] 9, [[67 , 57 , 6]] 9, [[67 , 55 , 7]] 9
+
+25 n codes (continued) 68 [[68 , 66 , 2]] 9, [[68 , 64 , 3]] 9, [[68 , 62 , 4]] 9, [[68 , 60 , 5]] 9, [[68 , 58 , 6]] 9, [[68 , 56 , 7]] 9, [[68 , 54 , 8]] 9
+
+69 [[69 , 67 , 2]] 9, [[69 , 65 , 3]] 9, [[69 , 63 , 4]] 9, [[69 , 61 , 5]] 9, [[69 , 59 , 6]] 9, [[69 , 57 , 7]] 9, [[69 , 55 , 8]] 9,[[69 , 53 , 9]] 9
+
+70 [[70 , 68 , 2]] 9, [[70 , 66 , 3]] 9, [[70 , 64 , 4]] 9, [[70 , 62 , 5]] 9, [[70 , 60 , 6]] 9, [[70 , 58 , 7]] 9, [[70 , 56 , 8]] 9,[[70 , 54 , 9]] 9, [[70 , 52 , 10]] 9
+
+71 [[71 , 69 , 2]] 9, [[71 , 67 , 3]] 9, [[71 , 65 , 4]] 9, [[71 , 63 , 5]] 9, [[71 , 61 , 6]] 9, [[71 , 59 , 7]] 9, [[71 , 57 , 8]] 9,[[71 , 55 , 9]] 9, [[71 , 53 , 10]] 9, [[71 , 51 , 11]] 9
+
+72 [[72 , 70 , 2]] 9, [[72 , 68 , 3]] 9, [[72 , 66 , 4]] 9, [[72 , 64 , 5]] 9, [[72 , 62 , 6]] 9, [[72 , 60 , 7]] 9, [[72 , 58 , 8]] 9,[[72 , 56 , 9]] 9, [[72 , 54 , 10]] 9, [[72 , 52 , 11]] 9, [[72 , 50 , 12]] 9
+
+73 [[73 , 71 , 2]] 9, [[73 , 69 , 3]] 9, [[73 , 67 , 4]] 9, [[73 , 65 , 5]] 9, [[73 , 63 , 6]] 9, [[73 , 61 , 7]] 9, [[73 , 59 , 8]] 9,[[73 , 57 , 9]] 9, [[73 , 55 , 10]] 9, [[73 , 53 , 11]] 9, [[73 , 51 , 12]] 9, [[73 , 49 , 13]] 9
+
+74 [[74 , 72 , 2]] 9, [[74 , 70 , 3]] 9, [[74 , 68 , 4]] 9, [[74 , 66 , 5]] 9, [[74 , 64 , 6]] 9, [[74 , 62 , 7]] 9, [[74 , 60 , 8]] 9,[[74 , 58 , 9]] 9, [[74 , 56 , 10]] 9, [[74 , 54 , 11]] 9, [[74 , 52 , 12]] 9, [[74 , 50 , 13]] 9, [[74 , 48 , 14]] 9
+
+75 [[75 , 73 , 2]] 9, [[75 , 71 , 3]] 9, [[75 , 69 , 4]] 9, [[75 , 67 , 5]] 9, [[75 , 65 , 6]] 9, [[75 , 63 , 7]] 9, [[75 , 61 , 8]] 9,[[75 , 59 , 9]] 9, [[75 , 57 , 10]] 9, [[75 , 55 , 11]] 9, [[75 , 53 , 12]] 9, [[75 , 51 , 13]] 9, [[75 , 49 , 14]] 9,[[75 , 47 , 15]] 9
+
+76 [[76 , 74 , 2]] 9, [[76 , 72 , 3]] 9, [[76 , 70 , 4]] 9, [[76 , 68 , 5]] 9, [[76 , 66 , 6]] 9, [[76 , 64 , 7]] 9, [[76 , 62 , 8]] 9,[[76 , 60 , 9]] 9, [[76 , 58 , 10]] 9, [[76 , 56 , 11]] 9, [[76 , 54 , 12]] 9, [[76 , 52 , 13]] 9, [[76 , 50 , 14]] 9,[[76 , 48 , 15]] 9, [[76 , 46 , 16]] 9
+
+77 [[77 , 75 , 2]] 9, [[77 , 73 , 3]] 9, [[77 , 71 , 4]] 9, [[77 , 69 , 5]] 9, [[77 , 67 , 6]] 9, [[77 , 65 , 7]] 9, [[77 , 63 , 8]] 9,[[77 , 61 , 9]] 9, [[77 , 59 , 10]] 9, [[77 , 57 , 11]] 9, [[77 , 55 , 12]] 9, [[77 , 53 , 13]] 9, [[77 , 51 , 14]] 9,[[77 , 49 , 15]] 9, [[77 , 47 , 16]] 9, [[77 , 45 , 17]] 9
+
+78 [[78 , 76 , 2]] 9, [[78 , 74 , 3]] 9, [[78 , 72 , 4]] 9, [[78 , 70 , 5]] 9, [[78 , 68 , 6]] 9, [[78 , 66 , 7]] 9, [[78 , 64 , 8]] 9,[[78 , 62 , 9]] 9, [[78 , 60 , 10]] 9, [[78 , 58 , 11]] 9, [[78 , 56 , 12]] 9, [[78 , 54 , 13]] 9, [[78 , 52 , 14]] 9,[[78 , 50 , 15]] 9, [[78 , 48 , 16]] 9, [[78 , 46 , 17]] 9, [[78 , 44 , 18]] 9
+
+79 [[79 , 77 , 2]] 9, [[79 , 75 , 3]] 9, [[79 , 73 , 4]] 9, [[79 , 71 , 5]] 9, [[79 , 69 , 6]] 9, [[79 , 67 , 7]] 9, [[79 , 65 , 8]] 9,[[79 , 63 , 9]] 9, [[79 , 61 , 10]] 9, [[79 , 59 , 11]] 9, [[79 , 57 , 12]] 9, [[79 , 55 , 13]] 9, [[79 , 53 , 14]] 9,[[79 , 51 , 15]] 9, [[79 , 49 , 16]] 9, [[79 , 47 , 17]] 9, [[79 , 45 , 18]] 9, [[79 , 43 , 19]] 9
+
+80 [[80 , 78 , 2]] 9, [[80 , 76 , 3]] 9, [[80 , 74 , 4]] 9, [[80 , 72 , 5]] 9, [[80 , 70 , 6]] 9, [[80 , 68 , 7]] 9, [[80 , 66 , 8]] 9,[[80 , 64 , 9]] 9, [[80 , 62 , 10]] 9, [[80 , 60 , 11]] 9, [[80 , 58 , 12]] 9, [[80 , 56 , 13]] 9, [[80 , 54 , 14]] 9,[[80 , 52 , 15]] 9, [[80 , 50 , 16]] 9, [[80 , 48 , 17]] 9, [[80 , 46 , 18]] 9, [[80 , 44 , 19]] 9, [[80 , 42 , 20]] 9
+
+81 [[81 , 79 , 2]] 9, [[81 , 77 , 3]] 9, [[81 , 75 , 4]] 9, [[81 , 73 , 5]] 9, [[81 , 71 , 6]] 9, [[81 , 69 , 7]] 9, [[81 , 67 , 8]] 9,[[81 , 65 , 9]] 9, [[81 , 63 , 10]] 9, [[81 , 61 , 11]] 9, [[81 , 59 , 12]] 9, [[81 , 57 , 13]] 9, [[81 , 55 , 14]] 9,[[81 , 53 , 15]] 9, [[81 , 51 , 16]] 9, [[81 , 49 , 17]] 9, [[81 , 47 , 18]] 9, [[81 , 45 , 19]] 9, [[81 , 43 , 20]] 9,[[81 , 41 , 21]] 9
+
+82 [[82 , 80 , 2]] 9, [[82 , 78 , 3]] 9, [[82 , 76 , 4]] 9, [[82 , 74 , 5]] 9, [[82 , 72 , 6]] 9, [[82 , 70 , 7]] 9, [[82 , 68 , 8]] 9,[[82 , 66 , 9]] 9, [[82 , 64 , 10]] 9, [[82 , 62 , 11]] 9, [[82 , 60 , 12]] 9, [[82 , 58 , 13]] 9, [[82 , 56 , 14]] 9,[[82 , 54 , 15]] 9, [[82 , 52 , 16]] 9, [[82 , 50 , 17]] 9, [[82 , 48 , 18]] 9, [[82 , 46 , 19]] 9, [[82 , 44 , 20]] 9,[[82 , 40 , 22]] 9
+
+Table 4: All codes obtained over F9 (1+6+28+210+20 = 265 codes). The rows n ≤ 27 come from proper subspaces V of the size shown in parentheses (the row n = 10 from V = F9
+
+together with ∞), the rows n = 62 , . . . , 81 from V = F81 ,and the row n = 82 from F81 ∪ {∞} , where the missing d =21 is the exclusion k = N . The extremes are [[27 , 13 , 8]] 9,[[81 , 41 , 21]] 9, [[82 , 40 , 22]] 9.
+
+26 6.5 q = 16 
+
+## q = 16 (p = 2 , h = 4 , q2 = 256 )
+
+Here N = 85. The subspaces V ⊆ F256 have sizes 2 m, m = 1 , . . . , 8, and ( p + 1)( s + k − 1) ≤
+
+2m − 2 reads s + k ≤ 1, 1, 3, 5, 11 , 21 , 43 , 85 respectively, which gives the lengths 2, 4, 6–8, 12–16, 22–32, 44–64, 86–128 and 172–256; the even m = 2 , 4, 6, 8 add the lengths 5, 17, 65 (with k ≤ Nm + 1 = 2 , 6, 22) and 257 (with k ≤ 86, k̸ = 85, as V = Fq2 ). Table 5 lists a selection of the 5036 codes obtained over F16 .
+
+n codes 2 [[2 , 0, 2]] 16 (|V | = 2) 4 [[4 , 2, 2]] 16 (|V | = 4) 5 [[5 , 3, 2]] 16 , [[5 , 1, 3]] 16 (|V | = 4) 6 [[6 , 4, 2]] 16 (|V | = 8) 7 [[7 , 5, 2]] 16 , [[7 , 3, 3]] 16 (|V | = 8) 8 [[8 , 6, 2]] 16 , [[8 , 4, 3]] 16 , [[8 , 2, 4]] 16 (|V | = 8) 12 [[12 , 10 , 2]] 16 (|V | = 16) 13 [[13 , 11 , 2]] 16 , [[13 , 9, 3]] 16 (|V | = 16) 14 [[14 , 12 , 2]] 16 , [[14 , 10 , 3]] 16 , [[14 , 8, 4]] 16 (|V | = 16) 15 [[15 , 13 , 2]] 16 , [[15 , 11 , 3]] 16 , [[15 , 9, 4]] 16 , [[15 , 7, 5]] 16 (|V | = 16) 16 [[16 , 14 , 2]] 16 , [[16 , 12 , 3]] 16 , [[16 , 10 , 4]] 16 , [[16 , 8, 5]] 16 , [[16 , 6, 6]] 16 (|V | = 16) 17 [[17 , 15 , 2]] 16 , [[17 , 13 , 3]] 16 , [[17 , 11 , 4]] 16 , [[17 , 9, 5]] 16 , [[17 , 7, 6]] 16 , [[17 , 5, 7]] 16 (|V | = 16) 22 [[22 , 20 , 2]] 16 (|V | = 32) 23 [[23 , 21 , 2]] 16 , [[23 , 19 , 3]] 16 (|V | = 32) 24 [[24 , 22 , 2]] 16 , [[24 , 20 , 3]] 16 , [[24 , 18 , 4]] 16 (|V | = 32) 25 [[25 , 23 , 2]] 16 , [[25 , 21 , 3]] 16 , [[25 , 19 , 4]] 16 , [[25 , 17 , 5]] 16 (|V | = 32) 26 [[26 , 24 , 2]] 16 , [[26 , 22 , 3]] 16 , [[26 , 20 , 4]] 16 , [[26 , 18 , 5]] 16 , [[26 , 16 , 6]] 16 (|V | = 32) 27 [[27 , 25 , 2]] 16 , [[27 , 23 , 3]] 16 , [[27 , 21 , 4]] 16 , [[27 , 19 , 5]] 16 , [[27 , 17 , 6]] 16 , [[27 , 15 , 7]] 16 
+
+(|V | = 32) 28 [[28 , 26 , 2]] 16 , [[28 , 24 , 3]] 16 , [[28 , 22 , 4]] 16 , [[28 , 20 , 5]] 16 , [[28 , 18 , 6]] 16 , [[28 , 16 , 7]] 16 ,[[28 , 14 , 8]] 16 (|V | = 32) 29 [[29 , 27 , 2]] 16 , [[29 , 25 , 3]] 16 , [[29 , 23 , 4]] 16 , [[29 , 21 , 5]] 16 , [[29 , 19 , 6]] 16 , [[29 , 17 , 7]] 16 ,[[29 , 15 , 8]] 16 , [[29 , 13 , 9]] 16 (|V | = 32) 30 [[30 , 28 , 2]] 16 , [[30 , 26 , 3]] 16 , [[30 , 24 , 4]] 16 , [[30 , 22 , 5]] 16 , [[30 , 20 , 6]] 16 , [[30 , 18 , 7]] 16 ,[[30 , 16 , 8]] 16 , [[30 , 14 , 9]] 16 , [[30 , 12 , 10]] 16 (|V | = 32) 31 [[31 , 29 , 2]] 16 , [[31 , 27 , 3]] 16 , [[31 , 25 , 4]] 16 , [[31 , 23 , 5]] 16 , [[31 , 21 , 6]] 16 , [[31 , 19 , 7]] 16 ,[[31 , 17 , 8]] 16 , [[31 , 15 , 9]] 16 , [[31 , 13 , 10]] 16 , [[31 , 11 , 11]] 16 (|V | = 32) 32 [[32 , 30 , 2]] 16 , [[32 , 28 , 3]] 16 , [[32 , 26 , 4]] 16 , [[32 , 24 , 5]] 16 , [[32 , 22 , 6]] 16 , [[32 , 20 , 7]] 16 ,[[32 , 18 , 8]] 16 , [[32 , 16 , 9]] 16 , [[32 , 14 , 10]] 16 , [[32 , 12 , 11]] 16 , [[32 , 10 , 12]] 16 (|V | = 32) 44 [[44 , 42 , 2]] 16 (|V | = 64) 45 [[45 , 43 , 2]] 16 , [[45 , 41 , 3]] 16 (|V | = 64) 46 [[46 , 44 , 2]] 16 , [[46 , 42 , 3]] 16 , [[46 , 40 , 4]] 16 (|V | = 64) 47 [[47 , 45 , 2]] 16 , [[47 , 43 , 3]] 16 , [[47 , 41 , 4]] 16 , [[47 , 39 , 5]] 16 (|V | = 64) 48 [[48 , 46 , 2]] 16 , [[48 , 44 , 3]] 16 , [[48 , 42 , 4]] 16 , [[48 , 40 , 5]] 16 , [[48 , 38 , 6]] 16 (|V | = 64) 49 [[49 , 47 , 2]] 16 , [[49 , 45 , 3]] 16 , [[49 , 43 , 4]] 16 , [[49 , 41 , 5]] 16 , [[49 , 39 , 6]] 16 , [[49 , 37 , 7]] 16 
+
+(|V | = 64) 50 [[50 , 48 , 2]] 16 , [[50 , 46 , 3]] 16 , [[50 , 44 , 4]] 16 , [[50 , 42 , 5]] 16 , [[50 , 40 , 6]] 16 , [[50 , 38 , 7]] 16 ,[[50 , 36 , 8]] 16 (|V | = 64) 51 [[51 , 49 , 2]] 16 , [[51 , 47 , 3]] 16 , [[51 , 45 , 4]] 16 , [[51 , 43 , 5]] 16 , [[51 , 41 , 6]] 16 , [[51 , 39 , 7]] 16 ,[[51 , 37 , 8]] 16 , [[51 , 35 , 9]] 16 (|V | = 64) 
+
+27 n codes (continued) 52 [[52 , 50 , 2]] 16 , [[52 , 48 , 3]] 16 , [[52 , 46 , 4]] 16 , [[52 , 44 , 5]] 16 , [[52 , 42 , 6]] 16 , [[52 , 40 , 7]] 16 ,[[52 , 38 , 8]] 16 , [[52 , 36 , 9]] 16 , [[52 , 34 , 10]] 16 (|V | = 64) 53 [[53 , 51 , 2]] 16 , [[53 , 49 , 3]] 16 , [[53 , 47 , 4]] 16 , [[53 , 45 , 5]] 16 , [[53 , 43 , 6]] 16 , [[53 , 41 , 7]] 16 ,[[53 , 39 , 8]] 16 , [[53 , 37 , 9]] 16 , [[53 , 35 , 10]] 16 , [[53 , 33 , 11]] 16 (|V | = 64) 54 [[54 , 52 , 2]] 16 , [[54 , 50 , 3]] 16 , [[54 , 48 , 4]] 16 , [[54 , 46 , 5]] 16 , [[54 , 44 , 6]] 16 , [[54 , 42 , 7]] 16 ,[[54 , 40 , 8]] 16 , [[54 , 38 , 9]] 16 , [[54 , 36 , 10]] 16 , [[54 , 34 , 11]] 16 , [[54 , 32 , 12]] 16 (|V | = 64) 55 [[55 , 53 , 2]] 16 , [[55 , 51 , 3]] 16 , [[55 , 49 , 4]] 16 , [[55 , 47 , 5]] 16 , [[55 , 45 , 6]] 16 , [[55 , 43 , 7]] 16 ,[[55 , 41 , 8]] 16 , [[55 , 39 , 9]] 16 , [[55 , 37 , 10]] 16 , [[55 , 35 , 11]] 16 , [[55 , 33 , 12]] 16 , [[55 , 31 , 13]] 16 
+
+(|V | = 64) 56 [[56 , 54 , 2]] 16 , [[56 , 52 , 3]] 16 , [[56 , 50 , 4]] 16 , [[56 , 48 , 5]] 16 , [[56 , 46 , 6]] 16 , [[56 , 44 , 7]] 16 ,[[56 , 42 , 8]] 16 , [[56 , 40 , 9]] 16 , [[56 , 38 , 10]] 16 , [[56 , 36 , 11]] 16 , [[56 , 34 , 12]] 16 , [[56 , 32 , 13]] 16 ,[[56 , 30 , 14]] 16 (|V | = 64) 57 [[57 , 55 , 2]] 16 , [[57 , 53 , 3]] 16 , [[57 , 51 , 4]] 16 , [[57 , 49 , 5]] 16 , [[57 , 47 , 6]] 16 , [[57 , 45 , 7]] 16 ,[[57 , 43 , 8]] 16 , [[57 , 41 , 9]] 16 , [[57 , 39 , 10]] 16 , [[57 , 37 , 11]] 16 , [[57 , 35 , 12]] 16 , [[57 , 33 , 13]] 16 ,[[57 , 31 , 14]] 16 , [[57 , 29 , 15]] 16 (|V | = 64) 58 [[58 , 56 , 2]] 16 , [[58 , 54 , 3]] 16 , [[58 , 52 , 4]] 16 , [[58 , 50 , 5]] 16 , [[58 , 48 , 6]] 16 , [[58 , 46 , 7]] 16 ,[[58 , 44 , 8]] 16 , [[58 , 42 , 9]] 16 , [[58 , 40 , 10]] 16 , [[58 , 38 , 11]] 16 , [[58 , 36 , 12]] 16 , [[58 , 34 , 13]] 16 ,[[58 , 32 , 14]] 16 , [[58 , 30 , 15]] 16 , [[58 , 28 , 16]] 16 (|V | = 64) 59 [[59 , 57 , 2]] 16 , [[59 , 55 , 3]] 16 , [[59 , 53 , 4]] 16 , [[59 , 51 , 5]] 16 , [[59 , 49 , 6]] 16 , [[59 , 47 , 7]] 16 ,[[59 , 45 , 8]] 16 , [[59 , 43 , 9]] 16 , [[59 , 41 , 10]] 16 , [[59 , 39 , 11]] 16 , [[59 , 37 , 12]] 16 , [[59 , 35 , 13]] 16 ,[[59 , 33 , 14]] 16 , [[59 , 31 , 15]] 16 , [[59 , 29 , 16]] 16 , [[59 , 27 , 17]] 16 (|V | = 64) 60 [[60 , 58 , 2]] 16 , [[60 , 56 , 3]] 16 , [[60 , 54 , 4]] 16 , [[60 , 52 , 5]] 16 , [[60 , 50 , 6]] 16 , [[60 , 48 , 7]] 16 ,[[60 , 46 , 8]] 16 , [[60 , 44 , 9]] 16 , [[60 , 42 , 10]] 16 , [[60 , 40 , 11]] 16 , [[60 , 38 , 12]] 16 , [[60 , 36 , 13]] 16 ,[[60 , 34 , 14]] 16 , [[60 , 32 , 15]] 16 , [[60 , 30 , 16]] 16 , [[60 , 28 , 17]] 16 , [[60 , 26 , 18]] 16 (|V | = 64) 61 [[61 , 59 , 2]] 16 , [[61 , 57 , 3]] 16 , [[61 , 55 , 4]] 16 , [[61 , 53 , 5]] 16 , [[61 , 51 , 6]] 16 , [[61 , 49 , 7]] 16 ,[[61 , 47 , 8]] 16 , [[61 , 45 , 9]] 16 , [[61 , 43 , 10]] 16 , [[61 , 41 , 11]] 16 , [[61 , 39 , 12]] 16 , [[61 , 37 , 13]] 16 ,[[61 , 35 , 14]] 16 , [[61 , 33 , 15]] 16 , [[61 , 31 , 16]] 16 , [[61 , 29 , 17]] 16 , [[61 , 27 , 18]] 16 , [[61 , 25 , 19]] 16 
+
+(|V | = 64) 62 [[62 , 60 , 2]] 16 , [[62 , 58 , 3]] 16 , [[62 , 56 , 4]] 16 , [[62 , 54 , 5]] 16 , [[62 , 52 , 6]] 16 , [[62 , 50 , 7]] 16 ,[[62 , 48 , 8]] 16 , [[62 , 46 , 9]] 16 , [[62 , 44 , 10]] 16 , [[62 , 42 , 11]] 16 , [[62 , 40 , 12]] 16 , [[62 , 38 , 13]] 16 ,[[62 , 36 , 14]] 16 , [[62 , 34 , 15]] 16 , [[62 , 32 , 16]] 16 , [[62 , 30 , 17]] 16 , [[62 , 28 , 18]] 16 , [[62 , 26 , 19]] 16 ,[[62 , 24 , 20]] 16 (|V | = 64) 63 [[63 , 61 , 2]] 16 , [[63 , 59 , 3]] 16 , [[63 , 57 , 4]] 16 , [[63 , 55 , 5]] 16 , [[63 , 53 , 6]] 16 , [[63 , 51 , 7]] 16 ,[[63 , 49 , 8]] 16 , [[63 , 47 , 9]] 16 , [[63 , 45 , 10]] 16 , [[63 , 43 , 11]] 16 , [[63 , 41 , 12]] 16 , [[63 , 39 , 13]] 16 ,[[63 , 37 , 14]] 16 , [[63 , 35 , 15]] 16 , [[63 , 33 , 16]] 16 , [[63 , 31 , 17]] 16 , [[63 , 29 , 18]] 16 , [[63 , 27 , 19]] 16 ,[[63 , 25 , 20]] 16 , [[63 , 23 , 21]] 16 (|V | = 64) 64 [[64 , 62 , 2]] 16 , [[64 , 60 , 3]] 16 , [[64 , 58 , 4]] 16 , [[64 , 56 , 5]] 16 , [[64 , 54 , 6]] 16 , [[64 , 52 , 7]] 16 ,[[64 , 50 , 8]] 16 , [[64 , 48 , 9]] 16 , [[64 , 46 , 10]] 16 , [[64 , 44 , 11]] 16 , [[64 , 42 , 12]] 16 , [[64 , 40 , 13]] 16 ,[[64 , 38 , 14]] 16 , [[64 , 36 , 15]] 16 , [[64 , 34 , 16]] 16 , [[64 , 32 , 17]] 16 , [[64 , 30 , 18]] 16 , [[64 , 28 , 19]] 16 ,[[64 , 26 , 20]] 16 , [[64 , 24 , 21]] 16 , [[64 , 22 , 22]] 16 (|V | = 64) 65 [[65 , 63 , 2]] 16 , [[65 , 61 , 3]] 16 , [[65 , 59 , 4]] 16 , [[65 , 57 , 5]] 16 , [[65 , 55 , 6]] 16 , [[65 , 53 , 7]] 16 ,[[65 , 51 , 8]] 16 , [[65 , 49 , 9]] 16 , [[65 , 47 , 10]] 16 , [[65 , 45 , 11]] 16 , [[65 , 43 , 12]] 16 , [[65 , 41 , 13]] 16 ,[[65 , 39 , 14]] 16 , [[65 , 37 , 15]] 16 , [[65 , 35 , 16]] 16 , [[65 , 33 , 17]] 16 , [[65 , 31 , 18]] 16 , [[65 , 29 , 19]] 16 ,[[65 , 27 , 20]] 16 , [[65 , 25 , 21]] 16 , [[65 , 23 , 22]] 16 , [[65 , 21 , 23]] 16 (|V | = 64) 86 [[86 , 84 , 2]] 16 (|V | = 128) 87 [[87 , 85 , 2]] 16 , [[87 , 83 , 3]] 16 (|V | = 128) 88 [[88 , 86 , 2]] 16 , [[88 , 84 , 3]] 16 , [[88 , 82 , 4]] 16 (|V | = 128) 89 [[89 , 87 , 2]] 16 , [[89 , 85 , 3]] 16 , [[89 , 83 , 4]] 16 , [[89 , 81 , 5]] 16 (|V | = 128) 90 [[90 , 88 , 2]] 16 , [[90 , 86 , 3]] 16 , [[90 , 84 , 4]] 16 , [[90 , 82 , 5]] 16 , [[90 , 80 , 6]] 16 (|V | = 128) 91 [[91 , 89 , 2]] 16 , [[91 , 87 , 3]] 16 , [[91 , 85 , 4]] 16 , [[91 , 83 , 5]] 16 , [[91 , 81 , 6]] 16 , [[91 , 79 , 7]] 16 
+
+(|V | = 128) 
+
+28 n codes (continued) 92 [[92 , 90 , 2]] 16 , [[92 , 88 , 3]] 16 , [[92 , 86 , 4]] 16 , [[92 , 84 , 5]] 16 , [[92 , 82 , 6]] 16 , [[92 , 80 , 7]] 16 ,[[92 , 78 , 8]] 16 (|V | = 128) 93 [[93 , 91 , 2]] 16 , [[93 , 89 , 3]] 16 , [[93 , 87 , 4]] 16 , [[93 , 85 , 5]] 16 , [[93 , 83 , 6]] 16 , [[93 , 81 , 7]] 16 ,[[93 , 79 , 8]] 16 , [[93 , 77 , 9]] 16 (|V | = 128) 94 [[94 , 92 , 2]] 16 , [[94 , 90 , 3]] 16 , [[94 , 88 , 4]] 16 , [[94 , 86 , 5]] 16 , [[94 , 84 , 6]] 16 , [[94 , 82 , 7]] 16 ,[[94 , 80 , 8]] 16 , [[94 , 78 , 9]] 16 , [[94 , 76 , 10]] 16 (|V | = 128) 95 [[95 , 93 , 2]] 16 , [[95 , 91 , 3]] 16 , [[95 , 89 , 4]] 16 , [[95 , 87 , 5]] 16 , [[95 , 85 , 6]] 16 , [[95 , 83 , 7]] 16 ,[[95 , 81 , 8]] 16 , [[95 , 79 , 9]] 16 , [[95 , 77 , 10]] 16 , [[95 , 75 , 11]] 16 (|V | = 128) ... ...128 [[128 , 126 , 2]] 16 , [[128 , 124 , 3]] 16 , [[128 , 122 , 4]] 16 , [[128 , 120 , 5]] 16 , [[128 , 118 , 6]] 16 ,[[128 , 116 , 7]] 16 , [[128 , 114 , 8]] 16 , [[128 , 112 , 9]] 16 , [[128 , 110 , 10]] 16 , [[128 , 108 , 11]] 16 ,[[128 , 106 , 12]] 16 , [[128 , 104 , 13]] 16 , [[128 , 102 , 14]] 16 , [[128 , 100 , 15]] 16 , [[128 , 98 , 16]] 16 ,[[128 , 96 , 17]] 16 , [[128 , 94 , 18]] 16 , [[128 , 92 , 19]] 16 , [[128 , 90 , 20]] 16 , [[128 , 88 , 21]] 16 ,[[128 , 86 , 22]] 16 , [[128 , 84 , 23]] 16 , [[128 , 82 , 24]] 16 , [[128 , 80 , 25]] 16 , [[128 , 78 , 26]] 16 ,[[128 , 76 , 27]] 16 , [[128 , 74 , 28]] 16 , [[128 , 72 , 29]] 16 , [[128 , 70 , 30]] 16 , [[128 , 68 , 31]] 16 ,[[128 , 66 , 32]] 16 , [[128 , 64 , 33]] 16 , [[128 , 62 , 34]] 16 , [[128 , 60 , 35]] 16 , [[128 , 58 , 36]] 16 ,[[128 , 56 , 37]] 16 , [[128 , 54 , 38]] 16 , [[128 , 52 , 39]] 16 , [[128 , 50 , 40]] 16 , [[128 , 48 , 41]] 16 ,[[128 , 46 , 42]] 16 , [[128 , 44 , 43]] 16 , [[128 , 42 , 44]] 16 (|V | = 128) 172 [[172 , 170 , 2]] 16 
+
+173 [[173 , 171 , 2]] 16 , [[173 , 169 , 3]] 16 
+
+174 [[174 , 172 , 2]] 16 , [[174 , 170 , 3]] 16 , [[174 , 168 , 4]] 16 
+
+175 [[175 , 173 , 2]] 16 , [[175 , 171 , 3]] 16 , [[175 , 169 , 4]] 16 , [[175 , 167 , 5]] 16 
+
+176 [[176 , 174 , 2]] 16 , [[176 , 172 , 3]] 16 , [[176 , 170 , 4]] 16 , [[176 , 168 , 5]] 16 , [[176 , 166 , 6]] 16 
+
+177 [[177 , 175 , 2]] 16 , [[177 , 173 , 3]] 16 , [[177 , 171 , 4]] 16 , [[177 , 169 , 5]] 16 , [[177 , 167 , 6]] 16 ,[[177 , 165 , 7]] 16 
+
+178 [[178 , 176 , 2]] 16 , [[178 , 174 , 3]] 16 , [[178 , 172 , 4]] 16 , [[178 , 170 , 5]] 16 , [[178 , 168 , 6]] 16 ,[[178 , 166 , 7]] 16 , [[178 , 164 , 8]] 16 
+
+179 [[179 , 177 , 2]] 16 , [[179 , 175 , 3]] 16 , [[179 , 173 , 4]] 16 , [[179 , 171 , 5]] 16 , [[179 , 169 , 6]] 16 ,[[179 , 167 , 7]] 16 , [[179 , 165 , 8]] 16 , [[179 , 163 , 9]] 16 
+
+180 [[180 , 178 , 2]] 16 , [[180 , 176 , 3]] 16 , [[180 , 174 , 4]] 16 , [[180 , 172 , 5]] 16 , [[180 , 170 , 6]] 16 ,[[180 , 168 , 7]] 16 , [[180 , 166 , 8]] 16 , [[180 , 164 , 9]] 16 , [[180 , 162 , 10]] 16 
+
+181 [[181 , 179 , 2]] 16 , [[181 , 177 , 3]] 16 , [[181 , 175 , 4]] 16 , [[181 , 173 , 5]] 16 , [[181 , 171 , 6]] 16 ,[[181 , 169 , 7]] 16 , [[181 , 167 , 8]] 16 , [[181 , 165 , 9]] 16 , [[181 , 163 , 10]] 16 , [[181 , 161 , 11]] 16 
+
+182 [[182 , 180 , 2]] 16 , [[182 , 178 , 3]] 16 , [[182 , 176 , 4]] 16 , [[182 , 174 , 5]] 16 , [[182 , 172 , 6]] 16 ,[[182 , 170 , 7]] 16 , [[182 , 168 , 8]] 16 , [[182 , 166 , 9]] 16 , [[182 , 164 , 10]] 16 , [[182 , 162 , 11]] 16 ,[[182 , 160 , 12]] 16 
+
+183 [[183 , 181 , 2]] 16 , [[183 , 179 , 3]] 16 , [[183 , 177 , 4]] 16 , [[183 , 175 , 5]] 16 , [[183 , 173 , 6]] 16 ,[[183 , 171 , 7]] 16 , [[183 , 169 , 8]] 16 , [[183 , 167 , 9]] 16 , [[183 , 165 , 10]] 16 , [[183 , 163 , 11]] 16 ,[[183 , 161 , 12]] 16 , [[183 , 159 , 13]] 16 
+
+184 [[184 , 182 , 2]] 16 , [[184 , 180 , 3]] 16 , [[184 , 178 , 4]] 16 , [[184 , 176 , 5]] 16 , [[184 , 174 , 6]] 16 ,[[184 , 172 , 7]] 16 , [[184 , 170 , 8]] 16 , [[184 , 168 , 9]] 16 , [[184 , 166 , 10]] 16 , [[184 , 164 , 11]] 16 ,[[184 , 162 , 12]] 16 , [[184 , 160 , 13]] 16 , [[184 , 158 , 14]] 16 
+
+185 [[185 , 183 , 2]] 16 , [[185 , 181 , 3]] 16 , [[185 , 179 , 4]] 16 , [[185 , 177 , 5]] 16 , [[185 , 175 , 6]] 16 ,[[185 , 173 , 7]] 16 , [[185 , 171 , 8]] 16 , [[185 , 169 , 9]] 16 , [[185 , 167 , 10]] 16 , [[185 , 165 , 11]] 16 ,[[185 , 163 , 12]] 16 , [[185 , 161 , 13]] 16 , [[185 , 159 , 14]] 16 , [[185 , 157 , 15]] 16 
+
+186 [[186 , 184 , 2]] 16 , [[186 , 182 , 3]] 16 , [[186 , 180 , 4]] 16 , [[186 , 178 , 5]] 16 , [[186 , 176 , 6]] 16 ,[[186 , 174 , 7]] 16 , [[186 , 172 , 8]] 16 , [[186 , 170 , 9]] 16 , [[186 , 168 , 10]] 16 , [[186 , 166 , 11]] 16 ,[[186 , 164 , 12]] 16 , [[186 , 162 , 13]] 16 , [[186 , 160 , 14]] 16 , [[186 , 158 , 15]] 16 , [[186 , 156 , 16]] 16 
+
+29 n codes (continued) 187 [[187 , 185 , 2]] 16 , [[187 , 183 , 3]] 16 , [[187 , 181 , 4]] 16 , [[187 , 179 , 5]] 16 , [[187 , 177 , 6]] 16 ,[[187 , 175 , 7]] 16 , [[187 , 173 , 8]] 16 , [[187 , 171 , 9]] 16 , [[187 , 169 , 10]] 16 , [[187 , 167 , 11]] 16 ,[[187 , 165 , 12]] 16 , [[187 , 163 , 13]] 16 , [[187 , 161 , 14]] 16 , [[187 , 159 , 15]] 16 , [[187 , 157 , 16]] 16 ,[[187 , 155 , 17]] 16 
+
+188 [[188 , 186 , 2]] 16 , [[188 , 184 , 3]] 16 , [[188 , 182 , 4]] 16 , [[188 , 180 , 5]] 16 , [[188 , 178 , 6]] 16 ,[[188 , 176 , 7]] 16 , [[188 , 174 , 8]] 16 , [[188 , 172 , 9]] 16 , [[188 , 170 , 10]] 16 , [[188 , 168 , 11]] 16 ,[[188 , 166 , 12]] 16 , [[188 , 164 , 13]] 16 , [[188 , 162 , 14]] 16 , [[188 , 160 , 15]] 16 , [[188 , 158 , 16]] 16 ,[[188 , 156 , 17]] 16 , [[188 , 154 , 18]] 16 
+
+189 [[189 , 187 , 2]] 16 , [[189 , 185 , 3]] 16 , [[189 , 183 , 4]] 16 , [[189 , 181 , 5]] 16 , [[189 , 179 , 6]] 16 ,[[189 , 177 , 7]] 16 , [[189 , 175 , 8]] 16 , [[189 , 173 , 9]] 16 , [[189 , 171 , 10]] 16 , [[189 , 169 , 11]] 16 ,[[189 , 167 , 12]] 16 , [[189 , 165 , 13]] 16 , [[189 , 163 , 14]] 16 , [[189 , 161 , 15]] 16 , [[189 , 159 , 16]] 16 ,[[189 , 157 , 17]] 16 , [[189 , 155 , 18]] 16 , [[189 , 153 , 19]] 16 
+
+190 [[190 , 188 , 2]] 16 , [[190 , 186 , 3]] 16 , [[190 , 184 , 4]] 16 , [[190 , 182 , 5]] 16 , [[190 , 180 , 6]] 16 ,[[190 , 178 , 7]] 16 , [[190 , 176 , 8]] 16 , [[190 , 174 , 9]] 16 , [[190 , 172 , 10]] 16 , [[190 , 170 , 11]] 16 ,[[190 , 168 , 12]] 16 , [[190 , 166 , 13]] 16 , [[190 , 164 , 14]] 16 , [[190 , 162 , 15]] 16 , [[190 , 160 , 16]] 16 ,[[190 , 158 , 17]] 16 , [[190 , 156 , 18]] 16 , [[190 , 154 , 19]] 16 , [[190 , 152 , 20]] 16 
+
+... ...234 [[234 , 232 , 2]] 16 , [[234 , 230 , 3]] 16 , [[234 , 228 , 4]] 16 , [[234 , 226 , 5]] 16 , [[234 , 224 , 6]] 16 ,[[234 , 222 , 7]] 16 , [[234 , 220 , 8]] 16 , [[234 , 218 , 9]] 16 , [[234 , 216 , 10]] 16 , [[234 , 214 , 11]] 16 ,[[234 , 212 , 12]] 16 , [[234 , 210 , 13]] 16 , [[234 , 208 , 14]] 16 , [[234 , 206 , 15]] 16 , [[234 , 204 , 16]] 16 ,[[234 , 202 , 17]] 16 , [[234 , 200 , 18]] 16 , [[234 , 198 , 19]] 16 , [[234 , 196 , 20]] 16 , [[234 , 194 , 21]] 16 ,[[234 , 192 , 22]] 16 , [[234 , 190 , 23]] 16 , [[234 , 188 , 24]] 16 , [[234 , 186 , 25]] 16 , [[234 , 184 , 26]] 16 ,[[234 , 182 , 27]] 16 , [[234 , 180 , 28]] 16 , [[234 , 178 , 29]] 16 , [[234 , 176 , 30]] 16 , [[234 , 174 , 31]] 16 ,[[234 , 172 , 32]] 16 , [[234 , 170 , 33]] 16 , [[234 , 168 , 34]] 16 , [[234 , 166 , 35]] 16 , [[234 , 164 , 36]] 16 ,[[234 , 162 , 37]] 16 , [[234 , 160 , 38]] 16 , [[234 , 158 , 39]] 16 , [[234 , 156 , 40]] 16 , [[234 , 154 , 41]] 16 ,[[234 , 152 , 42]] 16 , [[234 , 150 , 43]] 16 , [[234 , 148 , 44]] 16 , [[234 , 146 , 45]] 16 , [[234 , 144 , 46]] 16 ,[[234 , 142 , 47]] 16 , [[234 , 140 , 48]] 16 , [[234 , 138 , 49]] 16 , [[234 , 136 , 50]] 16 , [[234 , 134 , 51]] 16 ,[[234 , 132 , 52]] 16 , [[234 , 130 , 53]] 16 , [[234 , 128 , 54]] 16 , [[234 , 126 , 55]] 16 , [[234 , 124 , 56]] 16 ,[[234 , 122 , 57]] 16 , [[234 , 120 , 58]] 16 , [[234 , 118 , 59]] 16 , [[234 , 116 , 60]] 16 , [[234 , 114 , 61]] 16 ,[[234 , 112 , 62]] 16 , [[234 , 110 , 63]] 16 , [[234 , 108 , 64]] 16 
+
+Table 5: Some codes obtained over F16 . The rows n ≤ 128 come from proper subspaces V of the size shown in paren-theses (the rows n = 5 , 17 , 65 from V together with ∞). The rows n = 172 , . . . , 256 come from V = F256 , and the row n = 257 from F256 ∪ {∞} , where the missing d = 86 is the exclusion k = N . The extremes are [[128 , 42 , 44]] 16 ,[[256 , 86 , 86]] 16 , [[257 , 85 , 87]] 16 .
+
+## 6.6 q = 25 
+
+Here N = 104. The subspaces V ⊆ F625 have sizes 5 m, m = 1 , 2, 3, 4, and ( p+1)( s+k−1) ≤
+
+5m − 2 reads s + k ≤ 1, 4, 21 , 104 respectively, which gives the lengths 5, 22–25, 105–125 and 522–625. We get 5811 codes over F25 . Everything with d ≥ 27 = q + 2 is beyond GRS codes, and there are 3239 such codes. Table 6 lists a few random examples of the codes obtained. 30 n codes 550 [[550 , 548 , 2]] 25 , [[550 , 546 , 3]] 25 , [[550 , 544 , 4]] 25 , [[550 , 542 , 5]] 25 , [[550 , 540 , 6]] 25 ,[[550 , 538 , 7]] 25 , [[550 , 536 , 8]] 25 , [[550 , 534 , 9]] 25 , [[550 , 532 , 10]] 25 , [[550 , 530 , 11]] 25 ,[[550 , 528 , 12]] 25 , [[550 , 526 , 13]] 25 , [[550 , 524 , 14]] 25 , [[550 , 522 , 15]] 25 , [[550 , 520 , 16]] 25 ,[[550 , 518 , 17]] 25 , [[550 , 516 , 18]] 25 , [[550 , 514 , 19]] 25 , [[550 , 512 , 20]] 25 , [[550 , 510 , 21]] 25 ,[[550 , 508 , 22]] 25 , [[550 , 506 , 23]] 25 , [[550 , 504 , 24]] 25 , [[550 , 502 , 25]] 25 , [[550 , 500 , 26]] 25 ,[[550 , 498 , 27]] 25 , [[550 , 496 , 28]] 25 , [[550 , 494 , 29]] 25 , [[550 , 492 , 30]] 25 
+
+579 [[579 , 577 , 2]] 25 , [[579 , 575 , 3]] 25 , [[579 , 573 , 4]] 25 , [[579 , 571 , 5]] 25 , [[579 , 569 , 6]] 25 ,[[579 , 567 , 7]] 25 , [[579 , 565 , 8]] 25 , [[579 , 563 , 9]] 25 , [[579 , 561 , 10]] 25 , [[579 , 559 , 11]] 25 ,[[579 , 557 , 12]] 25 , [[579 , 555 , 13]] 25 , [[579 , 553 , 14]] 25 , [[579 , 551 , 15]] 25 , [[579 , 549 , 16]] 25 ,[[579 , 547 , 17]] 25 , [[579 , 545 , 18]] 25 , [[579 , 543 , 19]] 25 , [[579 , 541 , 20]] 25 , [[579 , 539 , 21]] 25 ,[[579 , 537 , 22]] 25 , [[579 , 535 , 23]] 25 , [[579 , 533 , 24]] 25 , [[579 , 531 , 25]] 25 , [[579 , 529 , 26]] 25 ,[[579 , 527 , 27]] 25 , [[579 , 525 , 28]] 25 , [[579 , 523 , 29]] 25 , [[579 , 521 , 30]] 25 , [[579 , 519 , 31]] 25 ,[[579 , 517 , 32]] 25 , [[579 , 515 , 33]] 25 , [[579 , 513 , 34]] 25 , [[579 , 511 , 35]] 25 , [[579 , 509 , 36]] 25 ,[[579 , 507 , 37]] 25 , [[579 , 505 , 38]] 25 , [[579 , 503 , 39]] 25 , [[579 , 501 , 40]] 25 , [[579 , 499 , 41]] 25 ,[[579 , 497 , 42]] 25 , [[579 , 495 , 43]] 25 , [[579 , 493 , 44]] 25 , [[579 , 491 , 45]] 25 , [[579 , 489 , 46]] 25 ,[[579 , 487 , 47]] 25 , [[579 , 485 , 48]] 25 , [[579 , 483 , 49]] 25 , [[579 , 481 , 50]] 25 , [[579 , 479 , 51]] 25 ,[[579 , 477 , 52]] 25 , [[579 , 475 , 53]] 25 , [[579 , 473 , 54]] 25 , [[579 , 471 , 55]] 25 , [[579 , 469 , 56]] 25 ,[[579 , 467 , 57]] 25 , [[579 , 465 , 58]] 25 , [[579 , 463 , 59]] 25 
+
+620 [[620 , 618 , 2]] 25 , [[620 , 616 , 3]] 25 , [[620 , 614 , 4]] 25 , [[620 , 612 , 5]] 25 , [[620 , 610 , 6]] 25 ,[[620 , 608 , 7]] 25 , [[620 , 606 , 8]] 25 , [[620 , 604 , 9]] 25 , [[620 , 602 , 10]] 25 , [[620 , 600 , 11]] 25 ,[[620 , 598 , 12]] 25 , [[620 , 596 , 13]] 25 , [[620 , 594 , 14]] 25 , [[620 , 592 , 15]] 25 , [[620 , 590 , 16]] 25 ,[[620 , 588 , 17]] 25 , [[620 , 586 , 18]] 25 , [[620 , 584 , 19]] 25 , [[620 , 582 , 20]] 25 , [[620 , 580 , 21]] 25 ,[[620 , 578 , 22]] 25 , [[620 , 576 , 23]] 25 , [[620 , 574 , 24]] 25 , [[620 , 572 , 25]] 25 , [[620 , 570 , 26]] 25 ,[[620 , 568 , 27]] 25 , [[620 , 566 , 28]] 25 , [[620 , 564 , 29]] 25 , [[620 , 562 , 30]] 25 , [[620 , 560 , 31]] 25 ,[[620 , 558 , 32]] 25 , [[620 , 556 , 33]] 25 , [[620 , 554 , 34]] 25 , [[620 , 552 , 35]] 25 , [[620 , 550 , 36]] 25 ,[[620 , 548 , 37]] 25 , [[620 , 546 , 38]] 25 , [[620 , 544 , 39]] 25 , [[620 , 542 , 40]] 25 , [[620 , 540 , 41]] 25 ,[[620 , 538 , 42]] 25 , [[620 , 536 , 43]] 25 , [[620 , 534 , 44]] 25 , [[620 , 532 , 45]] 25 , [[620 , 530 , 46]] 25 ,[[620 , 528 , 47]] 25 , [[620 , 526 , 48]] 25 , [[620 , 524 , 49]] 25 , [[620 , 522 , 50]] 25 , [[620 , 520 , 51]] 25 ,[[620 , 518 , 52]] 25 , [[620 , 516 , 53]] 25 , [[620 , 514 , 54]] 25 , [[620 , 512 , 55]] 25 , [[620 , 510 , 56]] 25 ,[[620 , 508 , 57]] 25 , [[620 , 506 , 58]] 25 , [[620 , 504 , 59]] 25 , [[620 , 502 , 60]] 25 , [[620 , 500 , 61]] 25 ,[[620 , 498 , 62]] 25 , [[620 , 496 , 63]] 25 , [[620 , 494 , 64]] 25 , [[620 , 492 , 65]] 25 , [[620 , 490 , 66]] 25 ,[[620 , 488 , 67]] 25 , [[620 , 486 , 68]] 25 , [[620 , 484 , 69]] 25 , [[620 , 482 , 70]] 25 , [[620 , 480 , 71]] 25 ,[[620 , 478 , 72]] 25 , [[620 , 476 , 73]] 25 , [[620 , 474 , 74]] 25 , [[620 , 472 , 75]] 25 , [[620 , 470 , 76]] 25 ,[[620 , 468 , 77]] 25 , [[620 , 466 , 78]] 25 , [[620 , 464 , 79]] 25 , [[620 , 462 , 80]] 25 , [[620 , 460 , 81]] 25 ,[[620 , 458 , 82]] 25 , [[620 , 456 , 83]] 25 , [[620 , 454 , 84]] 25 , [[620 , 452 , 85]] 25 , [[620 , 450 , 86]] 25 ,[[620 , 448 , 87]] 25 , [[620 , 446 , 88]] 25 , [[620 , 444 , 89]] 25 , [[620 , 442 , 90]] 25 , [[620 , 440 , 91]] 25 ,[[620 , 438 , 92]] 25 , [[620 , 436 , 93]] 25 , [[620 , 434 , 94]] 25 , [[620 , 432 , 95]] 25 , [[620 , 430 , 96]] 25 ,[[620 , 428 , 97]] 25 , [[620 , 426 , 98]] 25 , [[620 , 424 , 99]] 25 , [[620 , 422 , 100]] 25 
+
+Table 6: Random examples from the codes over F25 
+
+## 6.7 q = 27 
+
+Here N = 182. The subspaces V ⊆ F729 have sizes 3 m, m = 1 , . . . , 6, and ( p+1)( s+k−1) ≤
+
+3m −2 becomes s+k ≤ 1, 2, 7, 20 , 61 , 182 respectively, which gives the lengths 3, 8–9, 21–27, 62–81, 183–243 and 548–729. The even m = 2 , 4, 6 add the lengths 10 (with k ≤ 3), 82 (with k ≤ 21) and 730. In contrast to q = 9, where F81 = Fq2 , there is no exclusion at length 82, so that [[82 , 42 , 21]] 27 occurs. Table 7 lists a few examples. 31 n codes 211 [[211 , 209 , 2]] 27 , [[211 , 207 , 3]] 27 , [[211 , 205 , 4]] 27 , [[211 , 203 , 5]] 27 , [[211 , 201 , 6]] 27 ,[[211 , 199 , 7]] 27 , [[211 , 197 , 8]] 27 , [[211 , 195 , 9]] 27 , [[211 , 193 , 10]] 27 , [[211 , 191 , 11]] 27 ,[[211 , 189 , 12]] 27 , [[211 , 187 , 13]] 27 , [[211 , 185 , 14]] 27 , [[211 , 183 , 15]] 27 , [[211 , 181 , 16]] 27 ,[[211 , 179 , 17]] 27 , [[211 , 177 , 18]] 27 , [[211 , 175 , 19]] 27 , [[211 , 173 , 20]] 27 , [[211 , 171 , 21]] 27 ,[[211 , 169 , 22]] 27 , [[211 , 167 , 23]] 27 , [[211 , 165 , 24]] 27 , [[211 , 163 , 25]] 27 , [[211 , 161 , 26]] 27 ,[[211 , 159 , 27]] 27 , [[211 , 157 , 28]] 27 , [[211 , 155 , 29]] 27 , [[211 , 153 , 30]] 27 
+
+235 [[235 , 233 , 2]] 27 , [[235 , 231 , 3]] 27 , [[235 , 229 , 4]] 27 , [[235 , 227 , 5]] 27 , [[235 , 225 , 6]] 27 ,[[235 , 223 , 7]] 27 , [[235 , 221 , 8]] 27 , [[235 , 219 , 9]] 27 , [[235 , 217 , 10]] 27 , [[235 , 215 , 11]] 27 ,[[235 , 213 , 12]] 27 , [[235 , 211 , 13]] 27 , [[235 , 209 , 14]] 27 , [[235 , 207 , 15]] 27 , [[235 , 205 , 16]] 27 ,[[235 , 203 , 17]] 27 , [[235 , 201 , 18]] 27 , [[235 , 199 , 19]] 27 , [[235 , 197 , 20]] 27 , [[235 , 195 , 21]] 27 ,[[235 , 193 , 22]] 27 , [[235 , 191 , 23]] 27 , [[235 , 189 , 24]] 27 , [[235 , 187 , 25]] 27 , [[235 , 185 , 26]] 27 ,[[235 , 183 , 27]] 27 , [[235 , 181 , 28]] 27 , [[235 , 179 , 29]] 27 , [[235 , 177 , 30]] 27 , [[235 , 175 , 31]] 27 ,[[235 , 173 , 32]] 27 , [[235 , 171 , 33]] 27 , [[235 , 169 , 34]] 27 , [[235 , 167 , 35]] 27 , [[235 , 165 , 36]] 27 ,[[235 , 163 , 37]] 27 , [[235 , 161 , 38]] 27 , [[235 , 159 , 39]] 27 , [[235 , 157 , 40]] 27 , [[235 , 155 , 41]] 27 ,[[235 , 153 , 42]] 27 , [[235 , 151 , 43]] 27 , [[235 , 149 , 44]] 27 , [[235 , 147 , 45]] 27 , [[235 , 145 , 46]] 27 ,[[235 , 143 , 47]] 27 , [[235 , 141 , 48]] 27 , [[235 , 139 , 49]] 27 , [[235 , 137 , 50]] 27 , [[235 , 135 , 51]] 27 ,[[235 , 133 , 52]] 27 , [[235 , 131 , 53]] 27 , [[235 , 129 , 54]] 27 
+
+Table 7: Random examples from the codes over F27 
+
+# 7 Computational and formal verification 
+
+Every entry of Tables 1–3, and a representative set of entries of Tables 4–5, was constructed explicitly (the maps σt of Lemma 3.3, as matrices Ct in the notation of Lemma 5.1(2), by symplectic reduction) and verified independently of the proof. In particular, (1) all pairs of generators commute under (1), evaluated directly over Fq;(2) the generator matrix has rank 2 hk ;(3) the 2 hk × 2hk submatrices for k-subsets of coordinates are nonsingular, for all (︁ nk)︁ 
+
+subsets when this number is at most about 2 · 10 4 (all entries with q ≤ 5 or q = 4, all q = 7 entries with d ≤ 4) and in addition for [[64 , 58 , 4]] 8 (41664 subsets), and for samples of 300– 20000 subsets otherwise, where the full statement is Step 1 of the proof of Proposition 3.4; (4) whenever |S| = q2k ≤ 10 7, the weight distribution of S and its quantum MacWilliams transform, which gave B1 = · · · = Bk = 0 and Bk+1 = ( q2 − 1) (︁ nk+1 )︁ in every case (e.g. B6 = 120120 for [[16 , 6, 6]] 4, B4 = 1680 for [[10 , 4, 4]] 3, B4 = 45 for the hexacode, 
+
+B4 = 18424 · 48 for [[49 , 43 , 4]] 7); (5) for h ≥ 2 and k ≥ 2, non-closure of S under multipli-cation by Fq.The weight distributions of S are those of additive MDS codes, e.g. [[16 , 6, 6]] 4: A12 =27300, A13 = 33600, A14 = 226800, A15 = 384960, A16 = 375915. For q = 9 and q = 16 the MacWilliams check was run whenever q2k ≤ 10 7 (e.g. [[10 , 4, 4]] 9 with B4 = 16800, [[27 , 21 , 4]] 9 with B4 = 1404000, [[7 , 3, 3]] 16 with B3 = 8925), and the information-set check used 300–2000 sampled subsets for the larger codes, e.g. [[64 , 22 , 22]] 16 , [[65 , 21 , 23]] 16 ,[[100 , 70 , 16]] 16 , [[81 , 41 , 21]] 9 and [[82 , 40 , 22]] 9.Every entry of Tables 6 and 7 (5811 and 2157 codes) was constructed and verified in 32 the same way, with V spanned by 1 , ξ, . . . , ξ m−1 for a primitive element ξ of Fq2 and, for 
+
+|V | ∈ { 9, 25 , 27 }, also with V a subfield (5826 runs for q = 25, 2191 runs for q = 27). Checks (1), (2) and (5) were carried out in every run; for 2 hk > 126, check (1) was done for all pairs of generators with the Gram matrix of the form (1) on F2 
+
+> q
+
+, and with arithmetic in Fq for 4000 random pairs. Check (3) was done for all (︁ nk)︁ subsets whenever this number is at most 7 · 10 4 (412 runs) and for samples of 30–2000 subsets otherwise (2000 for 2 hk ≤ 60, 300 for 2 hk ≤ 126, 100 for 2 hk ≤ 240, 30 beyond), e.g. 30 subsets for [[625 , 417 , 105]] 25 ,[[626 , 416 , 106]] 25 and [[243 , 121 , 62]] 27 ; check (4) for k ≤ 2 (e.g. B3 = 25390560000 for [[626 , 622 , 3]] 25 and B3 = 1719565848 for [[243 , 239 , 3]] 27 ). In all runs at the lengths 10, 26, 82 and 626 the identity ∆ V =∏︁ v∈V \{ 0} v̸ = 0 of Lemma 3.5 was confirmed numerically as well. In addition, the statements of Lemmas 2.1, 3.1, 3.2 and 5.1 and of Theorem 1.1 were submitted to eight independent automated checkers (two proof checkers, one adversarial search for violated bounds, one literature search, one from-scratch replication, three final judges), all of which returned “holds”; three of them re-implemented the construction with their own field arithmetic and confirmed, among others, [[16 , 6, 6]] 4 with all information sets and full weight distribution, [[64 , 22 , 22]] 8 and [[81 , 41 , 21]] 9, and one of them checked Rains’ shadow inequalities for all table entries. 
+
+## Formal verification in Lean 
+
+The mathematical results of this paper have been formalized and machine-checked in the proof assistant Lean 4 (version 4.36.0) with the library Mathlib (version v4.36.0). The formalization covers Lemma 2.1; Lemma 3.1, Lemma 3.2 with the converse for h ≥ 2, and Lemma 3.3; Proposition 3.4, as the statement that under its hypotheses a pure QMDS stabilizer code of length n exists (the code constructed in the formal proof is the code (4)); Lemma 3.5; all five parts of Theorem 1.1, together with the statement on Fq-linearity for 
+
+h = 1; and Lemma 5.1 and Theorem 5.2, including the statements on k = 2. It consists of 13 files with about 3600 lines. It contains no unproved statements, and Lean reports that the proofs depend only on the three standard axioms of Lean and Mathlib (propositional extensionality, the axiom of choice and quotient soundness). In the formalization, a pure QMDS stabilizer code [[ n, n − 2k, k + 1]] q is by definition an 
+
+Fp-subspace S ⊆ F2nq with S ⊆ S⊥ and dim Fp S = 2 hk such that every nonzero vector of 
+
+S⊥ has weight at least k + 1, and Theorem 1.1 is the statement that such a subspace exists for the lengths n and the values of k listed there. The quantum-mechanical background of Section 2, namely that such a subspace defines a quantum code with these parameters, is not formalized, and neither is the quantum Singleton bound. Instead of using that bound, it is proved formally that S⊥ contains a vector of weight exactly k + 1, which lies outside 
+
+S if n > 2k; so d = k + 1 holds independently of the Singleton bound. The remarks, the tables and the computational statements of this section, in particular the statement that the stabilizers are not Fq-linear for h ≥ 2 and k ≥ 2, are not covered. The formal proofs follow the proofs given in this paper in outline. The main differences 33 are the following. Lemma 3.5 is proved by writing ve as a polynomial in the coordinates of v with respect to an Fp-basis of V . In Lemma 3.3 the map σ is constructed directly, by one induction that splits off a pair ε1, η 1 in both spaces at the same time. In the proof of Theorem 1.1 a generator of F× 
+
+> q2
+
+is used in place of the cosets of P .
+
+## Example: [[16 , 6, 6]] 4
+
+Coordinates are t = 0 , 1, . . . , 15 ∈ F16 = F2[ξ]/(ξ4 + ξ + 1) (integers encode polynomials in 
+
+ξ); F4 = {0, 1, ω, ω 2} with ω = ξ5, printed 0 1 w W ; a row x | z is the operator X(x1)Z(z1)⊗· · · ⊗ X(x16 )Z(z16 ); β = ξ. Here k = 5, so the stabilizer consists of the words ( σ(f (t))) t
+
+with f = f0 + f1x + · · · + f4x4, fj ∈ F16 . Each of the five coefficients fj runs through F16 ,which has dimension 4 over F2, so the stabilizer has F2-dimension 5 · 4 = 20 = 2 hk . We use the F2-basis ξ3 + 1 , ξ 2, ξ, 1 of F16 ; then the 20 polynomials f = cx j with j ∈ { 0, 1, 2, 3, 4}
+
+and c ∈ { ξ3 + 1 , ξ 2, ξ, 1} form an F2-basis of the space of all f , and the listing has one row (σ(f (t))) t for each of them. The rows are arranged in five groups of four: the groups are 
+
+j = 0 , 1, 2, 3, 4 from top to bottom, and the four rows of every group are c = ξ3 +1 , ξ 2, ξ, 1from top to bottom. Here σ is the F2-linear map with σ(1) = (0 , ω ), σ(ξ) = (1 , 1), 
+
+σ(ξ2) = ( ω, 0), σ(ξ3) = (1 , ω ). 
+
+1111111111111111 | 0000000000000000 wwwwwwwwwwwwwwww | 0000000000000000 1111111111111111 | 1111111111111111 0000000000000000 | wwwwwwwwwwwwwwww 01011010wWwWWwWw | 00ww11WW00ww11WW 0w1W1W0wW1w0w0W1 | 00wwWW1111WWww00 01wW10Ww10Ww01wW | 0101wWwWWwWw1010 0011wwWW1100WWww | 0w1W0w1Ww0W1w0W1 01101001WwwWwWWw | 0011wwWW1100WWww 0w1WW1w0w0W11W0w | 00WWww11ww1100WW 0110WwwW0110WwwW | 01wW10Ww10Ww01wW 00ww11WWWW11ww00 | 0w0wW1W1w0w01W1W 01wwWw11wwwWwwwW | 000W1w00wWW10w01 0wW1wwwww11wWwWw | 0010wW00W00w1W1w 011W0W11WWW01W10 | 01W01W11W001WWW1 001wW0000wwW101W | 0ww1wWwwW11wwWww 01100110wWWwwWWw | 00ww11WWWW11ww00 0wW1W10w1Ww0w01W | 00wwWW1100wwWW11 01Ww01WwWw01Ww01 | 0110WwwW0110WwwW 0011wwWWwwWW0011 | 0wW1w01W1Ww0W10w 
+
+34 8 AI Declaration 
+
+The author was assisted by Claude in writing this article. All checks in Section 7 were done by Claude. 
+
+# References 
+
+[1] J. Andr´ e, ¨Uber nicht-Desarguessche Ebenen mit transitiver Translationsgruppe, Math. Z. 60 (1954), 156–186. [2] S. Ball, Some constructions of quantum MDS codes, Des. Codes Cryptogr. 89 (2021), 811–821. [3] S. Ball, A. Centelles and F. Huber, Quantum error-correcting codes and their geome-tries, Ann. Inst. Henri Poincar´ e D 10 (2023), 337–405. [4] S. Ball and R. Vilar, Determining when a truncated generalised Reed–Solomon code is Hermitian self-orthogonal, IEEE Trans. Inform. Theory 68 (2022), 3796–3805. [5] R. H. Bruck and R. C. Bose, The construction of translation planes from projective spaces, J. Algebra 1 (1964), 85–102. [6] Delsarte–Goethals, Alternating bilinear forms over GF(q), 1975, [7] M. Grassl, T. Beth and M. R¨ otteler, On optimal quantum codes, Int. J. Quantum Inf. 2 (2004), 55–64. [8] M. Grassl and M. R¨ otteler, Quantum MDS codes over small fields, Proc. ISIT 2015 ,1104–1108. [9] A. Ketkar, A. Klappenecker, S. Kumar and P. K. Sarvepalli, Nonbinary stabilizer codes over finite fields, IEEE Trans. Inform. Theory 52 (2006), 4892–4914. [10] R. Lidl and H. Niederreiter, Finite Fields , 2nd ed., Encyclopedia of Mathematics and its Applications 20, Cambridge University Press, Cambridge, 1997. [11] E. M. Rains, Nonbinary quantum codes, IEEE Trans. Inform. Theory 45 (1999), 1827–1832. [12] D. E. Taylor, The Geometry of the Classical Groups , Sigma Series in Pure Mathemat-ics, Vol. 9, Heldermann Verlag, Berlin, 1992. 35

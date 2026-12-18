@@ -1,0 +1,1359 @@
+Title: A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes
+
+URL Source: https://arxiv.org/pdf/2612.26713v1
+
+Published Time: Thu, 17 Dec 2026 03:34:40 GMT
+
+Number of Pages: 28
+
+Markdown Content:
+# A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes 
+
+Tefjol Pllaha ∗ Diego Romero ∗
+
+December 17, 2026 
+
+Abstract 
+
+We develop a geometric approach to spatially coupled quantum low-density parity-check codes, complementing existing algebraic constructions. We first show that periodic local stabilizer check patterns on tessellations of Rd admit d-dimensional tail-biting spa-tially coupled representations, with coupling memory at most one in each coordinate after a suitable choice of period cell. Motivated by this geometric construction, we establish a general characterization: a finite Pauli parity-check matrix admits a multidimensional tail-biting spatially coupled representation if and only if a nontrivial finite abelian group acts freely on both its check and qubit labels while preserving the Pauli entries. This criterion extends the geometric framework beyond Euclidean lattices, yielding spatially coupled representations for stabilizer codes on finite quotients of hyperbolic tessellations. We illustrate the approach using toric and color codes, the X-cube model, bivariate bi-cycle codes, and hyperbolic surface codes. Finally, we show that paired puncturing and shortening of Calderbank-Shor-Steane codes preserve a spatially coupled representation when the removed qubits are invariant under a suitable subgroup of the original sym-metry group. Our framework provides a geometric interpretation of spatial coupling and a structural foundation for investigating its potential applications to quantum code optimization and decoding. 
+
+# 1 Introduction 
+
+Quantum low-density parity-check (QLDPC) codes are a promising approach to fault-tolerant quantum computation, offering the possibility of protecting quantum information with sub-stantially lower qubit overhead than conventional surface-code architectures [8, 3]. A QLDPC stabilizer code is specified by a collection of commuting Pauli checks, each acting on a bounded number of physical qubits, with every qubit participating in a bounded number of checks. Beyond these sparsity conditions, the organization of the check–qubit interactions plays an important role in code construction, syndrome extraction, and decoding. In geometrically defined codes, such as surface and color codes, this organization is inherited from the underly-ing lattice or tessellation. More generally, symmetries of the check–qubit incidence structure may reveal algebraic regularities that are not immediately apparent from the parity-check matrix. 
+
+> ∗
+
+University of South Florida, Tampa, FL 33620. e-mails: {tpllaha, diego132 }@usf.edu. 
+
+1arXiv:2612.26713v1 [quant-ph] 16 Dec 2026 Spatial coupling provides a systematic way of organizing sparse parity-check matrices into repeated, interconnected blocks. Originally developed in the context of classical convo-lutional LDPC codes [12], spatially coupled (SC) LDPC codes arrange variable nodes and check nodes into successive positions, with interactions between positions prescribed by a fixed collection of component matrices [20]. Their significance in classical coding theory ex-tends beyond this structured representation. For suitable terminated SC-LDPC ensembles, spatial coupling substantially improves the performance of iterative belief-propagation (BP) decoding through the phenomenon of threshold saturation: the BP decoding threshold ap-proaches the maximum a posteriori (MAP) threshold of the underlying uncoupled ensemble [15, 16]. Moreover, the localized interactions between neighboring positions make it possible to employ sliding-window decoding algorithms, reducing decoding latency and complexity while retaining favorable error-correction performance [11]. An important distinction arises for tail-biting SC-LDPC codes, whose periodic boundary conditions eliminate the natural boundaries that initiate decoding waves in terminated constructions. Nevertheless, suitably designed reliability variations can trigger wave-like convergence even in tail-biting ensembles [7]. These properties have made spatial coupling an important technique for both code design and efficient decoding. The extension of spatial coupling to quantum error correction has attracted increasing attention. Hagiwara, Kasai, Imai, and Sakaniwa investigated spatially coupled quasi-cyclic quantum LDPC codes of Calderbank–Shor–Steane (CSS) type [10]. More recently, Yang and Calderbank developed an algebraic framework for spatially coupled QLDPC codes with tail-biting boundary conditions [24]. They showed how the toric code can be represented as a two-dimensional SC code and introduced a polynomial description of multidimensional coupling structures. Their framework provides conditions ensuring the commutativity of stabilizer checks and enables the construction and optimization of SC-QLDPC codes, including the optimization of short cycles in Tanner graphs. These developments establish spatial coupling as a useful algebraic framework for quantum code construction. The present work takes a complementary, geometric approach. Rather than beginning with an algebraically prescribed SC parity-check matrix, we consider stabilizer codes defined by local check patterns on periodic tessellations and ask whether their spatially coupled structure can be recovered directly from the geometry. More specifically, can the qubits and stabilizer checks be partitioned into periodically related cells so that their interactions are described by a fixed collection of component matrices? What properties of the underlying check–qubit incidence structure guarantee such a representation? And can the same view-point be extended beyond Euclidean lattices, where ordinary lattice translations are no longer available? Our first result answers these questions for periodic tessellations of Euclidean space. We show that every periodic local stabilizer check pattern on a tessellation of Rd admits a d-dimensional tail-biting SC representation after imposing compatible periodic boundary conditions (Theorem 4.1). The construction is geometric: by choosing a suitable period cell and assigning each qubit and check to one of its translates, we obtain component matrices that describe the interactions between neighboring cells. Moreover, the period cell can be chosen so that the coupling memory is at most one in each coordinate direction. Thus, the SC representation follows directly from the periodicity and locality of the original check pattern, without requiring an a priori polynomial description of the code. We illustrate the 2construction using the toric code on a triangular lattice, the hexagonal color code, and the three-dimensional X-cube model. The Euclidean construction suggests that the essential ingredient is not the geometry itself, but the symmetry acting on the check and qubit labels. This observation leads to our main structural result, which gives a necessary and sufficient condition for a finite Pauli parity-check matrix (PPCM) to admit a multidimensional tail-biting SC representation (The-orem 4.2). Specifically, we show that such a representation exists precisely when there is a nontrivial finite abelian group acting freely on both the check and qubit labels, with the property that simultaneously applying a group element to a check and a qubit preserves the corresponding Pauli matrix entry. The cyclic factors of the acting group determine the coupling dimensions and lengths, while its orbits determine the period cells. This charac-terization is independent of any underlying geometric realization and applies to arbitrary stabilizer check patterns. In particular, it identifies the group-theoretic structure responsible for the multilevel block-circulant form of an SC PPCM. The free-action criterion also provides a common description of code families that arise from different constructions. For bivariate bicycle codes [3], the required symmetry is in-herited from the abelian group used in their definition, and we illustrate the resulting SC representation explicitly for the [[144 , 12 , 12]] Gross code. More significantly, the criterion allows us to extend the geometric approach to codes defined on finite quotients of hyperbolic tessellations. Let a group Γ preserve a tessellation of the hyperbolic plane and a periodic local stabilizer check pattern, and let K be a finite-index normal subgroup. We show that if the quotient group Γ /K contains a finite abelian subgroup acting freely on the induced qubit and check labels, then the quotient code admits a multidimensional tail-biting SC represen-tation (Theorem 5.2). This construction provides SC representations for families of codes on closed hyperbolic surfaces and applies, in particular, to the [[60 , 8, 4]] and [[360 , 38 , 8]] hy-perbolic surface codes studied by Breuckmann and Terhal [5]. The latter example admits a three-dimensional SC representation arising from a subgroup isomorphic to Z2 ×Z3 ×Z3, even though the underlying code is defined on a two-dimensional surface. This illustrates that the dimension of an SC representation reflects the algebraic structure of the acting group rather than the geometric dimension of the underlying space. We further examine how SC representations behave under modifications of the stabilizer check pattern. For CSS codes, paired puncturing and shortening operations preserve the com-mutativity condition between the X- and Z-type stabilizer spaces [9]. We prove that when the removed qubits form a set invariant under a nontrivial subgroup of the original trans-lation group, the modified code retains an SC representation associated with that subgroup (Theorem 6.1). For surface codes, these operations admit a natural geometric interpretation in terms of edge deletion and contraction. We illustrate this correspondence through peri-odic modifications of the toric lattice, showing how the surviving symmetries determine the coupled structure of the resulting codes. Besides providing a unified description of these constructions, the geometric viewpoint suggests further questions concerning the use of spatial coupling in quantum decoding. In classical coding theory, the coupling structure can be exploited through localized message passing, windowed decoding, and suitable scheduling of iterative updates. For quantum LDPC codes, iterative decoding faces additional difficulties arising from stabilizer degener-acy and the short cycles inherent in quantum Tanner graphs [22]. Nevertheless, an explicit SC 3decomposition identifies repeated interactions between groups of qubits and checks and may provide useful structure for developing localized or parallel decoding strategies. In particular, different choices of an acting abelian subgroup can yield different period-cell decompositions and coupling memories for the same stabilizer code. Understanding how these choices influ-ence Tanner graph structure, decoding complexity, and decoding performance is a natural direction for further investigation. We emphasize that the existence of a tail-biting SC repre-sentation does not, by itself, imply the threshold-saturation properties established for suitable terminated classical SC ensembles. The present work focuses on the structural and geometric foundations; the development of decoding methods that exploit these representations is left for future work. The remainder of the paper is organized as follows. Section 2 introduces the stabilizer for-malism and tail-biting SC representations of PPCMs. Section 3 develops motivating geomet-ric examples on Euclidean lattices. Section 4 establishes the general Euclidean construction and the free-action characterization, with an application to bivariate bicycle codes. Section 5 extends the framework to finite quotients of hyperbolic tessellations and presents explicit surface-code examples. Finally, Section 6 studies the preservation of SC representations under paired puncturing and shortening of CSS codes. 
+
+# 2 Preliminaries 
+
+The 1 -qubit Pauli group P1 is defined as the group generated by the Pauli matrices 
+
+given by 
+
+I2 =[︃ 1 00 1]︃ , X =[︃ 0 11 0]︃ , Z =[︃ 1 00 −1]︃ , Y =[︃ 0 −ii 0]︃ . (1) Note that a Pauli gate P ∈ P 1 is of the form P = icXaZb for some a, b ∈ F2 and c ∈ Z4. Then, the Pauli group on n qubits is defined as Pn = P⊗n 
+
+> 1
+
+. Thus, we may denote P ∈ P 1 as 
+
+P(a, b ; c) or simply P(a, b ) if c = 0. Similarly, we may denote P = P1 ⊗ P2 ⊗ · · · ⊗ Pn ∈ P n,as P(a, b; c) where Pj = icj Xaj Zbj and a = ( a1, a 2, . . . , a n), b = ( b1, b 2, . . . , b n) ∈ Fn 
+
+> 2
+
+, c =
+
+c1 + c2 + · · · + cn ∈ Z4.A stabilizer group is a commutative subgroup S ≤ P n that does not contain −I2n . If 
+
+|S| = 2 r, it defines the quantum stabilizer code 
+
+Q(S) = {| ψ⟩ ∈ C2n
+
+| P |ψ⟩ = |ψ⟩ for all P ∈ S} (2) with n physical qubits k = n − r logical qubits, which we denote as [[ n, k ]]. Conventionally, a stabilizer S with independent generators P1, P2, . . . , Pr is represented as an r × 2n binary matrix via the identification P(a, b). In this paper, instead of this binary representation, we will view a stabilizer generator Pi = Pi, 1⊗Pi, 2⊗· · ·⊗ Pi,n as the vector [︁ Pi, 1 Pi, 2 · · · Pi,n ]︁ ∈Pn 
+
+> 1
+
+. Cumulatively, we then view the stabilizer S as an r × n matrix HS over P1 where the entry ( i, j ) is Pi,j . We will refer to HS as a Pauli parity-check matrix (PPCM) and its rows as checks . We will refer to the binary representation of a PPCM as a binary parity-check matrix (BPCM), and we will use the two notions interchangeably when the context is clear. A BPCM is of form [︁ HX | HZ]︁ , and the commutativity of checks implies 
+
+HXH⊤ 
+
+> Z
+
++ HZH⊤ 
+
+> X
+
+= 0. A CSS stabilizer code has only X-type or Z-type stabilizers, yielding thus two independent BPCMs HX, H Z that must satisfy HXH⊤ 
+
+> Z
+
+= 0. 4A stabilizer group S is called spatially-coupled (SC) if HS is L×L and has the following block-form 
+
+HS =
+
+⎡⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎢⎣
+
+H0 I · · · I Hm · · · H1
+
+H1 H0 I · · · I . . . ...... H1 H0
+
+. . . . . . . . . Hm
+
+Hm
+
+... . . . . . . I . . . II Hm · · · H1 H0
+
+. . . ...... . . . . . . ... . . . . . . II · · · I Hm · · · H1 H0
+
+⎤⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎥⎦
+
+, (3) where I denotes a block-identity matrix. We call the stabilizer code Q(S) SC if HS is SC for some choice of generators. We say that HS has memory m and coupling length L. If each of the blocks Hi are themselves spatially-coupled (with potentially different memory and coupling length), we say that HS is 2D-SC. Multi-dimensional SC matrices HS and quantum stabilizer codes Q(S) are defined similarly. 
+
+Remark 2.1. Note here that we are exclusively focusing on the so-called tail-biting SC form and thus we have removed it from the definition. 
+
+Stabilizer codes on lattices. For the geometric constructions below, we consider stabilizer codes whose physical qubits are placed on a d-dimensional lattice Λ equipped with a metric. The qubits may be associated with vertices, edges, or higher-dimensional lattice elements, depending on the model. For a Pauli operator P = P(a, b; c), its support and weight are defined by 
+
+supp (P) = {j ∈ { 1, . . . , n } : ( aj , b j )̸ = (0 , 0) }, wt (P) = |supp (P)|.
+
+We call Q(S) a geometrically local stabilizer code if S admits a generating family G
+
+whose elements have bounded weight and bounded geometric support. More precisely, there are constants w, R > 0 such that 
+
+wt (g) ≤ w, diam Λ(︁ supp (g))︁ ≤ R for every g ∈ G ,
+
+where the diameter is measured using the locations of the qubits. For a family of codes, these bounds must be independent of the system size. This locality condition follows [4, Section 2.3]. For these geometric constructions, we fix such a generating family G and use its elements as the checks of HS . When Λ is a two-dimensional lattice embedded in a surface, we refer to these codes as surface codes .
+
+Example 2.2. The toric code , introduced by Kitaev [13], is usually defined on a square lattice with periodic boundary conditions, giving lattice on the torus. A qubit is placed on each edge, and the stabilizer generators are the vertex operators and face operators 
+
+Av =∏︂ 
+
+> e∈star (v)
+
+Xe, Bf =∏︂ 
+
+> e∈∂f
+
+Ze,
+
+where star (v) consists of the edges incident to v, and ∂f consists of the boundary edges of 
+
+f . Here Xe and Ze act on the qubit associated with e and as the identity on all other qubits. On the square lattice, each of these operators acts on four qubits. 5This construction extends directly to any finite polygonal tessellation of the torus: qubits are placed on edges, and the vertex and face operators are defined by the same formulas. These operators commute because each face boundary has even incidence at every vertex. Translation invariance is not required for this definition. 
+
+# 3 Some motivating examples 
+
+In [24], the authors showed that the toric code is 2-dimensional SC quantum stabilizer code. In this section, we go over a series of examples, whose purpose is to understand geometrically why the PPCM of a quantum code defined on a periodic lattice (such as the toric code) has an SC representation. Our geometric approach relies on a convenient notion of a cell . We illustrate such a notion in a 2-dimensional setting, with the multi-dimensional case being similar. Suppose we have a quantum code defined on a periodic tessellation of a surface with qubits Q and a chosen set of local stabilizer generators/checks G. We associate to every position ( x, y ) a cell 
+
+Cx,y = ( Qx,y , Gx,y ) where Qx,y ⊆ Q, Gx,y ⊆ G such that we have qubits partition Q = ⊔Qx,y 
+
+and checks partition G = ⊔G x,y . This means that every qubit and every check is assigned to a unique cell. Note here that the support of a check assigned to a given cell need not be contained in that cell and it can act on qubits belonging to neighboring cells. For a periodic lattice (see Section 4 for definition), the cells can be chosen to contain the same number of qubits q = |Qx,y | and checks r = |G x,y |. Then, the interaction between the checks of one cell and the qubits of another cell is represented by a matrix H ∈ P r×q 
+
+> 1
+
+. That is, for a displacement δ = ( a, b ), define Hδ = Ha,b to be the matrix describing how the checks 
+
+Gx,y act on the qubits Qx+a,y +b. Periodicity implies translation invariance, and thus, this matrix is independent of the choice of ( x, y ). Since the checks are local, only finitely many displacements occur. Then, the whole PPCM is determined by a finite collection {Hδ}δ∈∆
+
+where ∆ is the set of all cells reached by the checks associated to one reference cell. 
+
+Toric code on a triangular lattice. Yang and Calderbank [24] describe the square-lattice toric code as a 2-dimensional SC code. Here we illustrate the construction on the lattice shown in Figure 1, obtained by adding to every square the diagonal joining its upper-left and lower-right corners. The resulting lattice is the dual of the honeycomb lattice. 1 3 25 4 69 8 7
+
+q1
+
+> x,y
+
+q2
+
+> x,y
+
+q3
+
+> x,y
+
+vx,y 
+
+f +
+
+> x,y
+
+f −
+
+> x,y
+
+Figure 1: Left: Triangulated labeled square lattice with the hexagonal lattice highlighted as its dual. Right: Qubits and checks of an elementary cell. For each position ( x, y ) there is a cell Cx,y with qubits Qx,y = {q1
+
+> x,y
+
+, q 2
+
+> x,y
+
+, q 3
+
+> x,y
+
+} along the 6vertical, horizontal, and diagonal edges respectively, as well as checks Hx,y = {f −
+
+> x,y
+
+, f +
+
+> x,y
+
+, v x,y }
+
+where f − 
+
+> x,y
+
+and f + 
+
+> x,y
+
+are the two triangular face checks and vx,y is the vertex check at the upper-left corner. Note here that the check f − 
+
+> x,y
+
+acts on all three qubits whereas the check 
+
+f + 
+
+> x,y
+
+acts on qubit q1 
+
+> x+1 ,y
+
+which belongs to cell Cx+1 ,y and qubit q2 
+
+> x,y +1
+
+which belongs to cell 
+
+Cx,y +1 . Finally, the check vx,y acts on qubits q1
+
+> x,y
+
+, q 3 
+
+> x,y
+
+of cell Cx,y , qubits q2
+
+> x,y +1
+
+, q 3 
+
+> x,y +1
+
+of cell 
+
+Cx,y +1 and qubit q1 
+
+> x−1,y +1
+
+of cell Cx−1,y +1 . Thus, the checks of cell Cx,y act only on the qubits of cells Cx,y , Cx+1 ,y , C x,y +1 , Cx−1,y +1 , and the respective action is given by four matrices 
+
+A =
+
+⎡⎣
+
+X X XI I XZ I Z
+
+⎤⎦ , B =
+
+⎡⎣
+
+I I IX I II I I
+
+⎤⎦ , C =
+
+⎡⎣
+
+I I II X IZ Z I
+
+⎤⎦ , D =
+
+⎡⎣
+
+I I II I II Z Z
+
+⎤⎦ . (4) Using these component matrices, we now explain how to enumerate the cells of the lattice so that the PCM of the code is organized as a 2-dimensional SC matrix with component blocks as below: 
+
+H =
+
+⎡⎣
+
+H0 I H1
+
+H1 H0 II H1 H0
+
+⎤⎦, where H0 =
+
+⎡⎣
+
+A I BB A II B A
+
+⎤⎦, H 1 =
+
+⎡⎣
+
+D I CC D II C D
+
+⎤⎦ . (5) To obtain such form, we will start from the top-left, where the first row of the lattice deter-mines H0 and the second row of the lattice determines H1. As mentioned, start from top-left and choosing C1,3 as cell 1. Therefore, the first three columns of the PPCM correspond to the qubits ( q11,3, q 21,3, q 31,3) while the first three rows correspond to the checks ( f −
+
+> 1,3
+
+, f +1,3, v 1,3). Since these are the qubits and checks belonging to the same cell, the upper-left block of the PPCM is A. As a second cell, we must choose C3,3. This choice is forced by the fact that 
+
+C3,3 acts on C1,3 via B because of the periodic boundary condition. Therefore, the block row corresponding to cell 2 contains a B in the first block column and an A in the second block column (as the highlighted L-shape in H0 from (5)). As the third cell we choose C2,3 which acts on C3,3 via B (because it is located immediately to the right of C3,3). The interaction among the three cells at this level has a cyclic form, since we always move to the cell on the right until we return to C1,3 (again, because of the periodic boundary conditions). This determines H0. Similarly, by labeling the second row of cells as C2,2 ← 4, C 1,2 ← 5, C 3,2 ← 6, we obtain H1. This choice also determines the highlighted L-shape of H in (5). The rest of 
+
+H is obtained with the labeling C1,1 ← 9, C 2,1 ← 8, C 3,1 ← 7. 
+
+The hexagonal color code. Our next example is a color code [2] on a hexagonal lattice of the plane known as the 6.6.6. code. Given a hexagonal lattice, the qubits are placed at vertices and each hexagonal face f carries two checks 
+
+gX 
+
+> f
+
+=∏︂ 
+
+> v∈∂f
+
+Xv, gZ 
+
+> f
+
+=∏︂ 
+
+> v∈∂f
+
+Zv. (6) For each position ( x, y ), we have a cell Cx,y with qubits Qx,y = {v1
+
+> x,y
+
+, v 2
+
+> x,y
+
+} and checks 
+
+Gx,y = {f X
+
+> x,y
+
+, f Z
+
+> x,y
+
+} as drawn in Figure 2. Since each cell contains two qubits and two checks, the component matrices are 2 × 2. As shown in Figure 2, the checks associated with cell Cx,y act on the respective qubits belonging 75913 1812 16 4711 15 3610 14 2
+
+fx,y v1
+
+> x,y
+
+v2
+
+> x,y
+
+v2 
+
+> x,y +1
+
+v1
+
+> x+1 ,y +1
+
+v1
+
+> x+1 ,y
+
+v2
+
+> x+1 ,y +1
+
+fx,y +1 
+
+fx,y 
+
+fx+1 ,y +1 
+
+fx+1 ,y 
+
+Figure 2: Left: Hexagonal labeled tessellation (chosen conveniently to achieve SC represen-tation). Center: Qubits and checks of an elementary cell. The qubits in red belong to the neighboring cells. Right: The checks associated with Cx,y act on the respective qubits of the drawn cells. to the four cells Cx,y , C x+1 ,y , C x+1 ,y +1 , C x+1 ,y +1 . In particular, these checks act on, they act on adjacent qubits v1
+
+> x,y
+
+, v 2
+
+> x,y
+
+, v 1
+
+> x+1 ,y
+
+, v 2
+
+> x+1 ,y +1
+
+, v 1
+
+> x+1 ,y +1
+
+, v 2
+
+> x,y +1
+
+. The component matrices then become 
+
+A =[︃ X XZ Z]︃ , B =[︃ X IZ I]︃ , C =[︃ I XI Z]︃ , D =[︃ X XZ Z]︃ . (7) Similarly as before, using the labeling of cells displayed in Figure 2(Left), the PPCM of the code is organized as a 2D-SC matrix with component blocks as below: 
+
+H =
+
+⎡⎢⎢⎣
+
+H0 I I H1
+
+H1 H0 I II H1 H0 II I H1 H0
+
+⎤⎥⎥⎦ , where H0 =
+
+⎡⎢⎢⎣
+
+A I I BB A I II B A II I B A
+
+⎤⎥⎥⎦ , H 1 =
+
+⎡⎢⎢⎣
+
+C I I DD C I II D C II I D C
+
+⎤⎥⎥⎦ . (8) 
+
+The X-cube model. Our third and last example is that of a 3-dimensional SC code. Con-sider the X-cube model on a cubic lattice with periodic boundary conditions in 3D space [23]. We will use the convention where the positive x-, y-, and z-axes point outward, rightward, and upward, respectively. Here we will use x both as a coordinate and an edge ex = ( x, x +1). Qubits are placed on edges and cube c carries an X-type check 
+
+Ac =∏︂ 
+
+> e∈Edges( c)
+
+Xe,
+
+which acts on its twelve adjacent edges. Additionally, each vertex v carries three Z-type checks 
+
+Bxy v = ZxZx−1ZyZy−1, Bxz v = ZxZx−1Zz Zz−1, Byz v = ZyZy−1Zz Zz−1.
+
+For instance, Bxy v acts on the four edges incident to v which belongs to the plane xy . These checks are dependent since Bxy v Bxz v Byz v = I, but nevertheless we will keep all of them. For each position ( x, y, z ), let Cx,y,z denote the cell associated with the cube whose vertices are ( x + α, y + β, z + γ), with α, β, γ ∈ { 0, 1}. We assign to this cell the three qubits Qx,y,z =8{qxx,y,z , q yx,y,z , q zx,y,z }, one for each edge x, y , and z. Thus, every physical qubit belongs to ex-actly one cell. We also associate to this cell the four checks Gx,y,z = {ax,y,z , b xy x,y,z , b xz x,y,z , b yz x,y,z },where ax,y,z is the X-type operator acting on the edges of the cube, and bxy x,y,z , bxz x,y,z , b yz x,y,z 
+
+denote the three vertex checks at ( x + 1 , y + 1 , z + 1), the corner opposite to ( x, y, z ). Their subscripts label the cell to which they are assigned, rather than the vertex at which they are centered. This assignment includes every cube check and every vertex check exactly once; see Figure 3(Left). It also ensures that the checks assigned to Cx,y,z act only on qubits belonging to the eight cells Cx+α,y +β,z +γ , α, β, γ ∈ { 0, 1}. For example, the check bxy x,y,z acts on 
+
+qxx,y +1 ,z +1 , qxx+1 ,y +1 ,z +1 , qyx+1 ,y,z +1 , qyx+1 ,y +1 ,z +1 .
+
+Consequently, this check acts on qubits in the cells Cx,y +1 ,z +1 , Cx+1 ,y,z +1 , and Cx+1 ,y +1 ,z +1 .We are now ready to define eight component matrices describing these interactions. Each matrix has four rows and three columns. The columns are ordered by the qubit directions (qx, q y, q z ) in the target cell, and the rows are ordered as ( a, b xy , b xz , b yz ) in the source cell. These matrices are listed in (9). 
+
+A =
+
+⎡⎢⎢⎣
+
+X X XI I II I II I I
+
+⎤⎥⎥⎦ , B =
+
+⎡⎢⎢⎣
+
+I X XI I II I II I I
+
+⎤⎥⎥⎦ , C =
+
+⎡⎢⎢⎣
+
+X I XI I II I II I I
+
+⎤⎥⎥⎦ , D =
+
+⎡⎢⎢⎣
+
+I I XI I II I ZI I Z
+
+⎤⎥⎥⎦ ,E =
+
+⎡⎢⎢⎣
+
+X X II I II I II I I
+
+⎤⎥⎥⎦ , F =
+
+⎡⎢⎢⎣
+
+I X II Z II I II Z I
+
+⎤⎥⎥⎦ , G =
+
+⎡⎢⎢⎣
+
+X I IZ I IZ I II I I
+
+⎤⎥⎥⎦ , K =
+
+⎡⎢⎢⎣
+
+I I IZ Z IZ I ZI Z Z
+
+⎤⎥⎥⎦ .
+
+(9) In particular, 
+
+• matrices A and B describe the action on cells Cx,y,z and Cx+1 ,y,z ,
+
+• matrices C and D describe the action on cells Cx,y +1 ,z and Cx+1 ,y +1 ,z ,
+
+• matrices E and F describe the action on cells Cx,y,z +1 and Cx+1 ,y,z +1 ,
+
+• and the matrices G and K describe the action on cells Cx,y +1 ,z +1 and Cx+1 ,y +1 ,z +1 .
+
+qx qy
+
+qz
+
+ax,y,z 
+
+bxy x,y,z , b xz x,y,z , b yz x,y,z    
+
+> at ( x+ 1 , y + 1 , z + 1)
+
+Qx,y,z Qx+1 ,y,z Qx,y +1 ,z Qx+1 ,y +1 ,z 
+
+Gx,y,z = {ax,y,z , b xy x,y,z , b xz x,y,z , b yz x,y,z }
+
+1 7 43 9 62 8 519 25 22 21 27 24 20 26 23 10 16 13 12 18 15 11 17 14 
+
+Figure 3: Left: Qubit and check assignments for each cell. Right: Labeled cubic grid. 9We now enumerate the cells so that the PPCM has SC form. Taking C0,0,0 as cell 1, we enumerate the cells by 
+
+Cx,y,z ←→ 1 + [ −x]3 + 3[ −y]3 + 9[ −z]3, x, y, z ∈ { 0, 1, 2},
+
+where [ a]3 denotes the representative of a modulo 3 in {0, 1, 2}. This yields the enumeration in Figure 3(Right), which ultimately yields 
+
+H =
+
+⎡⎣
+
+H0 I H1
+
+H1 H0 II H1 H0
+
+⎤⎦ , where H0 =
+
+⎡⎣
+
+T00 I T10 
+
+T10 T00 II T10 T00 
+
+⎤⎦ , H 1 =
+
+⎡⎣
+
+T01 I T11 
+
+T11 T01 II T11 T01 
+
+⎤⎦ (10) and 
+
+T00 =
+
+⎡⎣
+
+A I BB A II B A
+
+⎤⎦ , T 10 =
+
+⎡⎣
+
+C I DD C II D C
+
+⎤⎦ , T 01 =
+
+⎡⎣
+
+E I FF E II F E
+
+⎤⎦ , T 11 =
+
+⎡⎣
+
+G I KK G II K G
+
+⎤⎦ . (11) 
+
+Remark 3.1. For a periodic lattice of size Lx × Ly × Lz , the same construction applies using the numeration 1 + [ −x]Lx + Lx[−y]Ly + LxLy[−z]Lz ←→ Cx,y,z ,
+
+with 0 ≤ x < L x, 0 ≤ y < L y, and 0 ≤ z < L z . The three cyclic block levels then have lengths Lx, Ly, and Lz , respectively. Thus the X-cube model admits a 3-dimensional SC representation. 
+
+# 4 The Euclidean case 
+
+In this section, we show that any local code defined on a d-dimensional torus is d-dimensional SC QLDPC code with memory one in each dimension. For this, we will work with a tessel-lation of Rd, which informally is a countable collection of convex polyhedra (called cells or tiles) that partition the whole space. For details and precise definitions we refer the reader to [25]. Let T be a tessellation of Rd. We impose two restrictions on T :(1) Local finiteness: every compact set of Rd contains only a finite number of cells. (2) Periodicity: there exist linearly independent period vectors v1, . . . , vd such that 
+
+T + vℓ = T , ℓ = 1 , . . . , d. 
+
+These conditions imply that the fundamental domain of T contains only finitely many cells (counted modulo the translations). Note here that the period vectors need not be orthogonal, and a fundamental domain may contain several vertices, edges, and higher-dimensional cells. We consider qubit assignments and local checks whose patterns repeat with a choice of period vectors of the tessellation. More precisely, there are finitely many qubit representatives and finitely many finite-support check representatives whose translates give all the qubits and checks. We call this a periodic local check pattern. This process starts with an initial choice of cell, which we will refer to as the period cell .10 Theorem 4.1. For every periodic local stabilizer check pattern on a periodic tessellation T
+
+of Rd, there is a choice of period cell such that the associated codes with periodic boundary conditions admit an SC PPCM. Proof. Let v1, . . . , vd be linearly independent period vectors preserving both the tessellation and the qubit and check pattern. We first choose the size of the period cell using the supports of the checks. Choose a finite collection of check representatives g1, . . . , g r0 whose translates give a generating collection. Choose one representative per orbit. Assign a representative point to each qubit, choosing these points so that translating a qubit translates its associated point by the same vector. Let Λ be the set of representative points of all qubits on which at least one of the checks g1, . . . , g r0 acts nontrivially. This set is finite since the collection of representatives is finite and every check has finite support. The vectors v1, . . . , vd form a basis of Rd, and thus there exist p ∈ Rd and (sufficiently large) integers λ1, . . . , λ d such that Λ is contained in the interior of the parallelepiped 
+
+B = p +{︄ 
+
+> d
+
+∑︂ 
+
+> ℓ=1
+
+γℓvℓ⃓⃓⃓⃓⃓ γℓ ∈ R, 0 ≤ γℓ < λ ℓ}︄ . (12) In particular, the size of B is chosen using the entire support of each check. Set wℓ = λℓvℓ for ℓ = 1 , . . . , d . Each wℓ is again a period of the tessellation and the check pattern. The half-open regions 
+
+Bn = B +
+
+> d
+
+∑︂ 
+
+> ℓ=1
+
+nℓwℓ, n ∈ Zd, (13) partition Rd and we will use these regions to define the period cells Cn. Assign a qubit to Cn
+
+precisely when its representative point belongs to Bn. The half-open convention ensures that every qubit is assigned to exactly one cell. There are finitely many qubits assigned in B, and periodicity gives the same number m in every cell. We fix an ordering Q0 = {q1, . . . , q m},which is then also translated to all other cells. Next, we assign the checks. Every x ∈ Zd has a unique coordinate-wise decomposition 
+
+xℓ = λℓnℓ + tℓ, nℓ ∈ Z, tℓ ∈ { 0, . . . , λ ℓ − 1}. (14) Let τx denote translation by ∑︁ dℓ=1 xℓvℓ and assign the translated check τx(ga) (for 1 ≤ a ≤ r0)to Cn. Equivalently, the checks assigned to the initial cell are 
+
+G0 ={︂ τt(ga) : 1 ≤ a ≤ r0, t ∈ Zd, 0 ≤ tℓ < λ ℓ}︂ ,
+
+and the checks assigned to Cn are their translates by ∑︁ dℓ=1 nℓwℓ. Thus, each cell has r =
+
+r0∏︁ dℓ=1 λℓ assigned checks. Note here that this assignment does not require a check to be supported entirely inside the cell to which it is assigned. Fix an ordering of checks in S0,which is then translated to every cell. We now show that the assigned checks of a cell can reach only the immediately neighboring cells in the positive period directions. Indeed, consider a qubit q in the support of τx(ga), where x is as in (14). The corresponding qubit q′ in the support of ga has representative point 11 p +∑︁ dℓ=1 γℓvℓ for some γℓ ∈ R with 0 ≤ γℓ < λ ℓ because its representative point lies in B.After translation by ∑︁ dℓ=1 (λℓnℓ + tℓ)vℓ, where tℓ ∈ { 0, . . . , λ ℓ − 1}, the representative point of qubit q is p +∑︁ dℓ=1 (λℓnℓ + tℓ + γℓ)vℓ. For every coordinate we have that 0 ≤ tℓ + γℓ < 2λℓ,and thus εℓ = ⌊(tℓ + γℓ)/λ ℓ⌋ ∈ { 0, 1}. This means that qubit q belongs to cell Cn+ε where 
+
+ε = ( ε1, . . . , ε ℓ). Thus, the checks assigned to any cell act only on qubits in cells indexed by 
+
+n + ε, with ε ∈ { 0, 1}d.We are now ready to assemble the SC PPCM. For each ε ∈ { 0, 1}d, define Mε ∈ P r×m
+
+> 1
+
+whose ( a, b ) entry is determined by the action of the ath check of G0 on the bth qubit of Qε.Since the qubit and check assignments repeat under translations by the new periods, Mε also describes the action of Sn on Qn+ε for every n. These component matrices therefore do not depend on the source cell. Impose periodic boundary conditions with Lℓ ≥ 2 cells in direction wℓ. The underlying space is the d-dimensional torus Rd/ (L1Zw1 ⊕ · · · ⊕ LdZwd) and its period cells are indexed by Γ L = ZL1 × · · · × ZLd . We enumerate the cells using 
+
+n(x) = 1 + 
+
+> d
+
+∑︂ 
+
+> ℓ=1
+
+(︄ 
+
+> ℓ−1
+
+∏︂ 
+
+> t=1
+
+Lt)︄ [−xℓ]Lℓ , (15) where [ x]L is the representative of x modulo L in {0, . . . , L − 1} (and the empty product equals 1). We also order the checks and qubits according to this order. That is, the checks 
+
+Gx form row-block n(x) and the qubits in Qy form column-block n(y). Additionally, the block at position ( x, y) is Mε if and only if y = x + ε in Γ L for some ε ∈ { 0, 1}d, and otherwise has only identity entries. The enumeration places these repeated components in cyclic block patterns along each of the d directions. To verify the SC structure, set jℓ = [ −xℓ]Lℓ and kℓ = [ −yℓ]Lℓ . The condition 
+
+y = x + ϵ is equivalent to 
+
+kℓ ≡ jℓ − εℓ (mod Lℓ), ℓ = 1 , . . . , d. (16) Thus, in each coordinate, a component with εℓ = 0 occupies the block diagonal, whereas a component with εℓ = 1 occupies the first cyclic block subdiagonal. For d = 1, the components 
+
+M0 and M1 occupy the diagonal and the first cyclic subdiagonal, respectively, giving 1-dimensional SC form as in (3). Finally, suppose d ≥ 2. To describe the order within each layer, fix jd = c, where 
+
+c ∈ { 0, . . . , L d − 1}. Substituting into (15) gives 
+
+n(x) = c
+
+> d−1
+
+∏︂ 
+
+> t=1
+
+Lt
+
+⏞ ⏟⏟ ⏞
+
+> constant within the layer
+
++ 1 + 
+
+> d−1
+
+∑︂ 
+
+> ℓ=1
+
+(︄ 
+
+> ℓ−1
+
+∏︂ 
+
+> t=1
+
+Lt)︄ jℓ
+
+⏞ ⏟⏟ ⏞ 
+
+> enumeration in dimension d−1
+
+.
+
+The first term determines where the labels of this layer begin, but does not affect their relative order. As j1, . . . , j d−1 vary, the second term runs through 1 , . . . , L 1 · · · Ld−1 according to the same enumeration rule in dimension d − 1. Thus, each layer occupies consecutive positions, and the cells within it are ordered exactly as in the lower-dimensional construction. Next, collect the check rows with the same value of jd and the qubit columns with the same value of kd into larger blocks. Since kd ≡ jd − εd (mod Ld), these larger blocks form a cyclic matrix 12 with two fixed component blocks, independent of the layer index: one on the diagonal, corresponding to εd = 0, and one on the first cyclic subdiagonal, corresponding to εd = 1. Inside either component, the remaining coordinates still satisfy (16) for ℓ = 1 , . . . , d − 1. Together with the ordering established above, this gives the same construction in dimension 
+
+d − 1. Repeating this argument reduces to the 1-dimensional case and verifies the SC form. Since the construction only arranges the qubits and checks of the associated periodic code into ordered sets, it preserves that code and proves the claim. 
+
+Theorem 4.2. Let H ∈ P |G|×| Q| 
+
+> 1
+
+be a PPCM whose rows and columns are indexed by finite sets G and Q, respectively. H admits a d-dimensional SC representation if and only if there exist integers L1, . . . , L d ≥ 2 and free actions of the group 
+
+A = ZL1 × · · · × ZLd
+
+on G and on Q that preserve the entries of H in the sense that 
+
+Hx·g, x·q = Hg,q for all x ∈ A, g ∈ G , q ∈ Q. (17) 
+
+Proof. Choose one representative from each orbit of the action on the rows and columns, and write G0 = {g1, . . . , g r}, Q 0 = {q1, . . . , q m}. Since both actions are free, every row has a unique expression x · ga, with x ∈ A and 1 ≤ a ≤ r. Indeed, the orbit determines the representative, and freeness determines x. The same argument applies to the columns. Therefore, the sets 
+
+Gx = {x · g1, . . . , x · gr}, Qx = {x · q1, . . . , x · qm}, x ∈ A, 
+
+partition G and Q respectively. We regard these sets as the checks and qubits assigned to cell x, using the displayed order in each cell. For every ε ∈ A, define an r × m component matrix by ( Mε)a,b = Hga, ε·qb . Applying the invariance assumption with the group element 
+
+−x, we obtain 
+
+Hx·ga, y·qb = Hga, (y−x)·qb = ( My−x)a,b .
+
+Consequently, the block describing the action of Gx on Qy is precisely My−x. In particular, the component matrices do not depend on the source cell. Next, we enumerate the cells using (15) and place the rows in Gx in block-row n(x) and the columns in Qy in block-column 
+
+n(y), preserving the displayed order in each cell. Since the block at these positions is My−x,the same layer-by-layer argument used in the proof of Theorem 4.1 gives a d-dimensional SC form. The construction only permutes the original rows and columns, which proves the claim. Conversely, suppose that H has a d-dimensional SC form with coupling lengths L1, . . . , L d.Fix row and column orders realizing this form. At the level corresponding to Lℓ, label the block-row and block-column positions in cyclic order by 0 , . . . , L ℓ − 1. After decomposing the matrix through all d levels, label each resulting block row and block column by the tuple 
+
+x = ( x1, . . . , x d) ∈ A of its cyclic block positions. Let Gx be the set of check labels in block-row x, and let Qx be the set of qubit labels in block column x. We call these the checks and qubits of cell x. Write gx,a for the ath check in Gx and qx,b for the bth qubit in Qx. For each ε ∈ A, let Mε be the block with rows in G0
+
+and columns in Qε. At each level of the SC form, the blocks repeat along cyclic diagonals. 13 Applying this observation to each of the d coordinates, we obtain that the block with rows in Gx and columns in Qy is My−x. For z ∈ A, define 
+
+z · gx,a = gx+z,a , z · qy,b = qy+z,b .
+
+These translations define actions of A on the row and column labels of H. Both actions are free, since a translation fixing a label in cell x must satisfy x + z = x, hence z = 0. Moreover, 
+
+Hz·gx,a , z·qy,b = ( M(y+z)−(x+z))a,b = ( My−x)a,b = Hgx,a , q y,b .
+
+Thus the actions preserve the entries of H, as required. 
+
+Remark 4.3. The chosen decomposition A = ZL1 ×· · ·× ZLd determines a d-dimensional SC representation with coupling lengths L1, . . . , L d. If ai denotes the generator corresponding to the ith cyclic factor, then ai permutes the period cells in cycles of length Li. The cells are indexed by d cyclic indices, and their total number is ∏︁ di=1 Li.The factor ZL1 determines the outer SC structure. When d > 1, each component matrix itself has a ( d − 1)-dimensional SC structure. After choosing the generators and a reference period cell C0, write 
+
+Cδ = aδ1 
+
+> 1
+
+· · · aδd 
+
+> d
+
+C0, 0 ≤ δi < L i.
+
+For this choice, the coupling memory mi is the largest value of δi for which a check assigned to C0 acts nontrivially on a qubit assigned to Cδ. Thus, each memory measures the range of relative shifts in one cyclic index. The same shifts describe the interactions from every period cell, by invariance under the action of A.
+
+Remark 4.4. Fix a d-dimensional SC representation of a PPCM H of a CSS code. The binary parity-check matrices HX and HZ are themselves in d-dimensional SC form with the same coupling lengths. Let us study the X case, one obtains HX by keeping all qubit columns in the SC order of H, and the X-type rows in their original SC relative order, and replacing 
+
+I by 0 and X by 1. To see why this order gives a SC matrix, let A act as in the free-action theorem, and let 
+
+GX be the set of X-check labels. If g ∈ G X acts by X on a qubit q, then preservation of the Pauli entries gives 
+
+Hx·g, x·q = Hg,q = X for every x ∈ A. 
+
+Thus x · g is again an X-check, so GX is a union of A-orbits. Restricting the row action to GX
+
+and using the original action on Q gives free actions of the same group A on the check and qubit labels of HX. For each period cell Cx = ( Qx, Gx), the corresponding cells for the two binary matrices are 
+
+CX 
+
+> x
+
+= ( Qx, Gx ∩ G X), CZ 
+
+> x
+
+= ( Qx, Gx ∩ G Z).
+
+These two cells share the ordered qubit list Qx. Each check list inherits the relative order of its rows in Gx. For each displacement ε ∈ A, form the binary component Mε,X by retaining the rows of Mε corresponding to the X-checks. The block of HX with checks from cell x and qubits from cell y is therefore My−x,X. In the notation of the examples, replacing every occurrence of A, B, C, . . . by AX, B X, C X, . . . gives HX, and replacing them by AZ, B Z, C Z, . . . gives HZ.14 This preserves the cyclic arrangement of the blocks at every level. Some components may become zero, so the coupling memory in each coordinate is at most that of H.For example, in the X-cube model the local rows are ordered as ( ax,y,z , b xy x,y,z , b xz x,y,z , b yz x,y,z ). The first row of each component belongs to the cube X-check and the next three to the vertex 
+
+Z-checks. In particular, AX =[︁ 1 1 1]︁ and AZ = 0 3×3.
+
+We end this section with some examples that illustrate our approach. 
+
+SC representation of bivariate bicycle codes. We briefly recall the bivariate bicycle (BB) construction of [3, Section 4], to which we refer for further details. Fix integers ℓ, m ≥ 2, and index the rows and columns of two binary ℓm × ℓm matrices Mx, M y by the positions (i, j ) ∈ Zℓ × Zm. Define (Mx)(i,j ),(i′,j ′) ={︄ 1, (i′, j ′) = ( i + 1 , j ),
+
+0, otherwise , (My)(i,j ),(i′,j ′) ={︄ 1, (i′, j ′) = ( i, j + 1) ,
+
+0, otherwise .
+
+All coordinates are taken modulo ℓ and m. Choose trinomials p(u, v ), q (u, v ) ∈ F2[u, v ], each consisting of three distinct monomials selected from {1, u, . . . , u ℓ−1, v, . . . , v m−1} and set X = p(Mx, M y), Y = q(Mx, M y). The associated BPCMs are given by HX = [ X |
+
+Y ], H Z = [ Y ⊤ | X⊤]. Each position ( i, j ) ∈ Zℓ × Zm labels two qubits, qL 
+
+> i,j
+
+and qR 
+
+> i,j
+
+, which correspond to the columns indexed by ( i, j ) in the first and second blocks of both HX and 
+
+HZ. The rows indexed by ( i, j ) in HX and HZ define checks gX 
+
+> i,j
+
+and gZ 
+
+> i,j
+
+. Since X and Y
+
+commute, we have that HXH⊤ 
+
+> Z
+
+= XY + Y X = 0, and consequently, these BPCMs define a CSS stabilizer code on 2 ℓm qubits. It is clear that A = Zℓ × Zm acts freely both on qubits and on checks via translation (modulo ℓ, m in respective coordinates). Additionally, (17) is satisfied. Indeed, the row of 
+
+M tx indexed by ( i, j ) has 1 in the column indexed by ( i+t, j ). The action of A permutes all the rows and columns by adding ( a, b ) to every index. The row with new index ( i, j ) previously had index ( i−a, j −b), and its unique 1 was in the column with old index ( i−a+t, j −b). After the column permutation, this column has new index ( i−a+t+a, j −b+b) = ( i+t, j ). Thus, the row with new index ( i, j ) still has its unique 1 in column ( i+t, j ), with zeros elsewhere, so the matrix entries are unchanged. The same argument applies to powers of My. This invariance is preserved under sums and transposes, so it holds for X, Y, X ⊤, Y ⊤. Consequently, translating a check and a qubit by the same element of A preserves the corresponding PPCM and Theorem 4.2 applies. 
+
+Remark 4.5. BB codes are a special case of the lifted-product construction [21] over the abelian group Zℓ ×Zm, whose SC representation was already highlighted in [24, Remark 6] via an algebraic approach that used characteristic functions. In contrast, our geometric approach uses the invariance under the defining group action, and as we will, it is the key tool that enables us to go beyond the Euclidean geometry and handle the hyperbolic geometry. 
+
+Example 4.6. We now illustrate the above using the [[144 , 12 , 12]] BB code studied in [3] as a candidate for low-overhead quantum memory. This code is known as the Gross code [18]. In the notation introduced above, its defining parameters are 
+
+ℓ = 12 , m = 6 , p(u, v ) = u3 + v + v2, q(u, v ) = v3 + u + u2.
+
+15 We first use the full group Λ = Z12 × Z6. There are 72 period cells, each containing two qubits and two assigned checks. For the cell indexed by ( i, j ), use the ordered lists 
+
+Qi,j = ( qL 
+
+> i,j
+
+, q R 
+
+> i,j
+
+), Si,j = ( gX 
+
+> i,j
+
+, g Z
+
+> i+3 ,j +3
+
+).
+
+This assignment of the Z-checks allows us to describe all interactions using pairs whose coordinates lie between 0 and 3. More precisely, the qubit positions on which these checks act are obtained by adding the following pairs to ( i, j ): Check Left qubits Right qubits 
+
+gX 
+
+> i,j
+
+(3 , 0) , (0 , 1) , (0 , 2) (0 , 3) , (1 , 0) , (2 , 0) 
+
+gZ 
+
+> i+3 ,j +3
+
+(3 , 0) , (2 , 3) , (1 , 3) (0 , 3) , (3 , 2) , (3 , 1) For example, the check gX
+
+> 0,0
+
+, assigned to cell C0,0, acts as X on the qubit qL0,1, which belongs to cell C0,1. Thus, the action of the checks assigned to C0,0 on the qubits in C0,1 is described by the matrix A below. The other 5 actions are determined similarly and yield the matrices 
+
+B, C, D, E, F .
+
+A =[︃ X II I]︃ , B =[︃ I XI I]︃ , C =[︃ I IZ I]︃ , D =[︃ I II Z]︃ , E =[︃ X IZ I]︃ , F =[︃ I XI Z]︃ .
+
+Let Ma,b describe the action of the checks assigned to C0,0 on the qubits in Ca,b . The nontrivial components are: 
+
+M0,1 = M0,2 = A, M1,0 = M2,0 = B, M1,3 = M2,3 = C, M3,1 = M3,2 = D, M3,0 = E, M0,3 = F. 
+
+Using the order (15) on the cells, which gives n(i, j ) = 1 + [ −i]12 + 12[ −j]6, we obtain 
+
+H =
+
+⎡⎢⎢⎢⎢⎢⎢⎣
+
+R0 R3 R2 R1
+
+R1 R0 R3 R2
+
+R2 R1 R0 R3
+
+R3 R2 R1 R0
+
+R3 R2 R1 R0
+
+R3 R2 R1 R0
+
+⎤⎥⎥⎥⎥⎥⎥⎦
+
+.
+
+where 
+
+R0 =
+
+⎡⎢⎢⎢⎢⎢⎢⎢⎣                        
+
+> EBBBEBBBEEBBEBBEBBEBBEBBEBBEBBEBBEBB
+
+⎤⎥⎥⎥⎥⎥⎥⎥⎦
+
+, R3 =
+
+⎡⎢⎢⎢⎢⎢⎢⎢⎣                        
+
+> FCCCFCCCFCCFCCFCCFCCFCCFCCFCCFCCFCCF
+
+⎤⎥⎥⎥⎥⎥⎥⎥⎦
+
+.R1 = R2 =
+
+⎡⎢⎢⎢⎢⎢⎢⎢⎣            
+
+> ADADADDADADADADADADADADA
+
+⎤⎥⎥⎥⎥⎥⎥⎥⎦
+
+.
+
+16 Remark 4.7. This SC representation of the Gross code was obtained from the free action of the group Z12 × Z6 on the sets of qubits and checks. This representation is not unique. Restricting the free action to other subgroups, such as those isomorphic to Z2 ×Z6 or Z6 ×Z3,gives alternative 2-dimensional SC representations of the same code, with different arrange-ments of its qubits and checks. 
+
+# 5 The hyperbolic case 
+
+We now apply the algebraic criterion of Theorem 4.2 to extend the two dimensional setting of Theorem 4.1 beyond the torus. In the Euclidean construction, periodicity is defined by translations of R2, and periodic boundary conditions produce a torus. We instead consider periodic tessellations of the hyperbolic plane H2, whose appropriate quotients are closed orientable surfaces of genus g ≥ 2. Under suitable conditions on the quotient group, the associated surface codes admit an SC representation. We begin by defining periodicity for tessellations of the hyperbolic plane H2. An isometry of H2 is a bijective map from the plane onto itself that preserves hyperbolic distances. As in the Euclidean case the periodicity is defined relative to a specified group of isometries. We refer the reader to [19, 14, 1] for more details. A locally finite tessellation T of H2 by compact polygons is called periodic if there exists a discrete subgroup Γ ≤ Isom (H2) such that γ(T ) = T for every γ ∈ Γ, and there are only finitely many vertices, edges, and faces modulo the action of Γ. The group Γ is called a choice of periodicity group for T . When this group is specified, we say that T is Γ-periodic. Starting from a Γ-periodic tessellation T , we can take a subgroup K ≤ Γ and consider the quotient X = T /K , obtained by identifying vertices, edges, and faces belonging to the same K-orbit. If K has finite index in Γ, then X has finitely many vertices, edges, and faces. When K is normal, the action of Γ on T descends to an action of G = Γ /K on the vertices, edges, and faces of X , given by ( γK ) · (Kc ) = K(γc ) for every coset γK ∈ G and K-orbit Kc .Recall that the checks considered in this work have finite support. In the present setting, we require the qubit placement and the chosen check collection to be Γ-periodic in the sense that the action of Γ permutes the qubit labels and the check labels while preserving their Pauli factors. We also assume that there are finitely many Γ-orbits of qubits and checks. Consequently, the induced action of G preserves the qubit and check pattern on the quotient. In this case, if there are m0 qubit orbits and r0 check orbits under Γ, the quotient by a subgroup K of index N has at most N m 0 qubit labels and N r 0 check labels. In particular, both sets are finite. 
+
+Remark 5.1. The induced pattern on X = T /K has one qubit for each K-orbit of original qubit labels and one check for each K-orbit of original check labels. Whenever these induced checks generate a stabilizer group, we will refer to the quantum code as the quotient code 
+
+associated with K.For the surface codes considered below, this means placing qubits on the edges of X and taking the vertex X-checks and face Z-checks defined by the quotient tessellation. We have the following hyperbolic version of Theorem 4.2. 
+
+Theorem 5.2. Let T be a proper Γ-periodic tessellation of H2, equipped with a Γ-periodic local stabilizer check pattern. Let K ⊴ Γ be a subgroup of finite index, and suppose that the 
+
+17 induced pattern on X = T /K defines a stabilizer code. If G = Γ /K contains a subgroup 
+
+A ∼= ZL1 × · · · × ZLd , Lℓ ≥ 2,
+
+acting freely on the qubit labels and the chosen check labels of the quotient code, then its associated PPCM admits a d-dimensional SC representation. Proof. Let Q be the set of qubits and R the collection of checks of the quotient code. Let H be the associated PPCM, which uses the displayed orders for the columns and rows, respectively. Since K is normal, the action of Γ on T induces an action of G = Γ /K on these quotient labels. Explicitly, writing [ u]K for the K-orbit of an original qubit or check label u, we define (γK ) · [u]K = [ γ · u]K . The Γ-periodicity of the qubit and check pattern means that moving a check and a qubit by the same group element preserves the corresponding Pauli factor. This property passes to the induced quotient pattern. In particular, restricting the action to 
+
+A ≤ G, we obtain 
+
+Ha·ρ, a ·q = Hρ,q for every a ∈ A, ρ ∈ R , q ∈ Q. 
+
+By hypothesis, the actions of A on R and Q are free. Thus, A acts freely on the finite row and column sets of H and preserves its entries. Therefore, after row and column permutation, Theorem 4.2 gives a d-dimensional SC representation of H.
+
+Remark 5.3. Suppose that Σ g0 is a closed orientable surface of genus g0 ≥ 2 and we take Γ to be isomorphic to the fundamental group π1(Σ g0 ) of Σ 0. For a fixed Γ-periodic tessellation and check pattern, different choices of normal subgroups K ⊴ Γ produce quotient codes on different covering surfaces. If N = [Γ : K], the resulting surface is closed and orientable, with genus g = 1 + N (g0 − 1). There are several ways to choose K so that Theorem 5.2 applies. For example, sending one of the standard surface-group generators to 1 ∈ ZL and all remaining generators to zero defines a surjective homomorphism φ : Γ ↠ ZL, L ≥ 2. Taking 
+
+K = ker φ gives Γ /K ∼= ZL. The corresponding quotient code therefore has a 1-dimensional SC representation, and its underlying surface has genus g = 1 + L(g0 − 1). More generally, for any 1 ≤ d ≤ 2g0, we may send d of the standard generators to the respective standard generators of 
+
+A = ZL1 × · · · × ZLd , Lℓ ≥ 2,
+
+and send the remaining generators to zero. Since A is abelian, the defining surface-group relation is satisfied. This gives a surjective homomorphism φ : Γ ↠ A. Choosing K = ker φ,we obtain Γ/K ∼= A, g = 1 + ( g0 − 1) 
+
+> d
+
+∏︂ 
+
+> ℓ=1
+
+Lℓ.
+
+With the inherited qubit and check labels, these quotient actions are free. Thus, Theorem 5.2 gives a d-dimensional SC representation. For example, taking g0 = 2, cyclic quotients give 
+
+g = L + 1, realizing every genus g ≥ 3. Taking instead A = ZL1 × ZL2 gives g = 1 + 
+
+L1L2. The choices ( L1, L 2) = (2 , 2) , (2 , 3) , (2 , 4) , (3 , 3) give genera 5 , 7, 9, 10, respectively, with 2-dimensional SC representations. Consequently, varying the subgroup K provides broad families of quotient codes on closed orientable surfaces of higher genus. These constructions extend the toroidal setting of Theorem 4.1. They establish the existence of such families, but do not imply that every code associated with a periodic tessellation of a surface of the same genus admits an SC representation. 18 5.1 Regular tessellations of the hyperbolic plane 
+
+The goal of this section is to discuss specific hyperbolic surface codes from [5, 6] defined using regular tessellations of H2. Such tessellations are specified its Schl¨ afli symbol {r, s }:each face has r sides, and s faces meet at every vertex. Such a hyperbolic tessellation exists for integers r, s ≥ 3 satisfying 1 /r + 1 /s < 1/2. The tessellation is periodic under the 
+
+Figure 4: Left: The regular {5, 4} tessellation T of the hyperbolic plane. Right: Genus-4 quotient T /K where K is given in (18). Boundary edges with matching colors are glued in the direction of the arrows. orientation-preserving triangle group Γr,s =⟨︁ ρ, σ ⃓⃓ ρr = σs = ( ρσ )2 = e⟩︁ .
+
+Here, ρ is a rotation of order r about the center of a chosen face F0, and σ is a rotation of order s about an incident vertex v0. Both generators act on the entire hyperbolic plane. Every face can be written as F = gF 0 for some g ∈ Γr,s , and the corresponding rotation about its center is gρg −1: one first moves F to F0, applies ρ, and then moves back. Similarly, the corresponding rotation about a vertex v = hv 0 is hσh −1. Thus, the rotations associated with other faces and vertices are obtained by conjugating the two fixed generators. This group preserves the tessellation and has finitely many orbits of vertices, edges, and faces. To obtain a code with finitely many physical qubits, one chooses a torsion-free normal subgroup K ⊴ Γr,s of finite index. The quotient H2/K is a closed, orientable hyperbolic surface equipped with the induced finite tessellation. Placing qubits on edges, X-checks at vertices, and Z-checks on faces (as in the Toric code) gives a CSS surface code. Different choices of K can therefore produce different finite codes. 
+
+Example 5.4 (The [[60 , 8, 4]] hyperbolic surface code [5]) . Consider the regular {5, 4} tessella-tion consisting of pentagonal faces with four faces meeting at each vertex; see Figure 4(Left). 19 Its orientation-preserving symmetry group is Γ = ⟨︁ ρ, σ ⃓⃓ ρ5 = σ4 = ( ρσ )2 = e⟩︁ .
+
+and we choose the normal subgroup 
+
+K =⟨︂ g(︁ (σρ −1)2ρ−1)︁ 2g−1 | g ∈ Γ⟩︂ . (18) This subgroup has index 120. The quotient group G = Γ /K is isomorphic to S5 and acts naturally on the induced tessellation of H2/K . This surface has genus 4 (see Figure 4(Right)) and supports the [[60 , 8, 4]] code. Using the identification G ∼= S5, consider the cyclic subgroup 
+
+A = ⟨a⟩ = {e, a, a 2} ∼= Z3, a = (1 2 3) .
+
+The group A acts freely on the qubits and on the vertex and face checks. This code has 60 physical qubits, 30 X-checks, and 24 Z-checks. The freeness of the A-action implies that every orbit has exactly three elements. Hence, there are 60 3 = 20 qubit orbits , 30 3 = 10 X-check orbits , 24 3 = 8 Z-check orbits .
+
+Choose one representative from each of these orbits to form a reference period cell C0. Its translates C0, C 1 = aC 0, C 2 = a2C0 partition the qubit and check labels into three period cells, cyclically permuted by a. Each cell contains 20 qubits and 18 checks, consisting of 10 vertex X-checks and 8 face Z-checks. Moreover, A acts through symmetries of the quotient tessellation, which preserve incidences and send vertices to vertices, edges to edges, and faces to faces. Since X-checks are associated with vertices and Z-checks with faces, the action also preserves the check types. The Pauli matrix entry associated with a check and a qubit is determined by their incidence and the check type. Therefore, simultaneously applying b ∈ A
+
+to both labels leaves this entry unchanged: Hbs,bq = Hs,q . Let s1, . . . , s 18 and q1, . . . , q 20 be the check and qubit representatives in C0. For ℓ ∈ Z3, define the 18 × 20 component matrix 
+
+Mℓ by Mℓ[i, j ] = Hsi,a ℓqj . The invariance under A gives Haxsi,a y qj = My−x[i, j ], with indices taken modulo 3. Therefore, ordering the checks and qubits by the cells C0, C 1, C 2 yields the PPCM 
+
+H=
+
+⎡⎣
+
+M0 M1 M2
+
+M2 M0 M1
+
+M1 M2 M0
+
+⎤⎦ .
+
+This 54 × 60 matrix gives a one-dimensional SC representation with coupling length L = 3. 
+
+Example 5.5 (The [[360 , 38 , 8]] hyperbolic surface code [5]) . The {5, 4} tessellation is used again along with the subgroup 
+
+K =⟨︁ gwg −1 | g ∈ Γ⟩︁ , w = ( σρ 2σ)2(ρ−1σ−2ρ−1)2,
+
+which is torsion-free and has index 720. The quotient group is G = Γ /K ∼= Z2 × A6. The surface H2/K has genus 19. Under a suitable identification of G with Z2 × A6, the images of the generators are ¯ ρ = (0 , (1 2 3 4 5)) , and ¯ σ = (1 , (1 2)(3 5 6 4)). Consider the subgroup 
+
+A = Z2 × ⟨ (1 2 3) , (4 5 6) ⟩ ∼= Z2 × Z3 × Z3.
+
+20 This subgroup has order 18 and acts freely on the qubits and on the vertex and face checks 1.The code has 360 physical qubits, 180 X-checks, and 144 Z-checks. Choosing one represen-tative from each A-orbit gives a reference period cell C0 containing 20 qubits and 18 checks, consisting of 10 vertex X-checks and 8 face Z-checks. For x = ( ε, u, v ) ∈ Z2 × Z3 × Z3, write 
+
+ax = ( ε, (1 2 3) u(4 5 6) v), Cx = axC0.
+
+These translates partition the qubit and check labels into 18 period cells. As in the previous example, the action preserves incidences and check types, and therefore preserves the entries of the Pauli parity-check matrix. Let s1, . . . , s 18 and q1, . . . , q 20 be the check and qubit representatives in C0. Define the 18 × 20 component matrices by Mx[i, j ] = Hsi,a xqj . To make these entries explicit, let τ = ¯ρ¯σ. The qubits, vertex checks, and face checks are indexed by the respective left coset spaces 
+
+G/ ⟨τ ⟩, G/ ⟨¯σ⟩, G/ ⟨¯ρ⟩.
+
+Let e1, . . . , e 20 , v1, . . . , v 10 , and f1, . . . , f 8 be elements of G representing the cosets chosen for 
+
+C0 in these three spaces, respectively. Write qj = ej ⟨τ ⟩ and order the checks so that the ten vertex checks si = vi⟨¯σ⟩ occupy rows 1 , . . . , 10. The first face check is therefore in row 11, so the face check in row i is si = fi−10 ⟨¯ρ⟩ for 11 ≤ i ≤ 18. With this ordering, the entries of all 18 component matrices are given by 
+
+Mx[i, j ] = 
+
+⎧⎪⎪⎪⎨⎪⎪⎪⎩
+
+X, if 1 ≤ i ≤ 10 , and axej ⟨τ ⟩ = vi ¯σt⟨τ ⟩ for some t ∈ { 0, 1, 2, 3},
+
+Z, if 11 ≤ i ≤ 18 , and axej ⟨τ ⟩ = fi−10 ¯ρt⟨τ ⟩ for some t ∈ { 0, 1, 2, 3, 4},
+
+I, otherwise .
+
+As t varies, the cosets vi ¯σt⟨τ ⟩ enumerate the four edges incident to the vertex vi⟨¯σ⟩, and the cosets fk ¯ρt⟨τ ⟩ enumerate the five edges on the boundary of the face fk⟨¯ρ⟩. Invariance under 
+
+A gives Haxsi,a y qj = My−x[i, j ], where subtraction is taken componentwise modulo 2, 3, and 3. Ordering the cells lexicographically by ( ε, u, v ) yields 
+
+H =[︃ B0 B1
+
+B1 B0]︃ , with Bε =
+
+⎡⎣
+
+Nε, 0 Nε, 1 Nε, 2
+
+Nε, 2 Nε, 0 Nε, 1
+
+Nε, 1 Nε, 2 Nε, 0
+
+⎤⎦ , and Nε,u =
+
+⎡⎣
+
+Mε,u, 0 Mε,u, 1 Mε,u, 2
+
+Mε,u, 2 Mε,u, 0 Mε,u, 1
+
+Mε,u, 1 Mε,u, 2 Mε,u, 0
+
+⎤⎦
+
+The blocks Nε,u and Bε have sizes 54 × 60 and 162 × 180, respectively. Thus, H is 324 × 360 giving a three-dimensional SC representation with coupling lengths ( L1, L 2, L 3) = (2 , 3, 3). 
+
+# 6 Puncturing and shortening SC codes 
+
+We recall the classical operations of puncturing and shortening and explain how they can be combined in the CSS setting [9]. We formulate these operations for arbitrary sets of positions, which will allow us to consider periodic patterns of removed qubits. Let C ⊆ Fn 
+
+> 2
+
+be a binary linear code, and let E ⊆ { 1, . . . , n } be a set of positions. Denote by πE : Fn 
+
+> 2
+
+−→ Fn−| E|
+
+> 2
+> 1The freeness of this action can be verified by a direct group-theoretic calculation, whose details we omit for brevity.
+
+21 the projection that deletes the entries at the positions in E, keeping the remaining entries in their original order. The puncturing and shortening of C at E are defined as 
+
+Punc E (C) := {πE (c) : c ∈ C} ,
+
+Short E (C) := {πE (c) : c ∈ C , ce = 0 for every e ∈ E},
+
+Thus, puncturing deletes the selected entries from every codeword, while shortening first restricts to codewords that vanish at the selected positions and then deletes those entries. These operations satisfy the duality identities [9, Proposition 1] 
+
+Punc E (C)⊥ = Short E (C⊥) and Short E (C)⊥ = Punc E (C⊥). (19) Now consider a CSS code on n qubits, with BPCMs HX and HZ. Write CX = rs F2 (HX), CZ =
+
+rs F2 (HZ), for which we have CX ⊆ C ⊥ 
+
+> Z
+
+. Using (19), we obtain 
+
+Punc E (CX) ⊆ Punc E (C⊥ 
+
+> Z
+
+) = Short E (CZ )⊥. (20) Consequently, C′ 
+
+> X
+
+= Punc E (CX) and C′ 
+
+> Z
+
+= Short E (CZ) define a CSS code on the n − | E|
+
+remaining qubits. Note here that C′′  
+
+> X
+
+= Short E (CX) and C′′  
+
+> Z
+
+= Punc E (CZ) also define a CSS code, and in what follows, everything that holds for one also holds for the other. These paired operations preserve CSS commutation [9, Theorem 4]. They are applied to the spaces spanned by the checks; in particular, computing shortening may require taking linear combinations of check rows to cancel their entries at the positions in E before deleting the corresponding columns. For surface codes with qubits on edges, X-checks at vertices, and Z-checks at faces, these constructions have a geometric interpretation. Indeed, for an admissible single-edge move, puncturing CX and shortening CZ deletes the edge and merges its two incident faces. Shortening CX and puncturing CZ instead contracts the edge and identifies its endpoints [17, Section IV A]. We will study these operations on periodic sets of qubits and determine conditions under which the resulting code admits an SC representation. We have the following. 
+
+Theorem 6.1. Let Q be a CSS code on n qubits, with stabilizer spaces CX and CZ, and suppose that Q has an SC representation with translation group A = ZL1 × · · · × ZLd , where 
+
+Li ≥ 2. Let B ≤ A be a subgroup with B ∼= ZM1 × · · · × ZMt , where t ≥ 1 and Mj ≥ 2.Let E ⊆ { 1, . . . , n } be invariant under B, that is b(E) = E for all b ∈ B. Then, the CSS code Q′ defined from the stabilizer spaces C′ 
+
+> X
+
+= Punc E (CX) and C′ 
+
+> Z
+
+= Short E (CZ) has an SC representation. Proof. Let Q′ = {1, . . . , n } \ E be the qubit labels for Q′. By assumption, A acts freely on these qubits. Since E is B-invariant, its complement Q′ is also B-invariant, and the restricted action of B on Q′ remains free. For v ∈ Fn 
+
+> 2
+
+and b ∈ B let b · v denote the vector obtained by permuting the entries of v according to the action of b on the Q′. Since E is B-invariant, deleting the positions in E commutes with this action, that is, πE (b · v) = b · πE (v). Consequently, both C′ 
+
+> X
+
+= Punc E (CX), C′ 
+
+> Z
+
+= Short E (CZ) are B-invariant. Indeed, if u = πE (x)with x ∈ C X, then b · u = b · πE (x) = πE (b · x) ∈ C ′
+
+> X
+
+, since b · x ∈ C X. Similarly, if z ∈ C Z
+
+satisfies ze = 0 for all e ∈ E, then b · z ∈ C Z and ( b · z)e = 0 for every e ∈ E.Let H′ be the PPCM defined by C′ 
+
+> X
+
+and C′ 
+
+> Z
+
+corresponding to Q′. The rows of H′ are indexed by ( b, j ) ∈ B × { 1, . . . , r }, where r is such that g1, . . . , g r give a generating set for 22 C′
+
+> X
+
+, C′
+
+> Z
+
+. That is, these generators correspond to b = 0. Then B acts by translation on these rows, that is, a · (b, j ) = ( a + b, j ). This action is clearly free. Translating a check ( b, j ) and qubit q by the same element a, we have that 
+
+H′ 
+
+> a·(b,j ),a ·q
+
+=(︂ a · (b · gj ))︂ a·q =(︁ b · gj)︁ q = H′ 
+
+> (b,j ),q
+
+(21) for every a, b ∈ B, 1 ≤ j ≤ r, and q ∈ Q′. Therefore, B acts freely on both the row labels and the qubit labels of H′ and preserves its entries. Since B ∼= ZM1 × · · · × ZMt with Mj ≥ 2, the free-action criterion gives a t-dimensional SC representation of H′ after permuting its rows and columns. This proves the claim. The construction in the proof of the preceding theorem may introduce redundant rows, depending on the chosen generators g1, . . . , g r and their translates under B. For particular codes, a suitable choice of check representatives allows us to obtain SC PPCM without introducing repeated checks. We illustrate this in the toric code, where the paired puncturing and shortening operations admit a geometric interpretation as edge deletions and contractions of the lattice. This interpretation also provides a natural choice of local checks for constructing an SC representation of the modified code. We now describe the geometric interpretation of paired puncturing and shortening in the toric code. Geometric descriptions of lattice modifications associated with qubit removal have previously been considered, for instance, in [17, Section IV A]. Qubits are placed on edges, with an X-type check gX 
+
+> v
+
+=∏︁ a∋v Xa at each vertex v and a Z-type check gZ 
+
+> f
+
+=∏︁ a∈∂f Za on each face f . Let e be the highlighted edge in Figure 5, with endpoints v1, v 2 and incident faces 
+
+f1, f 2. The two paired operations on this qubit correspond to the local lattice modifications shown below. Whenever a product acts trivially on e, we identify it with the operator on the remaining qubits obtained by omitting that identity factor. 
+
+f1 f2
+
+v1
+
+v2
+
+f3
+
+v1
+
+v2
+
+f1 f2
+
+v1
+
+v2
+
+f1
+
+v3
+
+f2
+
+Figure 5: Local lattice modifications induced by paired puncturing and shortening in the toric code. Top: deleting the highlighted edge merges f1 and f2 into a face f3. Bottom: contracting the highlighted edge identifies v1 and v2 into a vertex v3.Consider first the operation C′ 
+
+> X
+
+= Punc e(CX) and C′ 
+
+> Z
+
+= Short e(CZ). Puncturing removes the factor Xe from each vertex check containing e, while leaving the other vertex checks 23 unchanged. On the other hand, the only face checks containing e are gZ 
+
+> f1
+
+and gZ 
+
+> f2
+
+. Their product cancels the two factors Ze, giving the new check gZ 
+
+> f3
+
+= gZ 
+
+> f1
+
+gZ 
+
+> f2
+
+. Together with the unchanged face checks, this product generates Short e(CZ). Its support is the boundary of the face f3 obtained by merging f1 and f2 after deleting e. Thus the resulting checks are precisely the vertex and face checks of the lattice in the top-right corner. Now consider the operation 
+
+C′′  
+
+> X
+
+= Short e(CX) and C′′  
+
+> Z
+
+= Punc e(CZ). The only vertex checks containing e are gX 
+
+> v1
+
+and gX 
+
+> v2
+
+.Their product cancels the two factors Xe, giving gX 
+
+> v3
+
+= gX 
+
+> v1
+
+gX 
+
+> v2
+
+. Together with the unchanged vertex checks, this product generates Short e(CX). Geometrically, it is the check at the vertex 
+
+v3 obtained by contracting e and identifying its endpoints v1 and v2. Meanwhile, puncturing removes Ze from the two incident face checks, which remain separate checks associated with 
+
+f1 and f2. The resulting checks therefore describe the contraction of the edge shown in the bottom-right corner. 
+
+Example 6.2 (Periodic puncturing–shortening of the toric code) . Consider the toric code on a 6 ×6 square lattice with opposite boundaries identified. Its translation group is A = Z6 ×Z6.We consider the subgroup 
+
+B = {(2 i, 2j) | i, j ∈ Z3} ∼= Z3 × Z3.
+
+Thus, the generators of B translate the lattice by two spacings in the horizontal and vertical directions, respectively. In vertex labels, the action is (2 i, 2j) · (x, y ) = ( x + 2 i, y + 2 j),
+
+with both entries taken modulo 6. Let ev 
+
+> x,y
+
+denote the vertical edge joining ( x, y ) to ( x, y + 1). With a suitable choice of origin, the selected edges in Figure 6 form the set E = {ev1+2 i, 2j |
+
+i, j ∈ Z3}. This set consists of nine edges and is a single orbit under B, so it is B-invariant. We apply the two periodic puncturing–shortening operations to this same set E, obtaining the lattice modifications shown in (b) and (c) of Figure 6. a) b) c) Figure 6: Periodic lattice modifications of the toric code. (a) The original lattice. (b) The lattice associated with C′ 
+
+> X
+
+= Punc E (CX) and C′ 
+
+> Z
+
+= Short E (CZ). (c) The lattice associated with 
+
+C′′  
+
+> X
+
+= Short E (CX) and C′′  
+
+> Z
+
+= Punc E (CZ). By Theorem 6.1, both modified CSS codes admit SC representations. Since the resulting lattices remain periodic under B, we can also use the description in terms of period cells de-veloped above for surface codes to obtain such representations using their natural vertex and 24 face checks, without introducing repeated copies of the checks. Recall that this description assigns qubits and checks to period cells related by translations. The interactions between these cells determine the component matrices, and ordering the checks and qubits by cells produces the SC structure. The choice of period cells and the assignment of qubits and checks to them are not unique. Figure 7 illustrates one possible choice for the original and modified lattices; the corresponding PPCMs can then be assembled from these assignments. In each case, the qubits assigned to the displayed cell are those carried by solid edges. Dashed edges carry qubits assigned to neighboring cells and are included to show how the checks interact with those cells. The black vertices indicate the assigned vertex checks, and the face labels indicate the assigned face checks. 
+
+fx,y 
+
+vx,y 
+
+f 3
+
+> x,y
+
+f 1 
+
+> x,y
+
+f 2 
+
+> x,y
+
+f 1 
+
+> x,y
+
+f 2
+
+> x,y
+
+f 3 
+
+> x,y
+
+f 4
+
+> x,y
+
+v1
+
+> x,y
+
+v3
+
+> x,y
+
+v2
+
+> x,y
+
+v4
+
+> x,y
+
+v1
+
+> x,y
+
+v3
+
+> x,y
+
+v2
+
+> x,y
+
+Figure 7: Cell assignments for the original toric lattice (left), the lattice after periodic edge deletion (middle), and the lattice after periodic edge contraction (right). The original lattice has 36 cells, related by translations in A = Z6 × Z6. Each cell contains two qubits and two assigned checks: one vertex check and one face check. After either periodic puncturing–shortening operation, the resulting lattice has nine period cells, related by translations in B ∼= Z3 × Z3. Each of these cells contains seven qubits and seven assigned checks. Puncturing CX and shortening CZ gives four vertex checks and three face checks per cell, whereas shortening CX and puncturing CZ gives three vertex checks and four face checks per cell. 
+
+# 7 Conclusions and future directions 
+
+In this work, we developed a geometric approach to spatially coupled quantum LDPC codes, complementing existing algebraic constructions. We showed that periodic local stabilizer check patterns on Euclidean tessellations admit multidimensional tail-biting spatially cou-pled representations, and established a general characterization of such representations in terms of free abelian group actions on the check and qubit labels of a Pauli parity-check ma-trix. This characterization allowed us to extend the framework beyond Euclidean geometry to stabilizer codes defined on finite quotients of hyperbolic tessellations. We also showed that spatially coupled representations are preserved under suitable periodic puncturing and shortening operations on CSS codes. Together, these results identify the symmetries of the check–qubit incidence structure as the underlying mechanism responsible for spatial coupling. An important feature of our framework is that the spatially coupled representation is not unique. In particular, a given stabilizer code may admit several compatible abelian sub-25 group actions, each inducing a different partition of its qubits and checks into period cells. The choice of subgroup, together with the choice of orbit representatives, determines the coupling dimensions, coupling lengths, component matrices, and coupling memory. Conse-quently, the same code may admit multiple spatially coupled descriptions with substantially different structural properties. This flexibility suggests studying the space of admissible sub-group actions and developing systematic methods for selecting representations according to prescribed criteria, such as small coupling memory, sparse component matrices, or favorable period-cell sizes. A particularly promising direction is to exploit these group-theoretic representations for Tanner graph analysis and code optimization. The action of a finite abelian group allows the Tanner graph to be described through a smaller quotient graph together with group-valued labels encoding the interactions between cells. This representation could facilitate the iden-tification and enumeration of short cycles through algebraic conditions on the corresponding group elements, providing a geometric and group-theoretic alternative to direct analysis of the full Tanner graph. Although different SC representations of a fixed parity-check matrix necessarily preserve its cycle structure, they may offer different ways to analyze that structure efficiently. More importantly, these descriptions could be incorporated into the design and optimization of new QLDPC codes, where subgroup selection, coupling patterns, and suitable modifications of the underlying check–qubit incidence structure may be used to control short cycles and other graph properties relevant to decoding. Another important direction concerns quantum decoding. In classical coding theory, spatial coupling has led to significant improvements in iterative decoding, including thresh-old saturation and the development of efficient windowed decoding algorithms. While these advantages do not automatically extend to tail-biting SC-QLDPC codes, the geometric struc-ture identified here provides a possible starting point for developing decoding algorithms that exploit the organization of checks and qubits into periodically interacting cells. In particu-lar, the choice of acting subgroup may influence coupling memory, the size of local decoding windows, and the organization of message-passing updates. This raises the possibility of developing localized, parallel, or suitably scheduled decoding strategies adapted to the SC representation. Investigating whether such strategies can improve decoding complexity, la-tency, or error-correction performance, while accounting for the degeneracy and short-cycle structure of QLDPC codes, is a natural direction for future work. More broadly, the geometric approach developed here suggests that spatial coupling can be viewed not only as a method for constructing quantum codes, but also as a structural tool for studying existing code families. Understanding how the geometry and symmetries of a stabilizer code can be used to select, optimize, and exploit its spatially coupled representations may provide new connections between geometric code constructions, algebraic coding theory, and quantum decoding. 
+
+# References 
+
+[1] M. Bj¨ orklund, T. Hartnick, and F. Pogorzelski. Aperiodic order and spherical diffraction, II: translation bounded measures on homogeneous spaces. Mathematische Zeitschrift ,300:1157–1201, 2022. 26 [2] H. Bombin and M. A. Martin-Delgado. Topological quantum distillation. Physical Review Letters , 97(18):180501, Oct 2006. [3] S. Bravyi, A. W. Cross, J. M. Gambetta, D. Maslov, P. Rall, and T. J. Yoder. High-threshold and low-overhead fault-tolerant quantum memory. Nature , 627:778–782, 2024. [4] S. Bravyi, M. B. Hastings, and S. Michalakis. Topological quantum order: Stability under local perturbations. Journal of Mathematical Physics , 51(9):093512, 2010. [5] N. P. Breuckmann and B. M. Terhal. Constructions and noise threshold of hyperbolic surface codes. IEEE Transactions on Information Theory , 62(6):3731–3744, 2016. [6] N. P. Breuckmann, C. Vuillot, E. Campbell, A. Krishna, and B. M. Terhal. Hyperbolic and semihyperbolic surface codes for quantum storage. Quantum Science and Technol-ogy , 2(3):035007, 2017. [7] S. Cammerer, V. Aref, L. Schmalen, and S. ten Brink. Triggering wave-like convergence of tail-biting spatially coupled LDPC codes. In 2016 Annual Conference on Information Science and Systems (CISS) , pages 93–98. IEEE, 2016. [8] D. Gottesman. Fault-tolerant quantum computation with constant overhead. Quantum Information and Computation , 14(15–16):1338–1371, 2014. [9] M. Grassl. New quantum codes from CSS codes. Quantum Information Processing ,22:86, 2023. [10] M. Hagiwara, K. Kasai, H. Imai, and K. Sakaniwa. Spatially coupled quasi-cyclic quan-tum LDPC codes. In 2011 IEEE International Symposium on Information Theory Pro-ceedings , pages 638–642, 2011. [11] A. R. Iyengar, P. H. Siegel, R. L. Urbanke, and J. K. Wolf. Windowed decoding of spatially coupled codes. IEEE Transactions on Information Theory , 59(4):2277–2292, 2013. [12] A. Jim´ enez Feltstr¨ om and K. S. Zigangirov. Time-varying periodic convolutional codes with low-density parity-check matrix. IEEE Transactions on Information Theory ,45(6):2181–2191, 1999. [13] A. Y. Kitaev. Fault-tolerant quantum computation by anyons. Annals of Physics ,303(1):2–30, 2003. [14] B. Kolbe and M. E. Evans. Isotopic tiling theory for hyperbolic surfaces. Geometriae Dedicata , 212:177–204, 2021. [15] S. Kudekar, T. J. Richardson, and R. L. Urbanke. Threshold saturation via spatial coupling: Why convolutional LDPC ensembles perform so well over the BEC. IEEE Transactions on Information Theory , 57(2):803–834, 2011. [16] S. Kudekar, T. J. Richardson, and R. L. Urbanke. Spatially coupled ensembles uni-versally achieve capacity under belief propagation. IEEE Transactions on Information Theory , 59(12):7761–7813, 2013. 27 [17] D. Lee and B. Yoshida. Randomly monitored quantum codes. PRX Quantum , 7:020352, 2026. [18] R. Letzter. Landmark IBM error correction paper published on the cover of Nature. [19] B. Martelli. Hyperbolic geometry, surfaces, and 3-manifolds. Lecture notes, 2013. Version of September 30, 2013. [20] D. G. M. Mitchell, M. Lentmaier, and D. J. Costello, Jr. Spatially coupled LDPC codes constructed from protographs. IEEE Transactions on Information Theory , 61(9):4866– 4889, 2015. [21] P. Panteleev and G. Kalachev. Asymptotically good quantum LDPC codes. IEEE Transactions on Information Theory , 68(11):7334–7349, 2022. [22] D. Poulin and Y. Chung. On the iterative decoding of sparse quantum codes. Quantum Information and Computation , 8(10):987–1000, 2008. [23] S. Vijay, J. Haah, and L. Fu. A new kind of topological quantum order: A dimensional hierarchy of quasiparticles built from stationary excitations. Physical Review B , 92(23), Dec. 2015. [24] S. Yang and R. Calderbank. Spatially-coupled QLDPC codes. Quantum , 9:1693, 2025. [25] G. M. Ziegler. Lectures on Polytopes , volume 152 of Graduate Texts in Mathematics .Springer-Verlag, New York, 1995. 28

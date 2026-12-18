@@ -1,0 +1,545 @@
+Title: Clifford simulator for quantum error correction under non-Pauli device noise
+
+URL Source: https://arxiv.org/pdf/2612.26838v1
+
+Published Time: Thu, 17 Dec 2026 03:46:50 GMT
+
+Number of Pages: 10
+
+Markdown Content:
+# A Clifford simulator for quantum error correction under non-Pauli device noise 
+
+Manav Seksaria 1, ∗ and Anil Prabhakar 1, †
+
+> 1
+
+Department of Electrical Engineering, Indian Institute of Technology Madras, Chennai, India 
+
+(Dated: December 17, 2026) Quantum error correction workflows face two persistent bottlenecks: a physics gap, where fast Pauli-frame simulators rely on distorting Pauli twirls to approximate realistic non-Pauli device noise, and a fragmentation gap across separate simulators, detector error model (DEM) builders, decoders, and noise-calibration tools. We present qliff , a library that compiles a Clifford circuit and its physical noise model once into a unified program. Without twirling, its frame sampler tracks reset branches (amplitude damping), leakage, atom loss, hidden-state correlated noise, and coherent over-rotations up to fourth order, falling back to a stratified quasi-probability tableau sampler for signed-weight channels. The same program drives twirl-free DEM generation with reusable structure across parameter updates, multiple integrated decoders, rare-event estimators, fault analysis and circuit rewriting, and we use it to fit noise models to the shots of devices. On single-threaded benchmarks for a distance-11, 11-round surface-code memory, qliff outperforms reference implementations across every stage: frame sampling is 7 .3× faster than Stim ; matching decoders are up to 2 × faster than PyMatching ; BP+OSD is 39 × faster than ldpc ; and A∗ search is 35 × faster than tesseract-decoder . At distance 7, its fault-distance search is 180 × faster than 
+
+Stim , establishing a unified, high-throughput foundation for realistic fault-tolerance studies. 
+
+I. INTRODUCTION A. Two gaps 
+
+A study of quantum error correction samples a noisy Clifford circuit many times and decodes each shot. Astabilizer tableau simulates such a circuit in polynomial time [1]. Stim [2] samples in bulk: it runs the tableau once for a reference run and then moves batches of Pauli frames through the circuit. A detector error model (DEM) then lists the faults of a circuit as independent mechanisms [3]. Several open packages provide us vari-ous kinds of decoders: PyMatching does minimum-weight perfect matching (MWPM) [4] and correlated matching, here XPM [5, 6], the ldpc package has belief propagation (BP) with ordered-statistics decoding (OSD) or localized statistics decoding (LSD) [7–9], and tesseract-decoder 
+
+searches for the most probable error [10, 11]. This tool chain has two gaps. The first, the physics gap , is the noise. A Pauli frame accepts only Pauli noise, and relaxation to the ground state and leakage are not Pauli channels [2]. Real de-vices have both, along with coherent errors, atom loss and noise that is correlated in spacetime. The usual an-swer is a Pauli twirl [12], the average of a channel over conjugation by all Paulis. However, the twirl can distort relaxation [12] and coherent errors [13]. The exact answer would require us to write a channel as a signed mixture of stabilizer operations, which Refs. [12, 14] sample with one tableau for each shot, and a tableau takes more time than a frame (Sec. V A). The second, the issue of fragmentation , is the separa-tion of the tools. The sampler, the DEM, each decoder,   
+
+> ∗Corresponding author: manavs@ee.iitm.ac.in
+> †anilpr@ee.iitm.ac.in
+
+and the noise parameters of a device come from differ-ent tools with different formats. A user who wants the logical error rate of a code on a given device must write the noise model of that device by hand, and no tool of Sec. I C fits a non-Pauli noise model to the shots of the device. This work presents qliff 1, a library that addresses both gaps with one compiled program (Fig. 1). 
+
+B. Thesis and main results 
+
+A circuit and its noise are compiled once into four ta-bles, which hold both Pauli and non-Pauli noise in a sin-gle format. 
+
+Stim , PyMatching , the ldpc package and 
+
+tesseract-decoder are the reference tools of this work. For a surface-code memory of distance 11 on one processor thread, each reference tool is slower than qliff, in some cases by multiple orders (Table I). Section V gives the times, the other distances and the conditions. Our key contributions are: 1. qliff, a Clifford simulator that samples relaxation, leakage, atom loss and coherent errors without a Pauli twirl; with Pauli noise, it samples each shot faster than Stim (Table I). 2. A frame sampler that follows each shot as a change from one noiseless reference, even after a reset or a leak that occurs in only some shots (Secs. III B 1 and III B 2). 3. Coherent errors that add in angle and not in prob-ability: rotations with the same effect on the detec-tors are combined before they become a probabil- 
+
+> 1https://github.com/plutoniumm/qliff arXiv:2612.26838v1 [quant-ph] 16 Dec 2026
+
+2      
+
+> start
+> Code Noise Program Frame sampler Tableau sampler Shots Decoders DEM Fault analysis, rewriting Device shots Fit
+> compile fallback
+> legend
+> Input Program Shots Result
+
+FIG. 1. The flow of qliff, from the start at the left. The dashed arrow is the fallback of a shot from the frame sampler to the tableau sampler. The dotted arrow is a noise model that we fit to the shots of a device. DEM is the detector error model. TABLE I. The ratio in each row is the time of the reference implementation divided by the time taken by qliff on a single thread, for a surface-code memory of distance d = 11 and 11 rounds in one basis. Section V gives the ratios at other distances. Operation Reference tool Ratio Sampling of one shot Frame sampler Stim 7.3 Tableau sampler Stim 3.0 Computation of one DEM First computation Stim 3.3 New parameters Stim 58 Decoding of one shot MWPM PyMatching 1.5 XPM PyMatching 1.9 BP ldpc 6.3 BP+OSD ldpc 39 BP+LSD ldpc 6.3 A∗ search tesseract-decoder 35 
+
+ity, so the result follows the exact value very closely even where a twirl diverges (Sec. III B 4, Fig. 4). 4. Decoders, fault analysis and circuit rewriting tools (Secs. IV B and IV D). 5. A noise model fitting method that replicates the physical behaviour of a device in a simulator, up to a measured accuracy [15]. 
+
+C. Background and positioning 
+
+Table II compares qliff with seven tools. Its last row is a feature that qliff does not have. Separate earlier works cover noise kinds other than in-dependent Pauli faults: relaxation as a reset branch, with a tableau for each shot [12] or in frames with a predicted reference [21]; leakage, crosstalk and stray interactions after a twirl [22]; correlated Pauli faults from hidden Markov models [23]; and Markovian errors with small rates, mapped to a DEM [13]. A density-matrix simula-tion takes any channel and is limited to small codes [24]. qliff puts these noise kinds into one format and one pair of samplers. 
+
+II. ARCHITECTURE 
+
+The samplers, the DEM and the decoders of one study need the same inputs: the circuit, the noise at each place of the circuit, and the detectors. qliff computes these inputs once and stores them as one program, so each tool reads the same noise. 
+
+A. Front end and core 
+
+A circuit is written once and sampled many times for shots, so the library has two parts: a front end in Python and a core in Rust. The compiler of the front end puts the circuit on a time line, gives each noise piece its error sites and wait times, and collects the four tables into the program. Table III shows three of them for a circuit without leakage: the error table, the record rows and the state table. The core holds the two samplers, the DEM and most of the decoders (Sec. III D). Code 1 is an example of a full end to end run of one surface code, along with noise injection and decoding. The channel of an error site on a state ρ is 
+
+E(ρ) = 
+
+> B
+
+∑︂ 
+
+> c=0
+
+wc Ec(ρ), w0 = 1 −
+
+> B
+
+∑︂ 
+
+> c=1
+
+wc, wc ∈ R (1) where the branch E0 is the identity, each other branch Ec
+
+is a reset gate or a Clifford gate, and one branch occurs in each shot (Sec. III B 3). Some noise changes the strength 3
+
+TABLE II. Features of qliff and of other tools. We refer to [2, 3] for Stim , [16] for Qiskit Aer (Aer ), [17] for Cirq and Refs. [18, 19] for QuTiP . Aer has the coherent rotation as the T gate of its extended-stabilizer method, and Cirq has the GPU through qsim [20]. The decoder packages are PyMatching [4, 6], ldpc [7, 9] and tesseract-decoder [10, 11]. Feature qliff Stim Aer Cirq QuTiP Decoder packages Stabilizer simulation in polynomial time ✓ ✓ ✓ ✓ – ✓
+
+Bulk sampling by Pauli frames ✓ ✓ – – – –In the stabilizer simulator: relaxation as a reset branch ✓ – ✓a – – –coherent rotation ✓ – ✓ – – –leakage and atom loss ✓ –b – – – –noise with a hidden state ✓ – – – – –DEM from a circuit ✓ ✓ – – – ✓
+
+MWPM decoder ✓ – – – – ✓
+
+Union-find decoder ✓ – – – – ✓
+
+BP decoders ✓ – – – – ✓
+
+Search and Max Likelihood decoders ✓ – – – – ✓
+
+GPU ✓ – ✓ ✓ ✓ –Soft measurement values as decoder input – – – – – ✓                        
+
+> aFor a coherence time T2that is not longer than the relaxation time T1, as a mixture of resets and unitary gates. The stabilizer method has a reset operation.
+> bThe circuit format has tagged errors that another simulator can read as leakage.
+> 1from qliff.codes import surface
+> 2from qliff.decoders import mwpm, tesseract
+> 3from qliff.noise import AD, Depolarize, Readout
+> 45memory = surface(5).memory(rounds=5) # X and Z
+> 6noise = (
+> 7Depolarize(1e-3)
+> 8+ AD(100e-6, 150e-6) # T1, Tphi
+> 9+ Readout(0.01, 0.03)
+> 10 )
+> 11 12 noisy = memory.noise(noise)
+> 13 shots = noisy.sample(100_000, seed=1)
+> 14 mwpm(shots).fails # {’X’: 2202, ’Z’: 1704}
+> 15 tesseract(shots).fails # {’X’: 1697, ’Z’: 1315}
+> 16 17 dem = noisy.dem() # 1679 and 1677 mechanisms
+
+Code 1. A surface-code memory with depolarizing noise, relaxation, dephasing and readout errors, sampled and decoded in both bases. The comments give the output. 
+
+of all noise during an experiment, as in a shot that puts the entire device in a high-noise state. A value mi of hidden state i multiplies the weights of the faults of a site that depend on it by 1 + βi(mi − 1), where βi is the strength, or more generally 
+
+m =∏︂ 
+
+> i
+
+[︁ 
+
+1 + βi(mi − 1) ]︁ . (2) 
+
+III. CORE ALGORITHMS A. Pauli frames 
+
+A Pauli frame updates only the qubits that a gate acts on, so one gate takes a constant number of operations. A tableau takes time proportional to the number of qubits per gate and memory proportional to its square [2]. The frame sampler runs the circuit once without noise to get a reference sample, from where all Pauli noisy runs are only frame sample differences. Our frame sampler differs from Stim in two ways. Stim saves each measurement flip, and at a detector instruction it reads the saved flips and adds them up. qliff’s frame sampler adds each flip to the bits of its detectors when it is measured, so it saves no records unless asked. For a detector that is the parity of two measurements, Stim saves both flips and adds them later, and the frame sampler adds each one to the same detector bit when it is measured. A Hadamard gate turns X into Z and Z into X. Stim 
+
+swaps the two rows of bits of the qubit, which moves the bits of every shot. qliff merely swaps the names of the two rows. 
+
+B. Non-Pauli noise 
+
+The frame sampler assumes that each shot is the ref-erence with a Pauli applied, the frame. Four kinds of noise break this: a reset that occurs in only some shots, a leaked qubit ( |11 ⟩ → | 02 ⟩), a channel with a negative weight, and a small coherent rotation. 4
+
+TABLE III. The error table, the record rows and the state table of one round of the distance-2 surface code in the Z
+
+basis: Qubits 0 to 3 are the data qubits and qubits 4 to 6 are the check qubits. The noise is depolarizing with p1 = 10 −3
+
+after one-qubit gates and p2 = 10 −2 after two-qubit gates, a readout error, and a 10% chance of high-noise state multiplies all fault weights by 5. Error table Site Place Qubits Branches wc (10 −4)    
+
+> ‘Site’ is the place where a fault can occur, after the gate in ‘Place’. Branches: the number of Paulis on these qubits other than the Iwith wcweights.
+
+0 after H 4 3 3.33 3 after CX 6, 1 15 6.67 4 after CZ 5, 0 15 6.67 7 after CX 4, 0 15 6.67 10 after CZ 5, 3 15 6.67 13 after H 6 3 3.33 Record rows Measurement Qubit pm(1 |0) pm(0 |1)        
+
+> One row for each measurement: the probabilities pm(1 |0) and
+> pm(0 |1) that a qubit in |0⟩or |1⟩has a measurement error.
+
+0 check 4 0.01 0.03 1 check 5 0.01 0.03 3 data 0 0.01 0.03 6 data 3 0.01 0.03 State table Hidden state Value Multiplier mi Start probability     
+
+> Each row is a value, with the multiplier miof the fault weights in Eq. (2) and the probability that a shot starts with it.
+
+0 0 1 0.9 0 1 5 0.1 
+
+1. Reset branches 
+
+The frame sampler simulates a shot as a noiseless run of the circuit, the reference, followed by a Pauli error. A Pauli error can change the sign of a stabilizer of the reference state, but it cannot create or remove one. A reset that occurs in only some shots, such as an am-plitude decay, can create one. Take a qubit q for which 
+
+Zq is not a stabilizer of the reference state, so a Zq mea-surement on the reference has a random outcome. After a reset of q in some shot, Zq is a stabilizer of the state of that shot. No Pauli error applied to the reference repro-duces this state, so a frame does not describe the shot. For such a shot we store the new stabilizer as a con-straint C = ( −1) xZq , where x is the X bit of the frame on q. A later measurement of Zq has two cases. If 
+
+Zq = ± s∏︁ j∈J Cj for a stabilizer s of the reference and constraints Cj of the shot, the outcome is that sign. If 
+
+Zq anticommutes with a constraint Cj , the outcome is random and Cj is removed. A gate leaves the constraints unchanged, because they are written in the basis of the reference, and that basis moves with the gates. A shot without such a reset has no constraints. 
+
+2. Leakage and atom loss 
+
+The gates of a circuit are defined on the two states of a qubit. A leaked qubit, or a qubit whose atom is lost, is outside these states, with several branching behaviours. 
+
+• A two-qubit gate on a pair in |11 ⟩ leaks one of its qubits with probability pleak .
+
+• A leaked qubit skips its one-qubit gates. 
+
+• A two-qubit gate with a leaked qubit is skipped, and the other qubit of the gate, the partner, can receive a rotation about a fixed axis. 
+
+• A measurement of a leaked qubit gives 1 with prob-ability pread .
+
+• A leaked qubit returns to the two states after a two-qubit gate with probability pseep , and at a reset with probability pret .
+
+• A lost atom gives a third outcome, “lost”, and stays lost until a new atom is loaded [25], which here happens at a reset with probability prefill .A leaked qubit does not take part in a two-qubit gate, while the reference applies the gate. To keep the shot a frame, the sampler fixes the value of the leaked qubit and stores it as a constraint. With that value fixed, the gate acts on the partner as a Pauli operator P . Skipping the gate in the shot then differs from the reference by P ,which the frame absorbs. 
+
+3. Signed weights and the tableau sampler 
+
+Some channels are quasi-probability distributions, such as a rotation by a general angle. A negative weight is not a valid probability, so these channels fall back to the tableau sampler. The tableau sampler stores one inverse tableau [2] for each shot and samples every site of Eq. (1). At a signed site , a site with a negative weight, it draws branch c with probability |wc|/Γ, where Γ = ∑︁ Bc=0 |wc|,and multiplies the weight of the shot by Γ sgn( wc) [14]. Over such signed shots , the weighted mean of an outcome is an unbiased estimate of its probability. Its variance grows as ∏︁ s Γ2 
+
+> s
+
+over the signed sites s [14]. For example, a rotation by an angle ϕ about Z is 
+
+Rϕ(ρ) = 
+
+> 3
+
+∑︂ 
+
+> k=0
+
+wk Skρ S −k, (3) with ∑︁ k wk = 1 and ∑︁ k wk ik = eiϕ . For 0 ≤ ϕ ≤ π/ 4the weights are 
+
+w2 = w3 = 14 (1 − cos ϕ − sin ϕ),w0 = w2 + cos ϕ, w1 = w2 + sin ϕ, 5and Γ = w0 + w1 − 2w2 = cos ϕ + sin ϕ, 
+
+equal to that of the decomposition into I, Z and S of [14]. For the T gate, ϕ = π/ 4 and (w0, w 1, w 2, w 3) = (0 .604 , 0.604 , −0.104 , −0.104) ,
+
+Γ = √2,
+
+so each T gate doubles the variance. The variance of a signed estimate can be reduced by stratifying the shots by their fault count k [26], here for an expectation ⟨f ⟩ of a Pauli. With the identity weight 
+
+ai and the summed fault weight bi = 1 − ai of site i,the signed mass of stratum k is computed, not sampled: 
+
+mk = [ xk]∏︁ i(ai + bix), the coefficient of xk in the prod-uct. In stratum k, every shot has the weight Γ P (k) σ,where Γ = ∏︁ i Γi, σ = ±1 is the product of the signs of the chosen fault branches, and P (k) is the probability of 
+
+k faults under the draw above. With the known mean sign rk = mk/(Γ P (k)) as a control variate, ˆ︂ 
+
+⟨f ⟩ =∑︂ 
+
+> k
+
+ΓP (k) yk, y = σf − β (σ − rk),
+
+where β is the variance-optimal coefficient, computed leaving one shot out. The number nk of shots of stra-tum k follows Neyman allocation, nk ∝ P (k) σk, with the standard deviation σk of y from a small pilot sample. The stratum k = 0 is exact. Stratifying does not lower Γ, so the variance that the signs add stays.  
+
+> 4. Over-rotations
+
+A coherent over-rotation by an angle θ about a unit axis ˆ n is the unitary 
+
+U = u0 I − i (uxX + uy Y + uz Z),u0 = cos θ 
+
+> 2
+
+, (ux, u y , u z ) = ˆ n sin θ 
+
+> 2
+
+.
+
+For one qubit, U is the unit quaternion q = ( u0, u). Aturn q1 = ( b0, b) followed by a turn q2 = ( a0, a) is the quaternion product 
+
+q2q1 =(︁ a0b0 − a · b, a 0b + b0a + a × b)︁ .
+
+At each of its gates, a qubit turns by θ = μ+s+η about its axis, with a fixed angle μ, a shot angle s ∼ N (0 , σ s)that is the same at all gates of a shot, and a gate angle 
+
+η ∼ N (0 , ν ) that is new at each gate. Each of the axes 
+
+X, Y and Z has its own μ. Each two-qubit gate also has a fixed error e−iH/ 2 after it, with H = ζ ZZ + a ZI +
+
+b IZ + c 
+
+> 2
+
+(XX + Y Y ). The four angles ζ, a, b and c are set by the user or by a fit. A small over-rotation at every gate, written as in Eq. (3), gives too many signed sites, so the frame sampler uses a method with no signed weights. Over-rotations whose errors flip the same detectors and observables are combined into one rotation, by multiplying their uni-taries. The non-identity amplitude α of the product gives the flip probability |α|2. For rotations about the same axis the angles add, θ =∑︁ l θl, and the flip probability is sin 2(θ/ 2). The interference of two error paths that differ by a stabilizer is kept up to fourth order in the angles. Sets of three or more errors are sixth order and are therefore left out. We stop at fourth order because it stays accurate at a relatively high error rate of 10%, even in simulations of low numerical precision such as fp4 . 
+
+> C. Detector error model without a twirl
+
+A decoder and a fit read the DEM, so the DEM must hold the non-Pauli noise of the program. Mechanism i
+
+of a DEM has a probability qi, a set of detectors that it flips and a set of observables that it flips [3]. Stim 
+
+computes a DEM by a pass that goes backward through the circuit and tracks which detectors an X or a Z on each qubit flips [3]. The DEM keeps the products of fault probabilities up to second order and omits terms of third order and higher. We use the same backward pass and differ in three points. 
+
+No twirl. A site of Paulis is used as it is. A reset branch enters the DEM as the Paulis that have the same effect on the state of its qubit without noise: 
+
+• On a qubit that is |0⟩ in every shot without noise, a reset to |0⟩ does nothing. 
+
+• On a qubit that is |1⟩, it is a flip with the full weight of the branch. 
+
+• On a qubit whose Z is random, it is an X, a Y or a Z, each with a quarter of the weight. 
+
+Combination. The branches of one site exclude each other, so their probabilities add. Different sites are in-dependent, so two probabilities q1 and q2 for the same flips combine to q1 + q2 − 2q1q2. Example: a qubit in |0⟩
+
+is measured two times, and one detector compares the two records. With pm(1 |0) = 0 .01, the mechanism has 
+
+q = 0 .01 + 0 .01 − 2(0 .01) 2 = 0 .0198. 
+
+Structure and parameters. The backward pass reads no parameter of the noise. The structure of the DEM is computed once, and new parameters change only the probabilities qi.Some noise needs additional rules in the DEM: 
+
+• A gate omission flips some detectors and makes k
+
+others random. The DEM holds it as 2 k mecha-nisms of equal probability. 
+
+• A site that depends on a hidden state uses the mean of m in Eq. (2). 
+
+• The exact rotation of Eq. (3) and leakage are not in the DEM. For the rotation, the library reports an error. Union-find, MWPM and XPM need mechanisms that flip two detectors or fewer. The DEM splits a larger mechanism along its X part and its Z part where the 6site permits. If not, it uses the most probable set of smaller mechanisms that gives the same flips. 
+
+D. Threads and processors 
+
+The samplers use all processor cores. The random numbers of a unit of 64 shots on the frame path, or of one shot on the tableau path, are keyed by the number of the unit, as in a counter-based generator [27], so one seed gives the same shots with any number of threads. The library chooses between the processor cores and a GPU for each call, from an estimate of the run time that depends on the size of the program and the number of shots. The estimate uses one measurement of the ma-chine: the thread count and the points where the GPU is faster. The accelerator hardware is used as follows. 
+
+• CUDA GPU (NVIDIA): both samplers, the BP decoders and the tensor-network decoder, with the precision of the processor. 
+
+• Metal GPU (Apple): the frame sampler, and the tableau sampler for unsigned programs. BP computes with a lower precision and an error bound on each message, and returns a decision only where the bound proves that the processor gives the same decision. The other shots go to the CPU. 
+
+• Vulkan GPU: the frame sampler. The BP and tensor-network decoders stay on the processor, if the GPU has no 64-bit floats. 
+
+• NPU: not used, because it computes with low pre-cision. On a GPU, the frame sampler gives other shots from the same distribution for the same seed. 
+
+IV. PLATFORM A. Noise and device models 
+
+Device models. A device model is a noise with one value of each parameter for each qubit, coupler, and gate which holds the: 
+
+• Parameters of the noise channels. 
+
+• Layout of the device. 
+
+• Duration of each operation. 
+
+• Way the device runs a circuit, for example a mea-surement without a reset. A user declares a device model: its layout, the parame-ters for each qubit and each coupler, and the duration of each operation. A device model finds a subgraph of its layout that holds a circuit, with each two-qubit gate on a coupler, and it rejects circuits that it cannot hold. Code 2 is an example that defines a device model, with three qubits in a line, and some noise channels.                 
+
+> 1from qliff import Circuit
+> 2from qliff.devices import Device
+> 3from qliff.noise import AD, Depolarize, Readout
+> 4from qliff.noise.base import Layout
+> 56dev = Device(
+> 7Depolarize(1e-4, {(0, 1): 3e-3, (1, 2): 5e-3}),
+> 8AD([80e-6, 90e-6, 70e-6], 100e-6), # T1, Tphi
+> 9Readout(0.01, 0.03),
+> 10 name="lab.line3", layout=Layout(3, [(0, 1), (1, 2)]),
+> 11 source="our calibration", date="2026-11-14"
+> 12 )
+> 13 14 ghz = Circuit(3).H(0).CX(0, 1).CX(1, 2).M(0, 1, 2)
+> 15 counts = ghz.noise(dev).sample(10_000, seed=1).counts()
+> 16 17 counts["000"] + counts["111"] # 9228
+
+Code 2. A device model of the user with three qubits in a line and two couplers, used as the noise of a circuit. The comment gives the output: the number of the 10 4 shots whose three outcomes are equal. 
+
+B. Codes, logical operations and decoders 
+
+Code builders are part of the library, so the circuit of a code, its noise and its decoder use one format. A code builder gives the checks and the logical operators of a code. Builders exist for these codes: 
+
+• the surface code, rotated and unrotated. 
+
+• the repetition code. 
+
+• the toric code. 
+
+• the colour code on a torus, and two more codes on triangular lattices. 
+
+• the Bacon-Shor code. 
+
+• hypergraph-product codes. 
+
+• bivariate-bicycle codes [28]. 
+
+• Clifford-deformed surface codes [29]. 
+
+• Arbitrary user defined stabilizers or gauge opera-tors’ codes. 
+
+Decoders. Decoders differ in the codes and the noise that they handle and in their speed, so the library has twelve: 
+
+• Union-find [30]. 
+
+• MWPM [4], XPM, correlated matching [5]. 
+
+• BP [7, 9], BP+OSD [7], BP+LSD [8]. 
+
+• A∗ search [10], Beam sweep [11]. 
+
+• Maximum likelihood (MLD), Tensor network [31]. 
+
+• Colour-code search. The tensor-network decoder stores the weights of the MLD as a matrix product state of limited bond dimen-sion, and it equals the MLD when bond dimension is unbounded. It differs from the decoder of [31], which contracts the tensor network of the surface code, such that our sweep runs over the mechanisms of any DEM. 7 
+
+> C. Small logical error rates
+
+Direct sampling needs about 1 /p L shots for a logical error rate pL, so the library has two estimators for small logical error rates that are too small to sample. The first is importance sampling. It makes faults more likely: the fault probability of every site is multiplied by a factor λ > 1, which the library chooses from a short pilot run. Shots with many faults are then drawn more often than in the real circuit, so a shot with k faults counts with the weight P (k)/Q (k). Here P (k) is the probability of k faults in the real circuit, and Q(k) is the probability of k faults when the fault probabilities are multiplied by the factor. Let fk be the fraction of the shots with k
+
+faults in which the decoder fails, which we take to be the same with and without the factor λ. The weighted mean is then unbiased: ∑︂ 
+
+> k
+
+Q(k) P (k)
+
+Q(k) fk =∑︂ 
+
+> k
+
+P (k) fk = pL.
+
+The second is multilevel splitting in the noise strength [32]. Take a ladder of strengths ϵ0 > ϵ 1 > · · · >ϵm, where ϵm is the strength of interest and ϵ0 is large enough to count failures directly. Then 
+
+pL(ϵm) = pL(ϵ0)
+
+> m
+
+∏︂ 
+
+> j=1
+
+pL(ϵj )
+
+pL(ϵj−1) ,pL(ϵj )
+
+pL(ϵj−1) = E[︃ Pϵj (S)
+
+Pϵj−1 (S)]︃ ,
+
+where Pϵ(S) is the probability of the fault set S at strength ϵ. In the average, S is drawn from the fault sets that fail at ϵj−1, each in proportion to its proba-bility Pϵj−1 (S). We then use Metropolis walks to draw these fault sets, each walk starting from a failure at ϵj−1. 
+
+> D. Fault analysis and rewriting
+
+A circuit that runs on a device raises three questions. 
+
+• What noise does the device have? 
+
+• Which faults make the circuit fail? 
+
+• Can the circuit be changed to need fewer gates for the same result? We answer the first by fitting the noise model to the shots of the device [15]. The tools of this section an-swer the other two: an analysis of the faults that flip an observable, and a rewriting of the circuit. 
+
+Fault distance. The fault distance [33] is the smallest number of mechanisms that flip an observable and no detector, 
+
+df = min {︁ |e| : He = 0 , Le ̸ = 0 }︁ , (4) where ei = 1 if mechanism i occurs and ei = 0 if not, 
+
+H and L are the binary matrices of the detectors and                     
+
+> TABLE IV. Speed-up of qliff in the search for the fault dis-tance dfof Eq. (4): the time of Stim over the time of qliff, as the mean over the Xbasis and the Zbasis. The circuits are memory experiments of drounds with depolarizing noise and readout errors of 10 −3, one run each. Circuit Speed-up Surface, d= 3 0.082 Surface, d= 5 5.0 Surface, d= 7 180
+
+of the observables that each mechanism flips. Table IV compares the search of qliff for df over all mechanisms with that of Stim . The two tools give the same df in all cases, and qliff is faster from distance 5. For a circuit with leakage, which the DEM omits, the tool adds each leak as one fault that can flip any subset of the detectors and observables that the leak can reach while it lasts, so 
+
+df is the minimum over these subsets too. 
+
+Malignant fault sets. We call a set of mechanisms ma-lignant if a given decoder predicts a wrong observable for it, after the malignant sets of fault locations of [34]. The tool lists all malignant sets of one or two mechanisms. The sum of their probabilities is the logical error rate at leading order, computed without shots. 
+
+Rewriting. The library rewrites a Clifford circuit into another circuit with identical results. It rests on the structure of the tableau: a block of Clifford gates on 
+
+n qubits maps each Pauli operator P to a Pauli opera-tor U P U †, so the images of ( X1, . . . , X n, Z 1, . . . , Z n) fix the block up to a global phase. The tableau is a binary 2n × 2n matrix with an additional 2 n sign bits. The li-brary reads this matrix for each block of a circuit and builds a new block with the same matrix from layers of gates, by Gaussian elimination over GF(2). For blocks of up to six qubits, it also searches for the block with the fewest two-qubit gates. If the circuit has detectors, the new block must also preserve the fault distance. The rewrites can be scored by one of two targets, and kept only if the score improves: 
+
+• The logical error rate. 
+
+• The number of gates and/or two-qubit gates.   
+
+> V. PERFORMANCE A. Sampling and DEM time
+
+The benchmarks are all run on an Apple M4 Max with 16 cores, with these packages: 
+
+• stim==1.16.0 
+
+• pymatching==2.4.0 
+
+• ldpc==2.4.1 
+
+• tesseract-decoder==0.1.1 
+
+Both samplers of qliff take less time for each shot 83 5 7 9 11 13 17 21  
+
+> distance d
+> 10 ¡2
+> 10 ¡1
+> 10 0
+> 10 1
+> 10 2
+> 10 3
+> 10 4
+> time of one shot ( ¹s)
+> Stim, tableau qliff, tableau Stim, frame qliff, frame
+
+FIG. 2. Time of one shot against the distance d, for a surface-code memory of d rounds in one basis, with depolarizing noise of 10 −3 after each gate, on one thread. Orange circles mark 
+
+Stim and blue triangles mark qliff; solid lines are the frame sampler and dashed lines the tableau sampler. We can see the growth rate for both simulators is approximately linear in log scale with qliff being the faster of the two by up to an order of magnitude. 
+
+than those of Stim at each distance, with the same noise (Fig. 2). 
+
+B. Decoding time 
+
+The matching decoders of qliff are up to 2 times faster than PyMatching , and the BP decoders of qliff are about 10 times faster than the ldpc package on average. The time grows with the distance at the same rate as in the reference tools, since the algorithms are the same, there-fore all gains are merely because of minor constant factor gains in code. The A ∗ search of qliff is well over an order of magnitude faster than tesseract-decoder at d = 11, and gains with size (Fig. 3). The tensor-network decoder, a novel implementation, also runs at d = 11 large cases on a GPU in a few μs for each shot on an NVIDIA GH-200. 
+
+C. Accuracy of coherent noise 
+
+A Pauli twirl turns a coherent over-rotation into a random Pauli flip, and the error then adds up in prob-ability and not in angle (Fig. 4). A qubit in |0⟩ has 
+
+⟨Z⟩ = cos( nϕ ) after n X gates that each over-rotate by 
+
+ϕ = 0 .1 rad. With the twirl, each gate flips the qubit with probability sin 2(ϕ/ 2), and ⟨Z⟩ = (cos ϕ)n instead. The values of qliff agree with cos( nϕ ) within 2 standard 3 5 7 9 11 13 17 21  
+
+> distance d
+> 10 ¡1
+> 10 0
+> 10 1
+> 10 2
+> 10 3
+> 10 4
+> 10 5
+> 10 6
+> 10 7
+> time of one shot ( ¹s)
+
+A ¤ search      
+
+> tesseract-decoder, A ¤search qliff, A ¤search
+> reference tool qliff
+
+FIG. 3. Time to decode one shot against the distance d,for a surface-code memory of d rounds in one basis, on one thread, with depolarizing noise of 10 −3. Orange circles mark 
+
+tesseract-decoder and blue triangles mark qliff. Each point is the smallest of five runs, and its bar reaches the largest. 0 5 10 15 20 25 30   
+
+> number of gates n
+> ¡101
+> Z®
+> exact, cos(0 :1n)qliff, Pauli twirl qliff
+
+FIG. 4. ⟨Z⟩ of a qubit after n gates, each an X gate with an over-rotation of 0 .1 rad. The line is the exact value cos(0 .1 n), blue triangles are qliff, and orange circles are qliff with each gate replaced by its Pauli twirl. 
+
+errors at every n, and the values of the twirl agree with (cos ϕ)n within 1 standard error. At n = 30 the ex-act value is −0.99 and the twirl gives 0 .86, so the twirl does not even get the sign correct, whereas qliff gives 
+
+−0.989 ± 0.0005. 
+
+VI. CONCLUSION 
+
+We introduced qliff , a single-program platform that eliminates both the Pauli-twirl approximation and toolchain fragmentation in Clifford-based quantum er-9ror correction studies. Our core contributions are: (1) a unified four-table representation for Pauli and non-Pauli noise, (2) a twirl-free frame sampler with signed-weight tableau fallback for relaxation, leakage, atom loss, cor-related noise, and coherent over-rotations, (3) twirl-free DEM construction with parameter-independent struc-tural reuse, (4) built-in code builders and all of the most common decoders operating on the same compiled pro-gram, and (5) fault analysis and fault-distance-preserving circuit rewriting. Across single-threaded surface-code benchmarks ( d =11), this architecture beats state-of-the-art reference tools by 7.3× in frame sampling and 58 × in DEM parameter reuse over Stim , up to 39 × in belief-propagation decoding over ldpc , 35 × in A∗ decoding over 
+
+tesseract-decoder , and 180 × in d = 7 fault-distance search, while executing GPU tensor-network decoding in a few microseconds per shot. Several current limitations define clear avenues for fu-ture work. Supporting soft measurement outcomes as decoder inputs (the single capability absent relative to existing reference stacks) will extend decoding accuracy for analog readout hardware. Incorporating leakage, ex-act coherent rotations, and dynamical hidden-state corre-lations (beyond mean multipliers) directly into the DEM will further align decoding priors with physical device noise. On the algorithmic side, mitigating the exponen-tial variance scaling (∏︁ s Γ2
+
+> s
+
+) of signed-weight quasi-probability sampling, extending malignant fault enumer-ation beyond two-mechanism sets, and scaling optimal two-qubit-gate circuit rewriting beyond six-qubit blocks will broaden applicability to larger non-Clifford and high-distance circuits. Finally, closing precision and feature gaps on Metal and Vulkan GPUs (including signed tableau execu-tion and cross-backend seed reproducibility) will make hardware-accelerated QEC simulation fully portable across heterogeneous compute architectures. 
+
+AUTHOR CONTRIBUTIONS 
+
+All authors contributed equally to this work. Large language models and Grammarly were used for gram-mar checking and language editing, bibliographic search, checking code and calculations. The authors checked all results and are fully responsible for the work. 
+
+ACKNOWLEDGMENTS 
+
+We would like to thank the Mphasis F1 Foundation for their financial support. 
+
+[1] S. Aaronson and D. Gottesman, Improved simulation of stabilizer circuits, Phys. Rev. A 70 , 052328 (2004). [2] C. Gidney, Stim: a fast stabilizer circuit simulator, Quan-tum 5, 497 (2021). [3] C. Gidney et al. , Stim, source code and documents, 
+
+https://github.com/quantumlib/Stim (2026). [4] O. Higgott and C. Gidney, Sparse Blossom: correcting a million errors per core second with minimum-weight matching, Quantum 9, 1600 (2025). [5] A. G. Fowler, Optimal complexity correction of corre-lated errors in the surface code (2013), arXiv:1310.0863 [quant-ph]. [6] O. Higgott et al. , PyMatching, source code and docu-ments, https://github.com/oscarhiggott/PyMatching 
+
+(2026). [7] J. Roffe, D. R. White, S. Burton, and E. Campbell, De-coding across the quantum low-density parity-check code landscape, Phys. Rev. Research 2, 043423 (2020). [8] T. Hillmann, L. Berent, A. O. Quintavalle, J. Eisert, R. Wille, and J. Roffe, Localized statistics decoding for quantum low-density parity-check codes, Nat. Commun. 
+
+16 , 8214 (2025). [9] J. Roffe et al. , LDPC, source code and documents, 
+
+https://github.com/quantumgizmos/ldpc (2026). [10] L. Aghababaie Beni, O. Higgott, and N. Shutty, Tesser-act: A search-based decoder for quantum error correction (2025), arXiv:2503.10988 [quant-ph]. [11] Google Quantum AI, tesseract-decoder, source code and documents, https://github.com/quantumlib/ tesseract-decoder (2026). [12] S. R. Garner, N. M. Myers, M. Wang, S. Stein, C. Liu, and A. Li, Simulation of thermal-relaxation noise for quantum error correction, Phys. Rev. Research 8, 023134 (2026). [13] J. Hines, C. Ostrove, K. Rudinger, S. Seritan, K. Young, R. Blume-Kohout, and T. Proctor, Simulating quantum error correction beyond Pauli stochastic errors (2026), arXiv:2603.18457 [quant-ph]. [14] R. S. Bennink, E. M. Ferragut, T. S. Humble, J. A. Laska, J. J. Nutaro, M. G. Pleszkoch, and R. C. Pooser, Unbi-ased simulation of near-Clifford quantum circuits, Phys. Rev. A 95 , 062337 (2017). [15] M. Seksaria and A. Prabhakar, Hierarchical learn-ing of device noise from syndrome data (2026), arXiv:2612.24639 [quant-ph]. [16] Qiskit contributors, Qiskit Aer, source code and doc-uments, https://github.com/Qiskit/qiskit-aer 
+
+(2026). [17] Cirq developers, Cirq, source code and documents, 
+
+https://github.com/quantumlib/Cirq (2026). [18] J. R. Johansson, P. D. Nation, and F. Nori, QuTiP: An open-source Python framework for the dynamics of open quantum systems, Comput. Phys. Commun. 183 , 1760 (2012). [19] QuTiP developers, QuTiP, qutip-qip and qutip-cupy, source code and documents, https://github.com/qutip 
+
+(2026). [20] Quantum AI team and collaborators, qsim, source code and documents, https://github.com/quantumlib/qsim 
+
+(2026). 10 
+
+[21] Y. Hou and G. S. Ravi, QuasiStim: Scalable accurate non-Pauli noise simulation for fault-tolerant quantum cir-cuits (2026), arXiv:2610.15975 [quant-ph]. [22] Google Quantum AI, Suppressing quantum errors by scaling a surface code logical qubit, Nature 614 , 676 (2023). [23] J. F. Kam, A. Southwell, S. Gicev, M. Usman, and K. Modi, Spatiotemporal Pauli processes: Quantum combs for modeling correlated noise in quantum error correction (2026), arXiv:2603.05474 [quant-ph]. [24] T. E. O’Brien, B. Tarasinski, and L. DiCarlo, Density-matrix simulation of small surface codes under current and projected experimental noise, npj Quantum Inf. 3,39 (2017). [25] H. Perrin, S. Jandura, and G. Pupillo, Quantum error correction resilient against atom loss, Quantum 9, 1884 (2025). [26] M. Myers II, M. H. Teo, R. Mishra, J. H. Chai, and H. K. Ng, Simulating general noise nearly as cheaply as Pauli noise (2025), arXiv:2512.07304 [quant-ph]. [27] J. K. Salmon, M. A. Moraes, R. O. Dror, and D. E. Shaw, Parallel random numbers: as easy as 1, 2, 3, in Pro-ceedings of 2011 International Conference for High Per-formance Computing, Networking, Storage and Analysis ,SC ’11 (2011) pp. 1–12. [28] S. Bravyi, A. W. Cross, J. M. Gambetta, D. Maslov, P. Rall, and T. J. Yoder, High-threshold and low-overhead fault-tolerant quantum memory, Nature 627 ,778 (2024). [29] A. Dua, A. Kubica, L. Jiang, S. T. Flammia, and M. J. Gullans, Clifford-deformed surface codes, PRX Quantum 
+
+5, 010347 (2024). [30] N. Delfosse and N. H. Nickerson, Almost-linear time de-coding algorithm for topological codes, Quantum 5, 595 (2021). [31] S. Bravyi, M. Suchara, and A. Vargo, Efficient algorithms for maximum likelihood decoding in the surface code, Phys. Rev. A 90 , 032326 (2014). [32] S. Bravyi and A. Vargo, Simulation of rare events in quantum error correction, Phys. Rev. A 88 , 062308 (2013). [33] P.-J. H. S. Derks, A. Townsend-Teague, A. G. Burchards, and J. Eisert, Designing fault-tolerant circuits using de-tector error models, Quantum 9, 1905 (2025). [34] P. Aliferis, D. Gottesman, and J. Preskill, Quantum accu-racy threshold for concatenated distance-3 codes, Quan-tum Inf. Comput. 6, 97 (2006).

@@ -48,17 +48,17 @@
 <section class="dpr-home-dashboard-card dpr-home-report-card">
   <div class="dpr-home-dashboard-header">
     <div>
-      <span class="dpr-home-dashboard-kicker">2026-12-15</span>
+      <span class="dpr-home-dashboard-kicker">2026-12-09 ~ 2026-12-18</span>
       <h3 class="dpr-home-dashboard-title">今日汇总</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">共 14 篇</strong>
+    <strong class="dpr-home-dashboard-count">共 3 篇</strong>
   </div>
   <dl class="dpr-home-dashboard-stats">
-    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>2 次</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>7</dd></div>
-    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>7</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>累计更新</dt><dd>1 次</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>精读</dt><dd>1</dd></div>
+    <div class="dpr-home-dashboard-stat"><dt>速读</dt><dd>2</dd></div>
   </dl>
-  <p class="dpr-home-dashboard-body">最近更新：2026-12-15 11:55:50 UTC<br>状态：成功</p>
+  <p class="dpr-home-dashboard-body">最近更新：2026-12-18 01:12:41 UTC<br>状态：成功</p>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-brief-card">
   <div class="dpr-home-dashboard-header">
@@ -69,9 +69,9 @@
     <strong class="dpr-home-dashboard-count">AI</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<p>今日精选14篇量子纠错论文，精读7篇、速读7篇，重点聚焦量子LDPC码的译码优化。</p>
-<p>最值得关注的是两篇满分/高分精读：通过剪枝退化故障实现量子LDPC码低延迟译码（10.0），以及利用提升结构的二进制量子LDPC码译码器（9.0）。</p>
-<p>普通读者可先读这两篇精读，了解量子纠错如何降低译码延迟与复杂度，再按需浏览4K低温流式综合征压缩、横向门结构定理等速读方向。</p>
+<p>12月9日至18日共处理3篇量子纠错论文，精读1篇、速读2篇，重点聚焦空间耦合量子LDPC码的几何方法。</p>
+<p>最值得看的是9.0分的《A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes》；另两篇速读分别为d&gt;q+1的量子MDS码，以及非Pauli噪声下的Clifford模拟器，均6.0分。</p>
+<p>建议普通读者先读精读论文的引言与结论，再按兴趣浏览两篇速读的摘要。</p>
   </div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-deep-card">
@@ -80,12 +80,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">精读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">7 篇</strong>
+    <strong class="dpr-home-dashboard-count">1 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults">Wider, not deeper: Low-latency decoding of quantum LDPC codes by pruning degenerate faults</span></li><li><span class="dpr-home-dashboard-paper-title" title="A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes">A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes</span></li><li><span class="dpr-home-dashboard-paper-title" title="Quantum Tanner Codes from Cube Complexes and Quaternionic Lattices">Quantum Tanner Codes from Cube Complexes and Quaternionic Lattices</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes">A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">qec-decoding <strong>5</strong></span><span class="dpr-home-dashboard-tag">logical-operations <strong>1</strong></span><span class="dpr-home-dashboard-tag">qldpc <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">qldpc <strong>1</strong></span></div>
 </section>
 <section class="dpr-home-dashboard-card dpr-home-skim-card">
   <div class="dpr-home-dashboard-header">
@@ -93,12 +93,12 @@
       <span class="dpr-home-dashboard-kicker">今日累计</span>
       <h3 class="dpr-home-dashboard-title">速读推荐</h3>
     </div>
-    <strong class="dpr-home-dashboard-count">7 篇</strong>
+    <strong class="dpr-home-dashboard-count">2 篇</strong>
   </div>
   <div class="dpr-home-dashboard-body">
-<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="A Streaming Architecture for Quantum Error Syndrome Compression at 4 Kelvin">A Streaming Architecture for Quantum Error Syndrome Compression at 4 Kelvin</span></li><li><span class="dpr-home-dashboard-paper-title" title="Structure theorem and angle bound for transversal gates of quantum codes">Structure theorem and angle bound for transversal gates of quantum codes</span></li><li><span class="dpr-home-dashboard-paper-title" title="Certified Training Removes Low-Weight Failures of Neural Quantum Error Correction Decoders">Certified Training Removes Low-Weight Failures of Neural Quantum Error Correction Decoders</span></li></ul>
+<ul class="dpr-home-dashboard-paper-list"><li><span class="dpr-home-dashboard-paper-title" title="Quantum MDS codes with $d&gt;q+1$">Quantum MDS codes with $d&gt;q+1$</span></li><li><span class="dpr-home-dashboard-paper-title" title="Clifford simulator for quantum error correction under non-Pauli device noise">Clifford simulator for quantum error correction under non-Pauli device noise</span></li></ul>
   </div>
-  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">qldpc <strong>4</strong></span><span class="dpr-home-dashboard-tag">qec-decoding <strong>2</strong></span><span class="dpr-home-dashboard-tag">logical-operations <strong>1</strong></span></div>
+  <div class="dpr-home-dashboard-tags"><span class="dpr-home-dashboard-tag">qec-decoding <strong>1</strong></span><span class="dpr-home-dashboard-tag">qldpc <strong>1</strong></span></div>
 </section>
 </div>
 

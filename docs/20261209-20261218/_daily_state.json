@@ -1,0 +1,57 @@
+{
+  "date": "20261209-20261218",
+  "date_label": "2026-12-09 ~ 2026-12-18",
+  "generated_at": "2026-12-18 01:12:41 UTC",
+  "recommend_exists": true,
+  "run_count": 1,
+  "papers": [
+    {
+      "paper_id": "2612.26713v1",
+      "route": "20261209-20261218/2612.26713v1-a-geometric-approach-to-spatially-coupled-quantum-low-density-parity-check-codes",
+      "title": "A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes",
+      "section": "deep",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 9.0,
+      "evidence": "空间耦合量子LDPC码的几何构造与判别刻画",
+      "first_seen_at": "2026-12-18 01:12:41 UTC",
+      "updated_at": "2026-12-18 01:12:41 UTC"
+    },
+    {
+      "paper_id": "2612.17724v1",
+      "route": "20261209-20261218/2612.17724v1-quantum-mds-codes-with-dq1",
+      "title": "Quantum MDS codes with $d>q+1$",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qldpc"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "具有大最小距离的量子稳定子码构造",
+      "first_seen_at": "2026-12-18 01:12:41 UTC",
+      "updated_at": "2026-12-18 01:12:41 UTC"
+    },
+    {
+      "paper_id": "2612.26838v1",
+      "route": "20261209-20261218/2612.26838v1-clifford-simulator-for-quantum-error-correction-under-non-pauli-device-noise",
+      "title": "Clifford simulator for quantum error correction under non-Pauli device noise",
+      "section": "quick",
+      "tags": [
+        {
+          "kind": "query",
+          "label": "qec-decoding"
+        }
+      ],
+      "score": 6.0,
+      "evidence": "统一Clifford仿真流程，驱动非Pauli噪声下的探测器误差模型、解码器与噪声校准",
+      "first_seen_at": "2026-12-18 01:12:41 UTC",
+      "updated_at": "2026-12-18 01:12:41 UTC"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "mode": "standard",
+  "generated_at": "2026-12-18T01:11:58.570065+00:00",
+  "stats": {
+    "mode": "standard",
+    "tag_count": 2,
+    "deep_divecandidates": 1,
+    "deep_cap": 7,
+    "deep_selected": 1,
+    "quick_candidates": 2,
+    "quick_skim_target": 12,
+    "quick_selected": 2
+  },
+  "deep_dive": [
+    {
+      "id": "2612.26713v1",
+      "source": "arxiv",
+      "title": "A Geometric Approach to Spatially Coupled Quantum Low-Density Parity-Check Codes",
+      "abstract": "We develop a geometric approach to spatially coupled quantum low-density parity-check codes, complementing existing algebraic constructions. We first show that periodic local stabilizer check patterns on tessellations of $\\R^d$ admit $d$-dimensional tail-biting spatially coupled representations, with coupling memory at most one in each coordinate after a suitable choice of period cell. Motivated by this geometric construction, we establish a general characterization: a finite Pauli parity-check matrix admits a multidimensional tail-biting spatially coupled representation if and only if a nontrivial finite abelian group acts freely on both its check and qubit labels while preserving the Pauli entries. This criterion extends the geometric framework beyond Euclidean lattices, yielding spatially coupled representations for stabilizer codes on finite quotients of hyperbolic tessellations. We illustrate the approach using toric and color codes, the X-cube model, bivariate bicycle codes, and hyperbolic surface codes. Finally, we show that paired puncturing and shortening of Calderbank-Shor-Steane codes preserve a spatially coupled representation when the removed qubits are invariant under a suitable subgroup of the original symmetry group. Our framework provides a geometric interpretation of spatial coupling and a structural foundation for investigating its potential applications to quantum code optimization and decoding.",
+      "authors": [
+        "Tefjol Pllaha",
+        "Diego Romero"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.IT"
+      ],
+      "published": "2026-12-16T14:55:51+00:00",
+      "link": "https://arxiv.org/pdf/2612.26713v1",
+      "tags": [
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 9.0,
+      "llm_evidence_en": "Geometric construction and characterization of spatially coupled quantum LDPC codes",
+      "llm_evidence_cn": "空间耦合量子LDPC码的几何构造与判别刻画",
+      "llm_evidence": "空间耦合量子LDPC码的几何构造与判别刻画",
+      "canonical_evidence": "空间耦合量子LDPC码的几何构造与判别刻画",
+      "llm_tldr_en": "Develops a geometric construction of spatially coupled quantum LDPC codes on R^d tessellations and characterizes exactly when a finite Pauli check matrix admits a multidimensional tail-biting coupled representation.",
+      "llm_tldr_cn": "空间耦合量子LDPC码此前多依赖代数方法构造，缺少几何视角的统一理解。本文在R^d镶嵌上考察周期局域稳定子检验模式，给出耦合记忆至多为一的d维尾咬式空间耦合表示。进一步证明有限泡利校验矩阵存在此类表示当且仅当存在非平凡有限阿贝尔群在检验与比特标号上自由作用并保持泡利项。该充要条件把几何框架推广到一般情形，为空间耦合量子LDPC码的设计提供判别工具。",
+      "llm_tldr": "空间耦合量子LDPC码此前多依赖代数方法构造，缺少几何视角的统一理解。本文在R^d镶嵌上考察周期局域稳定子检验模式，给出耦合记忆至多为一的d维尾咬式空间耦合表示。进一步证明有限泡利校验矩阵存在此类表示当且仅当存在非平凡有限阿贝尔群在检验与比特标号上自由作用并保持泡利项。该充要条件把几何框架推广到一般情形，为空间耦合量子LDPC码的设计提供判别工具。",
+      "llm_title_zh": "空间耦合量子低密度奇偶校验码的几何方法",
+      "llm_motivation_cn": "现有空间耦合量子LDPC码多依赖代数构造，缺乏几何视角的统一刻画与判别准则。",
+      "llm_method_cn": "利用R^d镶嵌上的周期局域稳定子检验模式构造d维尾咬式耦合表示，并用有限阿贝尔群自由作用给出充要条件。",
+      "llm_result_cn": "证明有限泡利校验矩阵可作多维尾咬耦合表示当且仅当有非平凡有限阿贝尔群自由作用且保持泡利项。",
+      "llm_conclusion_cn": "该判据将几何构造推广为一般代数刻画，为空间耦合量子LDPC码设计提供统一框架。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch"
+    }
+  ],
+  "quick_skim": [
+    {
+      "id": "2612.17724v1",
+      "source": "arxiv",
+      "title": "Quantum MDS codes with $d>q+1$",
+      "abstract": "Let $q=p^h$ be a prime power and $N=(q^2-1)/(p+1)$. We give a construction of pure quantum MDS stabilizer codes over $\\mathbb{F}_q$ which can have minimum distance up to $N+2$. The construction provides infinitely many quantum MDS codes with $d>q+1$, whereas up to now only five sporadic examples were known. The proof exploits the fact that the stabilizers do not need to be $\\mathbb{F}_q$-linear, they are only required to be $\\mathbb{F}_p$-linear. We include tables of codes for small $q$ and $n$.",
+      "authors": [
+        "Gary McGuire"
+      ],
+      "primary_category": "cs.IT",
+      "categories": [
+        "cs.IT",
+        "math.CO"
+      ],
+      "published": "2026-12-10T22:02:03+00:00",
+      "link": "https://arxiv.org/pdf/2612.17724v1",
+      "tags": [
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "Quantum stabilizer code constructions with large minimum distance",
+      "llm_evidence_cn": "具有大最小距离的量子稳定子码构造",
+      "llm_evidence": "具有大最小距离的量子稳定子码构造",
+      "canonical_evidence": "具有大最小距离的量子稳定子码构造",
+      "llm_tldr_en": "Constructs pure quantum MDS stabilizer codes over F_q with minimum distance up to N+2, yielding infinitely many codes with d>q+1 where only five sporadic examples were known.",
+      "llm_tldr_cn": "量子MDS码长期只有少数满足d>q+1的零散例子，缺乏系统构造。本文取N=(q^2-1)/(p+1)，只要求稳定子为F_p线性而非F_q线性，构造出最小距离可达N+2的纯量子MDS稳定子码。结果给出无穷多满足d>q+1的码，并附小q与n的码表。这一突破表明放宽稳定子线性约束可显著拓展量子码的距离参数范围。",
+      "llm_tldr": "量子MDS码长期只有少数满足d>q+1的零散例子，缺乏系统构造。本文取N=(q^2-1)/(p+1)，只要求稳定子为F_p线性而非F_q线性，构造出最小距离可达N+2的纯量子MDS稳定子码。结果给出无穷多满足d>q+1的码，并附小q与n的码表。这一突破表明放宽稳定子线性约束可显著拓展量子码的距离参数范围。",
+      "llm_title_zh": "具有d>q+1的量子MDS码",
+      "llm_motivation_cn": "此前仅有五个d>q+1的量子MDS码零散例子，缺少系统性的构造方法。",
+      "llm_method_cn": "取N=(q^2-1)/(p+1)，只要求稳定子为F_p线性而非F_q线性，据此构造纯量子MDS稳定子码。",
+      "llm_result_cn": "得到最小距离可达N+2的无穷多量子MDS码，并列出小q和n的码表。",
+      "llm_conclusion_cn": "放宽稳定子的线性约束即可突破d≤q+1的限制，拓展了量子MDS码参数范围。",
+      "llm_tags": [
+        "query:qldpc"
+      ],
+      "matched_query_tag": "query:qldpc",
+      "matched_query_text": "Quantum LDPC codes, code constructions, rate and distance, syndrome extraction, fault-tolerant quantum memory and circuit-level noise thresholds.",
+      "matched_requirement_id": "req-1",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    },
+    {
+      "id": "2612.26838v1",
+      "source": "arxiv",
+      "title": "Clifford simulator for quantum error correction under non-Pauli device noise",
+      "abstract": "Quantum error correction workflows face two persistent bottlenecks: a physics gap, where fast Pauli-frame simulators rely on distorting Pauli twirls to approximate realistic non-Pauli device noise, and a fragmentation gap across separate simulators, detector error model (DEM) builders, decoders, and noise-calibration tools. We present \\texttt{qliff}, a library that compiles a Clifford circuit and its physical noise model once into a unified program. Without twirling, its frame sampler tracks reset branches (amplitude damping), leakage, atom loss, hidden-state correlated noise, and coherent over-rotations up to fourth order, falling back to a stratified quasi-probability tableau sampler for signed-weight channels. The same program drives twirl-free DEM generation with reusable structure across parameter updates, multiple integrated decoders, rare-event estimators, fault analysis and circuit rewriting, and we use it to fit noise models to the shots of devices. On single-threaded benchmarks for a distance-11, 11-round surface-code memory, \\texttt{qliff} outperforms reference implementations across every stage: frame sampling is $7.3\\times$ faster than \\texttt{Stim}; matching decoders are up to $2\\times$ faster than \\texttt{PyMatching}; BP+OSD is $39\\times$ faster than \\texttt{ldpc}; and $A^*$ search is $35\\times$ faster than \\texttt{tesseract-decoder}. At distance 7, its fault-distance search is $180\\times$ faster than \\texttt{Stim}, establishing a unified, high-throughput foundation for realistic fault-tolerance studies.",
+      "authors": [
+        "Manav Seksaria",
+        "Anil Prabhakar"
+      ],
+      "primary_category": "quant-ph",
+      "categories": [
+        "quant-ph",
+        "cs.MS",
+        "physics.comp-ph"
+      ],
+      "published": "2026-12-16T15:50:17+00:00",
+      "link": "https://arxiv.org/pdf/2612.26838v1",
+      "tags": [
+        "keyword:QEC decoding",
+        "keyword:qLDPC",
+        "query:QEC decoding",
+        "query:qLDPC"
+      ],
+      "llm_score": 6.0,
+      "llm_evidence_en": "Unified Clifford simulation pipeline driving detector error models, decoders and noise calibration under non-Pauli noise",
+      "llm_evidence_cn": "统一Clifford仿真流程，驱动非Pauli噪声下的探测器误差模型、解码器与噪声校准",
+      "llm_evidence": "统一Clifford仿真流程，驱动非Pauli噪声下的探测器误差模型、解码器与噪声校准",
+      "canonical_evidence": "统一Clifford仿真流程，驱动非Pauli噪声下的探测器误差模型、解码器与噪声校准",
+      "llm_tldr_en": "The qliff library compiles a Clifford circuit and physical noise model once, tracking amplitude damping, leakage, atom loss and coherent errors without Pauli twirling and driving DEM builders and decoders.",
+      "llm_tldr_cn": "针对量子纠错仿真中Pauli扭曲近似真实非Pauli噪声、以及仿真器与探测器误差模型、解码器和噪声校准工具割裂的问题，本文提出qliff库。它将Clifford电路与物理噪声模型一次性编译为统一程序，帧采样器无需扭曲即可追踪幅度阻尼、泄漏、原子丢失与相干过旋转等效应。同一程序还驱动误差模型构建与解码流程，从而提升非Pauli噪声下QEC工作流的保真度与集成度。",
+      "llm_tldr": "针对量子纠错仿真中Pauli扭曲近似真实非Pauli噪声、以及仿真器与探测器误差模型、解码器和噪声校准工具割裂的问题，本文提出qliff库。它将Clifford电路与物理噪声模型一次性编译为统一程序，帧采样器无需扭曲即可追踪幅度阻尼、泄漏、原子丢失与相干过旋转等效应。同一程序还驱动误差模型构建与解码流程，从而提升非Pauli噪声下QEC工作流的保真度与集成度。",
+      "llm_title_zh": "非Pauli器件噪声下量子纠错的Clifford仿真器",
+      "llm_motivation_cn": "现有快速Pauli帧仿真依赖扭曲近似真实噪声，且仿真器、误差模型与解码工具彼此割裂。",
+      "llm_method_cn": "提出qliff库，将Clifford电路与物理噪声模型编译为统一程序，用分层准概率帧采样处理带符号权重信道。",
+      "llm_result_cn": "无需扭曲即可追踪幅度阻尼、泄漏、原子丢失与四阶相干过旋转，并统一驱动DEM与解码器。",
+      "llm_conclusion_cn": "该库弥合了物理噪声保真度与工作流集成两方面的差距，服务于QEC评估与解码验证。",
+      "llm_tags": [
+        "query:qec-decoding"
+      ],
+      "matched_query_tag": "query:qec-decoding",
+      "matched_query_text": "Real-time and single-shot quantum error correction decoding under circuit-level noise, decoding latency, logical error rates and thresholds.",
+      "matched_requirement_id": "req-5",
+      "selection_source": "fresh_fetch",
+      "quick_tier": "6"
+    }
+  ]
+}
